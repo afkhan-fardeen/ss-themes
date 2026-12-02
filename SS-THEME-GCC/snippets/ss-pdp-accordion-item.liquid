@@ -1,0 +1,17 @@
+{% doc %}
+  One accordion row.
+  @param {string} label
+  @param {string} body - HTML
+  @param {boolean} [open]
+  @param {number} index
+{% enddoc %}
+{%- assign acc_id = 'ss-acc-' | append: section.id | append: '-' | append: index -%}
+<div class="ss-acc__item">
+  <button type="button" class="ss-acc__trigger" aria-expanded="{{ open | default: false }}" aria-controls="{{ acc_id }}">
+    <span>{{ label }}</span>
+    <span class="ss-acc__icon" aria-hidden="true"></span>
+  </button>
+  <div class="ss-acc__panel{% if open %} is-open{% endif %}" id="{{ acc_id }}" role="region">
+    <div class="ss-acc__inner"><div class="ss-acc__content">{{ body }}</div></div>
+  </div>
+</div>

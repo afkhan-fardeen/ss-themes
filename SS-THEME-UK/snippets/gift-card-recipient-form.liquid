@@ -1,0 +1,155 @@
+{% comment %}
+Gift Card Recipient Form
+This collects recipient details for Shopify gift cards
+{% endcomment %}
+
+<div class="gift-card-recipient-form">
+
+{% assign gift_card_recipient_control_flag = 'properties[__shopify_send_gift_card_to_recipient]' %}
+
+<script src="{{ 'recipient-form.js' | asset_url }}" defer></script>
+
+<recipient-form
+class="recipient-form"
+data-section-id="{{ section.id }}"
+data-product-variant-id="{{ product.selected_or_first_available_variant.id }}"
+>
+
+<input
+id="Recipient-checkbox-{{ section.id }}"
+type="checkbox"
+name="{{ gift_card_recipient_control_flag }}"
+checked
+style="display:none"
+>
+
+
+<div class="recipient-fields">
+
+
+<!-- TO -->
+
+<div class="recipient-fields__field">
+
+<label class="field__label">To</label>
+
+<div class="field">
+<input
+class="field__input"
+type="text"
+name="properties[Recipient name]"
+placeholder="Recipient's name"
+required
+>
+</div>
+
+<div class="field">
+<input
+class="field__input"
+type="email"
+name="properties[Recipient email]"
+placeholder="Recipient's email"
+required
+>
+</div>
+
+<p class="giftcard-email-note">
+Gift card purchases will be delivered to your recipient's email
+</p>
+
+</div>
+
+
+<!-- FROM -->
+
+<div class="recipient-fields__field">
+
+<label class="field__label">From</label>
+
+<div class="field">
+<input
+class="field__input"
+type="text"
+name="properties[Sender name]"
+placeholder="Your name"
+>
+</div>
+
+<div class="field">
+
+<textarea
+class="field__input"
+rows="6"
+name="properties[Message]"
+maxlength="200"
+placeholder="Add a personal message"
+></textarea>
+
+</div>
+
+</div>
+
+
+<div class="giftcard-message-counter">
+<span class="message-count">0</span>/200 characters
+</div>
+
+
+
+<!-- DELIVERY DATE -->
+
+<div class="recipient-fields__field">
+
+<label class="field__label">
+Delivery date
+</label>
+
+<div class="field">
+<input
+class="field__input"
+type="date"
+name="properties[Send on]"
+>
+</div>
+
+</div>
+
+</div>
+
+
+
+<input
+type="hidden"
+name="{{ gift_card_recipient_control_flag }}"
+value="if_present"
+>
+
+<input
+type="hidden"
+name="properties[__shopify_offset]"
+value=""
+>
+
+</recipient-form>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+const textarea=document.querySelector(".gift-card-recipient-form textarea");
+const counter=document.querySelector(".message-count");
+
+if(textarea && counter){
+
+counter.textContent=textarea.value.length;
+
+textarea.addEventListener("input",function(){
+counter.textContent=this.value.length;
+});
+
+}
+
+});
+</script>

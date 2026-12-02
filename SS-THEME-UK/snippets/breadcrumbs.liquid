@@ -1,0 +1,89 @@
+{%- comment -%}
+  Breadcrumb Snippet (Reusable)
+  Optional params:
+  - show (default: true)
+{%- endcomment -%}
+
+{% assign show_breadcrumb = show | default: true %}
+
+{% if show_breadcrumb %}
+  <div class="breadcrumb-section">
+
+    <div class="container max-w-page collection__container">
+
+<nav class="breadcrumb align-center align-mobile-center"
+               aria-label="Breadcrumb">
+
+        <a href="/">Home</a>
+
+        {% if template contains 'collection' %}
+          <span class="sep">/</span>
+          <span class="current">{{ collection.title }}</span>
+
+        {% elsif template contains 'product' %}
+          {% assign current_collection = collection | default: product.collections.first %}
+
+          {% if current_collection %}
+            <span class="sep">/</span>
+            <a href="{{ current_collection.url }}">{{ current_collection.title }}</a>
+          {% endif %}
+
+          <span class="sep">/</span>
+          <span class="current">{{ product.title }}</span>
+
+        {% elsif template contains 'page' %}
+          <span class="sep">/</span>
+          <span class="current">{{ page.title }}</span>
+
+        {% elsif template contains 'article' %}
+          <span class="sep">/</span>
+          <a href="{{ blog.url }}">{{ blog.title }}</a>
+          <span class="sep">/</span>
+          <span class="current">{{ article.title }}</span>
+        {% endif %}
+
+      </nav>
+
+    </div>
+  </div>
+{% endif %}
+
+<style>
+.breadcrumb {
+  font-family: inherit;
+  font-weight: 300;
+  color: rgba(0,0,0,0.6);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.breadcrumb a {
+  color: rgba(0,0,0,0.6);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.breadcrumb a:hover {
+  opacity: 1;
+}
+
+.breadcrumb .sep {
+  margin: 0px;
+  opacity: 0.3;
+}
+
+.breadcrumb .current {
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }
+
+@media screen and (max-width: 749px) {
+  .align-mobile-left { text-align: left; }
+  .align-mobile-center { text-align: center; }
+  .align-mobile-right { text-align: right; }
+}
+</style>

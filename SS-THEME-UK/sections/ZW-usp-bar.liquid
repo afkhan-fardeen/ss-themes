@@ -1,0 +1,402 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} > div {
+    padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+    padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-container {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
+    gap: {{ section.settings.gap_mobile }}px;
+  }
+  
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .zw-usp-container {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: {{ section.settings.gap_desktop }}px;
+    }
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-item {
+    display: flex;
+    align-items: {{ section.settings.align_items }};
+    gap: {{ section.settings.content_gap }}px;
+    padding: {{ section.settings.item_padding }}px;
+    text-align: {{ section.settings.text_align }};
+    {% if section.settings.text_align == 'center' %}
+      flex-direction: column;
+    {% else %}
+      flex-direction: row;
+    {% endif %}
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-icon {
+    flex-shrink: 0;
+    font-size: {{ section.settings.icon_size }}px;
+    color: {{ section.settings.icon_color }};
+    width: {{ section.settings.icon_size }}px;
+    height: {{ section.settings.icon_size }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-icon svg,
+  #shopify-section-{{ section.id }} .zw-usp-icon img {
+    width: 100%;
+    height: 100%;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-title {
+    color: {{ section.settings.title_color }};
+    font-size: {{ section.settings.title_size }}px;
+    font-weight: {{ section.settings.title_weight }};
+    margin-bottom: {{ section.settings.title_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-usp-text {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.text_size }}px;
+    line-height: 1.4;
+  }
+  
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .zw-usp-item {
+      {% if section.settings.mobile_center %}
+        text-align: center;
+        flex-direction: column;
+      {% endif %}
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="section container {{ section.settings.section_width }}">
+    <div class="zw-usp-container">
+      {%- for block in section.blocks -%}
+        <div class="zw-usp-item" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != blank -%}
+            <div class="zw-usp-icon">
+              {%- if block.settings.icon_type == 'svg' -%}
+                {%- render 'icon', icon_name: block.settings.icon -%}
+              {%- elsif block.settings.icon_type == 'image' and block.settings.icon_image != blank -%}
+                <img  loading="lazy"  src="{{ block.settings.icon_image | image_url: width: 100 }}" alt="{{ block.settings.title }}">
+              {%- else -%}
+                {{ block.settings.icon }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          
+          <div class="zw-usp-content">
+            {%- if block.settings.title != blank -%}
+              <div class="zw-usp-title">{{ block.settings.title }}</div>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="zw-usp-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ZW - USP Bar",
+  "tag": "section",
+  "class": "section-zw-usp",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Unique Selling Points bar. Communicate key benefits why users should buy from your brand. Page 20 UX fix."
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns (Desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Columns (Mobile)",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "min": 20,
+      "max": 60,
+      "step": 10,
+      "unit": "px",
+      "label": "Gap (Desktop)",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "item_padding",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Item Padding",
+      "default": 15
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"}
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "align_items",
+      "label": "Vertical Alignment",
+      "options": [
+        {"value": "flex-start", "label": "Top"},
+        {"value": "center", "label": "Center"},
+        {"value": "flex-end", "label": "Bottom"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "min": 10,
+      "max": 25,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap Between Icon & Text",
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_center",
+      "label": "Center Items on Mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Icon Styling"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 24,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Icon Size",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Typography"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 14,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "title_weight",
+      "min": 400,
+      "max": 700,
+      "step": 100,
+      "label": "Title Weight",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "title_spacing",
+      "min": 0,
+      "max": 10,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Bottom Spacing",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Section Settings"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {"value": "max-w-page", "label": "Page Width"},
+        {"value": "max-w-fluid", "label": "Fluid Width"},
+        {"value": "max-w-full", "label": "Full Width"}
+      ],
+      "default": "max-w-fluid"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Top",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Bottom",
+      "default": 4
+    }
+  ],
+  "blocks": [
+    {
+      "type": "usp",
+      "name": "USP",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_type",
+          "label": "[ZW] Icon Type",
+          "options": [
+            {"value": "emoji", "label": "Emoji/Text"},
+            {"value": "svg", "label": "Theme Icon"},
+            {"value": "image", "label": "Image"}
+          ],
+          "default": "emoji"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon",
+          "default": "✓",
+          "info": "For emoji/text type, or theme icon name"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon Image",
+          "info": "Used if icon type is 'Image'"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "On orders over $50"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - USP Bar",
+      "blocks": [
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "🚚",
+            "title": "Free Shipping",
+            "text": "On orders over $50"
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "🔒",
+            "title": "Secure Payment",
+            "text": "100% secure checkout"
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "↩️",
+            "title": "Easy Returns",
+            "text": "30-day money back"
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "⭐",
+            "title": "Top Quality",
+            "text": "Premium materials"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,56 @@
+{% comment %}
+  Journal grid card
+  Accepts:
+  - article: {Object} Article Liquid object
+  - show_excerpt: {Boolean}
+{% endcomment %}
+
+{%- liquid
+  assign read_minutes = article.content | strip_html | split: ' ' | size | divided_by: 200.0 | ceil
+  if read_minutes < 1
+    assign read_minutes = 1
+  endif
+-%}
+
+<article class="ss-blog__card{% if size %} ss-blog__card--{{ size }}{% endif %}">
+  <a href="{{ article.url }}">
+    <div class="ss-blog__media">
+      {%- liquid
+        assign loading_attr = 'lazy'
+        assign sizes_attr = '(min-width: 1000px) 30vw, (min-width: 600px) 45vw, 100vw'
+        if size == 'lead'
+          assign loading_attr = 'eager'
+          assign sizes_attr = '(min-width: 1480px) 1360px, 90vw'
+        elsif size == 'duo'
+          assign sizes_attr = '(min-width: 750px) 45vw, 100vw'
+        endif
+        assign card_image = article.metafields.custom.card_image.value | default: article.image
+      -%}
+      {%- if card_image -%}
+        {{
+          card_image
+          | image_url: width: 1400
+          | image_tag: loading: loading_attr, widths: '400, 600, 900, 1400, 2000', sizes: sizes_attr, alt: card_image.alt | default: article.title
+        }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag }}
+      {%- endif -%}
+    </div>
+
+    {%- if article.tags.size > 0 -%}
+      <span class="ss-blog__tag">{{ article.tags.first }}</span>
+    {%- endif -%}
+
+    <h3 class="ss-blog__card-title">{{ article.title }}</h3>
+
+    {%- if show_excerpt and article.excerpt_or_content != blank -%}
+      <p class="ss-blog__card-excerpt">{{ article.excerpt_or_content | strip_html | truncate: 180 }}</p>
+    {%- endif -%}
+
+    <div class="ss-blog__meta">
+      <span>{{ article.published_at | date: '%d %B %Y' }}</span>
+      <span class="ss-blog__meta-dot"></span>
+      <span>{{ read_minutes }} min read</span>
+    </div>
+  </a>
+</article>

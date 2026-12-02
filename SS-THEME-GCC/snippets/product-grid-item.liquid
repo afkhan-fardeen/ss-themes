@@ -1,0 +1,604 @@
+{% comment %}
+Arguments
+- product: product object
+- [per_row]: number of items per row
+- [quick_shop_enable]: boolean
+- [collection]: collection object
+{% endcomment %}
+
+{%- liquid
+  unless per_row
+    assign per_row = 4
+  endunless
+
+  capture gridView
+    render 'products_per_row', products_per_row: per_row, style: 'fractions'
+  endcapture
+
+  # These assignments have no effect if a sizes parameter is passed in
+  assign sizeVariable = gridView
+  if fallback != blank
+    assign fallback = fallback
+  else
+    assign fallback = 'variable'
+  endif
+
+  # Only the first products (above the fold) load eagerly; everything else is lazy
+  assign grid_loading = 'lazy'
+  if loop_index != blank and loop_index <= 4
+    assign grid_loading = 'eager'
+  endif
+
+  # Number of colours this product comes in (the Color / Colour option)
+  assign colour_total = 0
+  assign colour_index = blank
+  for option in product.options_with_values
+    assign opt_name = option.name | downcase
+    if opt_name == 'color' or opt_name == 'colour' or opt_name == 'لون' or opt_name == 'اللون'
+      assign colour_total = option.values.size
+      assign colour_index = forloop.index0
+    endif
+  endfor
+
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+
+  assign product_tags = product.tags | join: ','
+  assign has_custom_label = false
+  if product.metafields.theme.label and product.metafields.theme.label != blank
+    assign has_custom_label = true
+    assign custom_label = product.metafields.theme.label.value
+  elsif product_tags contains '_label_'
+    for tag in product.tags
+      if tag contains '_label_'
+        assign tag_starts_with = tag | slice: 0
+        if tag_starts_with == '_'
+          assign has_custom_label = true
+          assign custom_label = tag | replace: '_label_', ''
+        endif
+      endif
+    endfor
+  endif
+-%}
+
+<div class="grid__item grid-product {{ gridView }} {% if quick_shop_enable %} grid-product__has-quick-shop{% endif %}" data-aos="row-of-{{ per_row }}" data-product-handle="{{ product.handle }}" data-product-id="{{ product.id }}">
+  <div class="grid-product__content">
+    {%- if has_custom_label -%}
+      <div class="grid-product__tag grid-product__tag--custom">
+        {{ custom_label }}
+      </div>
+    {%- else -%}
+      {%- unless product.available -%}
+        <div class="grid-product__tag grid-product__tag--sold-out">
+          {{ 'products.product.sold_out' | t }}
+        </div>
+      {%- endunless -%}
+      {%- if settings.show_sale_badge and on_sale and product.available -%}
+        <div class="grid-product__tag grid-product__tag--sale">
+          {{ product.compare_at_price
+            | minus: product.price
+            | times: 100.0
+            | divided_by: product.compare_at_price
+            | round }}% OFF
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- liquid
+      assign imageRatio = settings.product_grid_image_size
+      assign fixed_aspect_ratio = false
+      unless imageRatio == 'natural'
+        assign fixed_aspect_ratio = true
+      endunless
+
+      if image_style == 'circle'
+        assign fixed_aspect_ratio = true
+        assign imageRatio = 'square'
+      endif
+
+      assign preview_image = product.featured_media.preview_image
+
+      # Core six colour collections show the thumbnail in that colour.
+      # The collection metafield custom.default_color wins; otherwise the handle decides.
+      assign core_colors = 'sand,granite,willow,driftwood,glacier,charcoal' | split: ','
+      assign target_color = blank
+      assign color_media = blank
+      if collection != blank
+        if collection.metafields.custom.default_color != blank
+          assign target_color = collection.metafields.custom.default_color.value | downcase | strip
+        elsif core_colors contains collection.handle
+          assign target_color = collection.handle
+        endif
+      endif
+
+      # Search: when the shopper types a colour ("blue"), show the thumbnail in that colour
+      # and open the product on that colour.
+      assign search_matched_variant = blank
+      assign from_search_colour = false
+      if target_color == blank
+        assign search_terms = predictive_search.terms
+        if search_terms == blank
+          assign search_terms = search.terms
+        endif
+        assign search_terms = search_terms | downcase | strip
+        if search_terms.size > 2
+          for option in product.options_with_values
+            assign option_name = option.name | downcase
+            if option_name == 'color' or option_name == 'colour' or option_name == 'لون' or option_name == 'اللون'
+              assign exact_color = blank
+              assign loose_color = blank
+              for value in option.values
+                assign value_down = value | downcase | strip
+                if value_down == search_terms or search_terms contains value_down
+                  if exact_color == blank
+                    assign exact_color = value_down
+                  endif
+                elsif value_down contains search_terms
+                  if loose_color == blank
+                    assign loose_color = value_down
+                  endif
+                endif
+              endfor
+              if exact_color != blank
+                assign target_color = exact_color
+                assign from_search_colour = true
+              elsif loose_color != blank
+                assign target_color = loose_color
+                assign from_search_colour = true
+              endif
+              break
+            endif
+          endfor
+        endif
+      endif
+
+      if target_color != blank
+        assign color_option_index = blank
+
+        for option in product.options_with_values
+          assign option_name = option.name | downcase
+          if option_name == 'color' or option_name == 'colour' or option_name == 'لون' or option_name == 'اللون'
+            assign color_option_index = forloop.index0
+            break
+          endif
+        endfor
+
+        if color_option_index != blank
+          for variant in product.variants
+            assign variant_color = variant.options[color_option_index] | downcase | strip
+            if variant_color == target_color and variant.image != blank
+              assign preview_image = variant.image
+              assign color_media = variant.featured_media
+              if from_search_colour
+                assign search_matched_variant = variant
+              endif
+              break
+            endif
+          endfor
+        endif
+      endif
+    -%}
+
+    <div class="grid__item-image-wrapper">
+      <div class="grid-product__image-mask">
+        {%- if fixed_aspect_ratio -%}
+          <div
+            class="grid__image-ratio grid__image-ratio--{% if image_style == 'circle' %}square{% else %}{{ settings.product_grid_image_size }}{% endif %}">
+            {%- capture image_classes -%}
+              {% unless settings.product_grid_image_fill %} grid__image-contain{% endunless %} image-style--{{ image_style }}
+            {%- endcapture -%}
+            {%- if preview_image != blank -%}
+              {%- render 'image-element',
+                img: preview_image,
+                loading: grid_loading,
+                classes: image_classes,
+                sizes: sizes,
+                sizeVariable: sizeVariable,
+                fallback: fallback,
+                widths: '360, 540, 720, 900, 1080',
+              -%}
+            {%- else -%}
+              {%- capture placeholder -%}product-{% cycle 1, 2, 3, 4, 5, 6 %}{%- endcapture -%}
+              <div class="product-image--placeholder">{{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          <div class="image-wrap"
+            {% if preview_image != blank %}
+              style="height: 0; padding-bottom: {{ 100 | divided_by: preview_image.aspect_ratio }}%;"
+            {% endif %}
+          >
+            {%- if preview_image != blank -%}
+              {%- capture image_classes -%}
+                grid-product__image image-style--{{ image_style }}
+              {%- endcapture -%}
+              {%- render 'image-element',
+                img: preview_image,
+                loading: grid_loading,
+                classes: image_classes,
+                sizes: sizes,
+                sizeVariable: sizeVariable,
+                fallback: fallback,
+                widths: '360, 540, 720, 900, 1080',
+              -%}
+            {%- else -%}
+              {%- capture placeholder -%}product-{% cycle 1, 2, 3, 4, 5, 6 %}{%- endcapture -%}
+              <div class="product-image--placeholder">{{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if settings.product_hover_image and product.media.size > 1 -%}
+          {%- assign hover_offset = 1 -%}
+          {%- if color_media != blank -%}
+            {%- for media in product.media -%}
+              {%- if media.id == color_media.id -%}
+                {%- assign hover_offset = forloop.index -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- for media in product.media offset: hover_offset limit: 1 -%}
+            {%- assign second_image = media.preview_image -%}
+          {%- endfor -%}
+          {%- if second_image == blank -%}
+            {%- for media in product.media offset: 1 limit: 1 -%}
+              {%- assign second_image = media.preview_image -%}
+            {%- endfor -%}
+          {%- endif -%}
+          <div class="grid-product__secondary-image small--hide">
+            {%- capture image_classes -%}
+              image-style--{{ image_style }}
+            {%- endcapture -%}
+            {%- render 'image-element',
+              img: second_image,
+              classes: image_classes,
+              sizes: sizes,
+              sizeVariable: sizeVariable,
+              fallback: fallback,
+              widths: '360, 540, 720, 1000',
+            -%}
+          </div>
+        {%- endif -%}
+
+        {%- if settings.enable_swatches -%}
+          {%- assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase -%}
+          {%- for option in product.options_with_values -%}
+            {%- liquid
+              assign option_name = option.name | downcase
+              assign is_color = false
+              if option_name contains swatch_trigger
+                assign is_color = true
+              elsif swatch_trigger == 'color' and option_name contains 'colour'
+                assign is_color = true
+              endif
+            -%}
+            {%- if is_color -%}
+              {%- assign option_index = forloop.index0 -%}
+              {%- assign values = '' -%}
+              {%- for variant in product.variants -%}
+                {%- assign value = variant.options[option_index] %}
+                {%- unless values contains value -%}
+                  {%- liquid
+                    assign values = values | join: ',' | append: ',' | append: value | split: ','
+                  -%}
+
+                  {%- if variant.image -%}
+                    <div
+                      class="grid-product__color-image grid-product__color-image--{{ variant.id }} small--hide">
+                    </div>
+                  {%- endif -%}
+                {%- endunless -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if quick_shop_enable and type == blank and product.variants_count <= 250 -%}
+          <button class="quick-product__btn btn--not-ready js-modal-open-quick-modal-{{ product.id }} small--hide">
+            {{ settings.quick_shop_text }}
+          </button>
+        {%- endif -%}
+      </div>
+
+      {%- liquid
+        assign card_url = product.url | within: collection
+        if search_matched_variant != blank
+          if card_url contains '?'
+            assign card_url = card_url | append: '&variant=' | append: search_matched_variant.id
+          else
+            assign card_url = card_url | append: '?variant=' | append: search_matched_variant.id
+          endif
+        endif
+      -%}
+      <a href="{{ card_url }}" class="grid-product__link">
+        <div class="grid-product__meta">
+          {%- comment -%}
+            Colours, above the title: the first five as small circles, then "+N" for the rest.
+            Tapping a colour switches this card's photo to that colour and points the card at that variant.
+            Uses your swatch files; a colour without a file uses its name.
+          {%- endcomment -%}
+          {%- if colour_index != blank and colour_total > 1 and type != 'horizontal' -%}
+            {%- assign sw_option = product.options_with_values[colour_index] -%}
+            {%- assign sw_shown = 0 -%}
+            <div class="grid-product__swatch-row" role="group" aria-label="{{ 'ss.collection.colours_count' | t: count: colour_total }}">
+              {%- for sw_value in sw_option.values limit: 5 -%}
+                {%- assign sw_shown = sw_shown | plus: 1 -%}
+                {%- comment -%} the first variant in this colour: its photo and link {%- endcomment -%}
+                {%- assign sw_variant = blank -%}
+                {%- for variant in product.variants -%}
+                  {%- if variant.options[colour_index] == sw_value -%}
+                    {%- assign sw_variant = variant -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if card_url contains '?' -%}
+                  {%- assign sw_url = card_url | append: '&variant=' | append: sw_variant.id -%}
+                {%- else -%}
+                  {%- assign sw_url = card_url | append: '?variant=' | append: sw_variant.id -%}
+                {%- endif -%}
+                {%- comment -%}
+                  Look of the circle: your swatch file ("sand.png" in Files) first; then the image or colour of Shopify's own
+                  swatch for this colour; the colour's name only as a last resort.
+                {%- endcomment -%}
+                {%- assign sw_file = sw_value | handle | append: '.png' -%}
+                {%- if images[sw_file] != blank -%}
+                  {%- capture sw_style -%}background-image: url({{ images[sw_file] | img_url: '40x40' }});{%- endcapture -%}
+                {%- elsif sw_value.swatch.image != blank -%}
+                  {%- capture sw_style -%}background-image: url({{ sw_value.swatch.image | image_url: width: 80 }});{%- endcapture -%}
+                {%- elsif sw_value.swatch.color != blank -%}
+                  {%- capture sw_style -%}background-color: {{ sw_value.swatch.color }};{%- endcapture -%}
+                {%- else -%}
+                  {%- assign sw_fallback = sw_value | split: ' ' | last | handle -%}
+                  {%- capture sw_style -%}background-color: {{ sw_fallback }};{%- endcapture -%}
+                {%- endif -%}
+                <span class="grid-product__sw" role="button" tabindex="0" aria-pressed="false"
+                  data-colour="{{ sw_value | escape }}"
+                  data-url="{{ sw_url }}"
+                  {% if sw_variant.featured_image != blank %}data-image="{{ sw_variant.featured_image | image_url: width: 720 }}"{% endif %}
+                  aria-label="{{ sw_value | escape }}" title="{{ sw_value | escape }}"
+                  style="{{ sw_style }}"></span>
+              {%- endfor -%}
+              {%- if colour_total > sw_shown -%}
+                <span class="grid-product__sw-more">+{{ colour_total | minus: sw_shown }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <div class="grid-product__title grid-product__title--{{ settings.type_product_style }}">{{ product.title }}</div>
+          {%- if settings.vendor_enable -%}
+            <div class="grid-product__vendor">{{ product.vendor }}</div>
+          {%- endif -%}
+          <div class="grid-product__price notranslate">
+            {%- if on_sale -%}
+              <span class="visually-hidden">{{ 'products.general.regular_price' | t }}</span>
+              <span class="grid-product__price--original">{{ product.compare_at_price | money }}</span>
+              <span class="visually-hidden">{{ 'products.general.sale_price' | t }}</span>
+            {%- endif -%}
+            {%- if product.price_varies -%}
+              {%- assign price = product.price_min | money -%}
+              {{ 'products.general.from_text_html' | t: price: price }}
+            {%- else -%}
+              {{ product.price | money }}
+            {%- endif -%}
+            {%- if on_sale -%}
+              {%- if settings.product_save_amount -%}
+                {%- if settings.product_save_type == 'dollar' -%}
+                  {%- capture saved_amount -%}{{ product.compare_at_price | minus: product.price | money }}{%- endcapture -%}
+                {%- else -%}
+                  {%- capture saved_amount -%}{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}%{%- endcapture -%}
+                {%- endif -%}
+                <span class="grid-product__price--savings">
+                  {{ 'products.general.save_html' | t: saved_amount: saved_amount }}
+                </span>
+              {%- endif -%}
+            {%- endif -%}
+
+            {%- assign product_variant = product.selected_or_first_available_variant -%}
+            {%- if product_variant.unit_price_measurement -%}
+              <div class="product__unit-price">
+                {%- capture unit_price_base_unit -%}
+                  {%- if product_variant.unit_price_measurement -%}
+                    {%- if product_variant.unit_price_measurement.reference_value != 1 -%}
+                      {{ product_variant.unit_price_measurement.reference_value }}
+                    {%- endif -%}
+                    {{ product_variant.unit_price_measurement.reference_unit }}
+                  {%- endif -%}
+                {%- endcapture -%}
+
+                {{ product_variant.unit_price | money }}/{{ unit_price_base_unit }}
+              </div>
+            {%- endif -%}
+            {%- if colour_total > 1 and loop_index != blank -%}
+              {%- assign colour_label = 'ss.collection.colours_count' | t: count: colour_total -%}
+              {%- if colour_label contains 'ranslation missing' -%}
+                {%- assign colour_label = colour_total | append: ' colors' -%}
+              {%- endif -%}
+              <span class="grid-product__colour-count">{{ colour_label }}</span>
+            {%- endif -%}
+          </div>
+
+          {%- if settings.enable_swatches and type == 'horizontal' -%}
+            {%- liquid
+              assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase
+              assign swatch_file_extension = 'png'
+              assign color_count = 0
+            -%}
+
+            {%- for option in product.options_with_values -%}
+              {%- liquid
+                assign option_name = option.name | downcase
+                assign is_color = false
+                if option_name contains swatch_trigger
+                  assign is_color = true
+                elsif swatch_trigger == 'color' and option_name contains 'colour'
+                  assign is_color = true
+                endif
+              -%}
+              {%- if is_color -%}
+                {%- assign option_index = forloop.index0 -%}
+                {%- assign values = '' -%}
+                <div class="grid-product__colors grid-product__colors--{{ product.id }}">
+                  {%- for variant in product.variants -%}
+                    {%- assign value = variant.options[option_index] %}
+                    {%- unless values contains value -%}
+                      {%- liquid
+                        assign values = values | join: ',' | append: ',' | append: value | split: ','
+
+                        assign color_file_name = value | handle | append: '.' | append: swatch_file_extension
+                        assign color_image = color_file_name | file_img_url: '50x50' | prepend: 'https:' | split: '?' | first
+                        assign color_swatch_fallback = value | split: ' ' | last | handle
+                        assign color_count = color_count | plus: 1
+                      -%}
+
+                      <span
+                        class="color-swatch color-swatch--small color-swatch--{{ value | handle }}{% if variant.image %} color-swatch--with-image{% endif %}"
+                        {% if variant.image %}
+                          data-variant-id="{{ variant.id }}"
+                          data-variant-image="{{ variant.image | img_url: '400x' }}"
+                        {% endif %}
+                        aria-label="{{ product.title }} - {{ value }}"
+                        style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %}  background-image: url({{ color_image }});{% endif %}">
+                        <span class="visually-hidden">{{ value }}</span>
+                      </span>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </div>
+                {%- if color_count < 2 -%}
+                  {%- style -%}
+                    .grid-product__colors--{{ product.id }} {
+                      display: none;
+                    }
+                  {%- endstyle -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </a>
+      {%- if loop_index != blank -%}
+        {%- comment -%} Empty row: it only keeps the space the Quick add button sits in (one-per-row view). {%- endcomment -%}
+        <div class="grid-product__swatches"></div>
+      {%- endif -%}
+      {%- if loop_index != blank and product.available -%}
+        <button type="button" class="grid-product__quick" data-quick-add="{{ product.handle }}">{% render 'ss-t', key: 'ss.cart.quick_add', fallback: 'Quick add' %}</button>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- if settings.enable_swatches and type == blank -%}
+    {%- liquid
+      assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase
+      assign swatch_file_extension = 'png'
+      assign color_count = 0
+    -%}
+
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_name = option.name | downcase
+        assign is_color = false
+        if option_name contains swatch_trigger
+          assign is_color = true
+        elsif swatch_trigger == 'color' and option_name contains 'colour'
+          assign is_color = true
+        endif
+      -%}
+      {%- if is_color -%}
+        {%- assign option_index = forloop.index0 -%}
+        {%- assign values = '' -%}
+        <div class="grid-product__colors grid-product__colors--{{ product.id }}">
+          {%- for variant in product.variants -%}
+            {%- assign value = variant.options[option_index] %}
+            {%- unless values contains value -%}
+              {%- liquid
+                assign values = values | join: ',' | append: ',' | append: value | split: ','
+
+                assign color_file_name = value | handle | append: '.' | append: swatch_file_extension
+                assign color_image = color_file_name | file_img_url: '50x50' | prepend: 'https:' | split: '?' | first
+                assign color_swatch_fallback = value | split: ' ' | last | handle
+                assign color_count = color_count | plus: 1
+              -%}
+
+              <a
+                href="{{ variant.url | within: collection }}"
+                class="color-swatch color-swatch--small color-swatch--{{ value | handle }}{% if variant.image %} color-swatch--with-image{% endif %}"
+                {% if variant.image %}
+                  data-variant-id="{{ variant.id }}"
+                  data-variant-image="{{ variant.image | img_url: '400x' }}"
+                {% endif %}
+                aria-label="{{ product.title }} - {{ value }}"
+                style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %}  background-image: url({{ color_image }});{% endif %}">
+                <span class="visually-hidden">{{ value }}</span>
+              </a>
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+        {%- if color_count < 2 -%}
+          {%- style -%}
+            .grid-product__colors--{{ product.id }} {
+              display: none;
+            }
+          {%- endstyle -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- if quick_shop_enable and type == blank -%}
+    {%- render 'quick-shop-modal', product: product -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  /* Colours above the title: up to five small circles, then +N. Hairline edge, quiet "+N". */
+  /* Phones flash a grey box over a link when it is tapped; the swatches sit inside the card link, so that flash covered the card. */
+  .grid-product__link, .grid-product__swatch-row { -webkit-tap-highlight-color: transparent; }
+  .grid-product__swatch-row { position: relative; z-index: 3; display: flex; align-items: center; gap: 9px; -webkit-user-select: none; user-select: none; width: fit-content; max-width: 100%; margin: 0 0 9px; min-height: 18px; }
+  .grid-product__sw { position: relative; display: block; flex: none; width: 18px; height: 18px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.22); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* invisible, bigger tap area (about 26px) so a tap lands on the colour and not on the card behind it */
+  .grid-product__sw::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+  .grid-product__sw:focus-visible { outline: 1px solid #2B2B2B; outline-offset: 2px; }
+  .grid-product__sw[aria-pressed="true"] { box-shadow: 0 0 0 2px #F2F0EB, 0 0 0 3px #11110F; }
+  .grid-product.is-colour-picked .grid-product__secondary-image { display: none !important; }
+  .grid-product__sw-more { font-size: 13px; font-weight: 400; line-height: 1; letter-spacing: var(--letter-spacing-xs, -0.02em); color: rgba(43, 43, 43, 0.7); }
+  html[dir="rtl"] .grid-product__sw-more { letter-spacing: 0; }
+  /* the squares already say how many colours there are, so the "N colors" line is not repeated */
+  .grid-product__colour-count { display: none !important; }
+{% endstylesheet %}
+
+{% javascript %}
+  /* A tapped colour switches the card's photo and points the card at that variant (no navigation) */
+  (function () {
+    function pick(sw) {
+      var card = sw.closest('.grid-product');
+      if (!card) return;
+      card.querySelectorAll('.grid-product__sw').forEach(function (b) { b.setAttribute('aria-pressed', b === sw ? 'true' : 'false'); });
+      var pic = card.querySelector('.grid__image-ratio img, .image-wrap img');
+      var src = sw.getAttribute('data-image');
+      if (pic && src) {
+        card.classList.add('is-colour-picked');
+        var next = new Image();
+        next.onload = function () { pic.removeAttribute('srcset'); pic.removeAttribute('sizes'); pic.src = src; };
+        next.onerror = function () { pic.removeAttribute('srcset'); pic.removeAttribute('sizes'); pic.src = src; };
+        next.src = src;
+      }
+      var link = card.querySelector('.grid-product__link');
+      if (link && sw.getAttribute('data-url')) link.href = sw.getAttribute('data-url');
+      var quick = card.querySelector('[data-quick-add]');
+      if (quick) quick.setAttribute('data-colour', sw.getAttribute('data-colour') || '');
+    }
+    document.addEventListener('click', function (e) {
+      var sw = e.target.closest && e.target.closest('.grid-product__sw');
+      if (!sw) return;
+      e.preventDefault();
+      e.stopPropagation();
+      pick(sw);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var sw = e.target.closest && e.target.closest('.grid-product__sw');
+      if (!sw) return;
+      e.preventDefault();
+      pick(sw);
+    });
+  })();
+{% endjavascript %}

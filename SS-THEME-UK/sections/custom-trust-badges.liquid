@@ -1,0 +1,360 @@
+{% schema %}
+{
+  "name": "Custom Trust Badges",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#8c8c8c"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link Color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 600,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Section Width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Size",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "link_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Link Size",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Columns Gap",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Bottom Spacing",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "text_spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Text Bottom Spacing",
+      "default": 18
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Premium Quality"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Description",
+          "default": "Designed for comfort and performance."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Learn More Label",
+          "default": "Learn More"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Learn More Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Custom Trust Badges"
+    }
+  ]
+}
+{% endschema %}
+
+<section
+  class="custom-trust-badges"
+  style="
+    background-color: {{ section.settings.bg_color }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+
+    --heading-color: {{ section.settings.heading_color }};
+    --text-color: {{ section.settings.text_color }};
+    --link-color: {{ section.settings.link_color }};
+
+    --heading-size: {{ section.settings.heading_size }}px;
+    --text-size: {{ section.settings.text_size }}px;
+    --link-size: {{ section.settings.link_size }}px;
+
+    --section-width: {{ section.settings.section_width }}px;
+    --icon-size: {{ section.settings.icon_size }}px;
+
+    --grid-gap: {{ section.settings.grid_gap }}px;
+    --icon-spacing: {{ section.settings.icon_spacing }}px;
+    --heading-spacing: {{ section.settings.heading_spacing }}px;
+    --text-spacing: {{ section.settings.text_spacing }}px;
+  "
+>
+
+  <div class="custom-trust-badges-width">
+
+    <div class="trust-badges-grid trust-count-{{ section.blocks.size }}">
+
+      {% for block in section.blocks %}
+        <div class="trust-badge-item" {{ block.shopify_attributes }}>
+
+          {% if block.settings.icon != blank %}
+            <div class="trust-badge-icon">
+              <img
+                src="{{ block.settings.icon | image_url: width: 200 }}"
+                alt="{{ block.settings.title | escape }}"
+                loading="lazy"
+                width="80"
+                height="80"
+              >
+            </div>
+          {% endif %}
+
+          {% if block.settings.title != blank %}
+            <h3 class="trust-badge-title">
+              {{ block.settings.title }}
+            </h3>
+          {% endif %}
+
+          {% if block.settings.text != blank %}
+            <p class="trust-badge-text">
+              {{ block.settings.text }}
+            </p>
+          {% endif %}
+
+          {% if block.settings.button_label != blank and block.settings.button_link != blank %}
+            <a href="{{ block.settings.button_link }}" class="trust-badge-button">
+              {{ block.settings.button_label }}
+            </a>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+.custom-trust-badges {
+  width: 100%;
+}
+
+.custom-trust-badges-width {
+  width: 100%;
+  max-width: var(--section-width);
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.trust-badges-grid {
+  display: grid;
+  gap: var(--grid-gap);
+  align-items: start;
+}
+
+.trust-count-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.trust-count-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.trust-count-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.trust-count-1 {
+  grid-template-columns: 1fr;
+}
+
+.trust-badge-item {
+  text-align: center;
+}
+
+.trust-badge-icon {
+  margin-bottom: var(--icon-spacing);
+}
+
+.trust-badge-icon img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
+}
+
+.trust-badge-title {
+  font-size: var(--heading-size);
+  line-height: 1.3;
+  margin-bottom: var(--heading-spacing);
+  color: var(--heading-color);
+  font-family: 'AcuminPro', sans-serif;
+  font-weight: 400;
+}
+
+.trust-badge-text {
+  font-size: var(--text-size);
+  line-height: 23px;
+  color: var(--text-color);
+  font-family: 'AcuminPro', sans-serif;
+  font-weight: 300;
+  margin: 0 0 var(--text-spacing);
+}
+
+.trust-badge-button {
+  display: inline-block;
+  margin-top: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: var(--link-size);
+  letter-spacing: -0.5px;
+  text-transform: capitalize;
+  color: var(--link-color);
+font-family: 'AcuminPro', sans-serif;
+  font-weight: 400;
+  transition: opacity .3s ease;
+}
+
+.trust-badge-button:hover {
+  opacity: .7;
+}
+
+@media screen and (max-width: 768px) {
+
+  .trust-count-4,
+  .trust-count-3 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+}
+
+@media screen and (max-width: 480px) {
+
+  .trust-count-4,
+  .trust-count-3,
+  .trust-count-2 {
+    grid-template-columns: 1fr;
+  }
+
+}
+</style>

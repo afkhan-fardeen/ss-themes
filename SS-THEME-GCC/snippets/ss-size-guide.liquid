@@ -1,0 +1,73 @@
+{% doc %}
+  "Size guide" link for the product page. Shows only when the product has a size chart
+  (a tag starting with "sc-", the same tag the size chart drawer uses) and more than one
+  variant to choose from. Opens the size chart drawer.
+  @param {product} product
+  @param {string} [placement] - 'label' when shown beside the Size option label (the main spot). Called without it, the
+    link only appears for products that have no Size option, so the page never shows two.
+{% enddoc %}
+{%- liquid
+  assign ss_has_chart = false
+  for tag in product.tags
+    if tag contains 'sc-'
+      assign ss_has_chart = true
+      break
+    endif
+  endfor
+  if product.has_only_default_variant
+    assign ss_has_chart = false
+  endif
+  if product.tags contains 'no-size-guide'
+    assign ss_has_chart = false
+  endif
+
+  # The label beside "Size" is the home for this link. A second call (the custom block) stays quiet when a Size option exists.
+  if placement != 'label'
+    assign size_trigger = 'products.general.size_trigger' | t | downcase
+    for option_name in product.options
+      assign option_down = option_name | downcase
+      if option_down contains size_trigger or option_down contains 'size'
+        assign ss_has_chart = false
+      endif
+    endfor
+  endif
+-%}
+{%- if ss_has_chart -%}
+  {%- if placement == 'fallback' -%}<div class="ss-size-guide-row">{%- endif -%}
+  <button type="button" class="ss-size-guide" data-ss-size-guide>
+    <svg width="14" height="14" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">
+      <path d="M22.39 33.53c-7.46 0-13.5-3.9-13.5-8.72s6-8.72 13.5-8.72 13.5 3.9 13.5 8.72a12 12 0 0 1-.22 1.73"/>
+      <ellipse cx="22.39" cy="24.81" rx="3.28" ry="2.12"/>
+      <path d="M8.89 24.81V38.5c0 7.9 6.4 9.41 14.3 9.41h31.92V33.53H22.39"/>
+      <path d="M46.78 33.53v7.44M38.65 33.53v7.44M30.52 33.53v7.44M22.39 33.53v7.44"/>
+    </svg>
+    <span>{%- render 'ss-t', key: 'ss.size_chart.title', fallback: 'Size guide' -%}</span>
+  </button>
+  {%- if placement == 'fallback' -%}</div>{%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .ss-size-guide {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; cursor: pointer;
+    font-family: var(--ss-font, 'Acumin Pro'), Helvetica, Arial, sans-serif;
+    font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: var(--letter-spacing-xs, -0.02em);
+    text-transform: none; color: #2B2B2B;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .ss-size-guide-row { display: flex; justify-content: flex-end; margin: 4px 0 12px; }
+  .ss-size-guide:hover { opacity: .7; }
+  .ss-size-guide:focus-visible { outline: 1px solid #11110F; outline-offset: 3px; }
+  html[dir="rtl"] .ss-size-guide { letter-spacing: 0; }
+  /* The theme pushes the label's extra info to the right with margin-left:auto; in Arabic push it to the left instead */
+  html[dir="rtl"] .variant-wrapper .variant__label-info { margin-left: 0 !important; margin-right: auto !important; }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ss-size-guide]');
+    if (!b) return;
+    var t = document.getElementById('sc-trigger');
+    if (t) t.click();
+  });
+{% endjavascript %}

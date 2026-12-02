@@ -1,0 +1,392 @@
+{%- liquid
+  assign open_group = ''
+  assign first_block = true
+-%}
+
+<div class="ssm" data-ssm>
+  {%- for block in section.blocks -%}
+
+    {%- comment -%} Close a run of grouped blocks (stats, steps, gallery) when the type changes {%- endcomment -%}
+    {%- if open_group != '' and open_group != block.type -%}
+      {%- case open_group -%}
+        {%- when 'stat' -%}</div></div>
+        {%- when 'feature' -%}</div>
+        {%- when 'step' -%}</div>
+        {%- when 'gallery_image' -%}</div>
+      {%- endcase -%}
+      {%- assign open_group = '' -%}
+    {%- endif -%}
+
+    {%- case block.type -%}
+
+      {%- when 'hero' -%}
+        {%- liquid
+          assign d_img = block.settings.image
+          assign m_img = block.settings.image_mobile
+          if m_img == blank
+            assign m_img = d_img
+          endif
+          assign hero_lazy = 'lazy'
+          if first_block
+            assign hero_lazy = 'eager'
+          endif
+        -%}
+        <div class="ssm-hero ssm-hero--{{ block.settings.height }} ssm-hero--{{ block.settings.align | default: 'start' }}" style="--ssm-overlay: {{ block.settings.overlay | divided_by: 100.0 }};" {{ block.shopify_attributes }}>
+          {%- if d_img != blank -%}
+            <picture class="ssm-hero__media">
+              {%- if m_img != blank -%}
+                <source media="(max-width: 749px)" srcset="{{ m_img | image_url: width: 750 }} 750w, {{ m_img | image_url: width: 1100 }} 1100w" sizes="100vw">
+              {%- endif -%}
+              <img
+                src="{{ d_img | image_url: width: 1600 }}"
+                srcset="{{ d_img | image_url: width: 900 }} 900w, {{ d_img | image_url: width: 1400 }} 1400w, {{ d_img | image_url: width: 2000 }} 2000w, {{ d_img | image_url: width: 2600 }} 2600w"
+                sizes="100vw"
+                width="{{ d_img.width }}" height="{{ d_img.height }}"
+                alt="{{ d_img.alt | default: block.settings.title | escape }}"
+                loading="{{ hero_lazy }}" {% if first_block %}fetchpriority="high"{% endif %}>
+            </picture>
+          {%- endif -%}
+          <div class="ssm-hero__content">
+            {%- if block.settings.eyebrow != blank -%}<p class="ssm-hero__eyebrow">{{ block.settings.eyebrow }}</p>{%- endif -%}
+            {%- if block.settings.title != blank -%}<h1 class="ssm-hero__title">{{ block.settings.title }}</h1>{%- endif -%}
+          </div>
+        </div>
+        {%- assign first_block = false -%}
+
+      {%- when 'intro' -%}
+        <div class="ssm-intro" {{ block.shopify_attributes }}>
+          {%- if block.settings.heading != blank -%}<h2 class="ssm-h2">{{ block.settings.heading }}</h2>{%- endif -%}
+          {%- if block.settings.text != blank -%}<div class="ssm-text">{{ block.settings.text }}</div>{%- endif -%}
+        </div>
+        {%- assign first_block = false -%}
+
+      {%- when 'split' -%}
+        <div class="ssm-split ssm-split--{{ block.settings.image_position }}" {{ block.shopify_attributes }}>
+          <div class="ssm-split__text">
+            {%- if block.settings.heading != blank -%}<h2 class="ssm-h3">{{ block.settings.heading }}</h2>{%- endif -%}
+            {%- if block.settings.body != blank -%}<div class="ssm-text ssm-rte">{{ block.settings.body }}</div>{%- endif -%}
+          </div>
+          <div class="ssm-split__media">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 1100 | image_tag: widths: '540, 800, 1100', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: block.settings.image.alt | default: block.settings.heading }}
+            {%- else -%}
+              <div class="ssm-ph" aria-hidden="true"></div>
+            {%- endif -%}
+          </div>
+        </div>
+        {%- assign first_block = false -%}
+
+      {%- when 'text' -%}
+        <div class="ssm-narrow ssm-narrow--cols-{{ block.settings.columns }}" {{ block.shopify_attributes }}><div class="ssm-text ssm-rte">{{ block.settings.body }}</div></div>
+        {%- assign first_block = false -%}
+
+      {%- when 'stat' -%}
+        {%- if open_group != 'stat' -%}<div class="ssm-stats"><div class="ssm-stats__inner">{%- assign open_group = 'stat' -%}{%- endif -%}
+        <div class="ssm-stat" {{ block.shopify_attributes }}>
+          {%- render 'ss-story-icon', icon: block.settings.icon, image: block.settings.icon_image -%}
+          {%- if block.settings.value != blank -%}<p class="ssm-stat__value">{{ block.settings.value }}</p>{%- endif -%}
+          {%- if block.settings.label != blank -%}<p class="ssm-stat__label">{{ block.settings.label }}</p>{%- endif -%}
+          {%- if block.settings.text != blank -%}<p class="ssm-stat__text">{{ block.settings.text }}</p>{%- endif -%}
+        </div>
+
+      {%- when 'feature' -%}
+        {%- if open_group != 'feature' -%}<div class="ssm-features">{%- assign open_group = 'feature' -%}{%- endif -%}
+        <div class="ssm-feature" {{ block.shopify_attributes }}>
+          {%- render 'ss-story-icon', icon: block.settings.icon, image: block.settings.icon_image -%}
+          {%- if block.settings.title != blank -%}<h3 class="ssm-h4">{{ block.settings.title }}</h3>{%- endif -%}
+          {%- if block.settings.text != blank -%}<p class="ssm-text">{{ block.settings.text }}</p>{%- endif -%}
+        </div>
+
+      {%- when 'step' -%}
+        {%- if open_group != 'step' -%}<div class="ssm-steps">{%- assign open_group = 'step' -%}{%- endif -%}
+        <div class="ssm-step" {{ block.shopify_attributes }}>
+          <div class="ssm-step__media">
+            {%- if block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 750px) 33vw, 100vw', loading: 'lazy', alt: block.settings.image.alt | default: block.settings.title }}
+            {%- else -%}
+              <div class="ssm-ph" aria-hidden="true"></div>
+            {%- endif -%}
+          </div>
+          <div class="ssm-step__body">
+            <span class="ssm-step__num" aria-hidden="true"></span>
+            {%- if block.settings.title != blank -%}<h3 class="ssm-h4">{{ block.settings.title }}</h3>{%- endif -%}
+            {%- if block.settings.text != blank -%}<p class="ssm-text">{{ block.settings.text }}</p>{%- endif -%}
+          </div>
+        </div>
+
+      {%- when 'gallery_image' -%}
+        {%- if open_group != 'gallery_image' -%}<div class="ssm-gallery">{%- assign open_group = 'gallery_image' -%}{%- endif -%}
+        <div class="ssm-gallery__item" {{ block.shopify_attributes }}>
+          {%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}" class="ssm-gallery__link">{%- endif -%}
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 700 | image_tag: widths: '300, 500, 700', sizes: '(min-width: 750px) 20vw, 60vw', loading: 'lazy', alt: block.settings.image.alt }}
+          {%- else -%}
+            <div class="ssm-ph" aria-hidden="true"></div>
+          {%- endif -%}
+          {%- if block.settings.link != blank -%}</a>{%- endif -%}
+        </div>
+
+      {%- when 'cta' -%}
+        {%- if block.settings.link != blank and block.settings.label != blank -%}
+          <div class="ssm-cta" {{ block.shopify_attributes }}><a class="ssm-btn" href="{{ block.settings.link }}">{{ block.settings.label }}</a></div>
+        {%- endif -%}
+        {%- assign first_block = false -%}
+
+    {%- endcase -%}
+  {%- endfor -%}
+
+  {%- case open_group -%}
+    {%- when 'stat' -%}</div></div>
+    {%- when 'feature' -%}</div>
+    {%- when 'step' -%}</div>
+    {%- when 'gallery_image' -%}</div>
+  {%- endcase -%}
+</div>
+
+{% stylesheet %}
+  /* Seissense brand: Sand canvas, Granite text, Acumin Pro Regular, Swiss structure
+     (margin-anchored headlines, 1px Driftwood dividers, split sections). Glacier is for data callouts. */
+  .ssm {
+    --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-willow: #87846D; --ss-driftwood: #C4BDB4; --ss-glacier: #E1E8EC; --ss-charcoal: #11110F;
+    --ssm-pad: 40px;
+    font-family: var(--ss-font, 'Acumin Pro'), 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400; color: var(--ss-granite); background: var(--ss-sand); overflow-x: clip;
+  }
+  .ssm *, .ssm *::before, .ssm *::after { box-sizing: border-box; }
+  .ssm p, .ssm h1, .ssm h2, .ssm h3, .ssm h4 { margin: 0; }
+  .ssm img { display: block; width: 100%; height: auto; }
+  .ssm-ph { width: 100%; height: 100%; min-height: 220px; background: var(--ss-driftwood); opacity: .5; }
+
+  /* Type: headlines and sub-headings Regular, tracking -0.02em; body Regular, tracking 0 */
+  .ssm-h2 { font-size: clamp(28px, 3.6vw, 52px); font-weight: 400; line-height: 1.08; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-granite); text-transform: none; }
+  .ssm .ssm-h3 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 400; line-height: 1.15; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-granite); text-transform: none; margin-bottom: 20px; }
+  .ssm .ssm-h4 { font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-granite); text-transform: none; margin-bottom: 10px; }
+  .ssm-text, .ssm-text p, .ssm-text li { font-size: 16px; font-weight: 400; line-height: 1.65; letter-spacing: 0; color: var(--ss-granite); }
+  .ssm-rte p + p, .ssm-rte p + h3, .ssm-rte h3 + p { margin-top: 10px; }
+  .ssm-rte h3, .ssm-rte h4 { margin-top: 24px; font-size: 18px; font-weight: 400; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-granite); }
+  .ssm-rte h3:first-child, .ssm-rte h4:first-child { margin-top: 0; }
+  .ssm-rte ul, .ssm-rte ol { padding-inline-start: 20px; margin: 0 0 10px; }
+  .ssm-rte strong { font-weight: 400; text-decoration: underline; text-decoration-color: var(--ss-driftwood); text-underline-offset: 3px; }
+  .ssm-rte a { color: var(--ss-granite); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Every content block sits on the grid with a 1px Driftwood rule above it */
+  .ssm-intro, .ssm-split, .ssm-narrow, .ssm-steps, .ssm-cta { border-top: 1px solid var(--ss-driftwood); }
+  .ssm-hero + * { border-top: 0; }
+  .ssm-features, .ssm-stats { margin-top: 0; }
+
+  /* Hero: photo, text anchored to the margin at the bottom */
+  .ssm-hero { position: relative; display: flex; align-items: flex-end; min-height: 460px; background: var(--ss-charcoal); color: var(--ss-sand); overflow: hidden; }
+  .ssm-hero--small { min-height: 320px; } .ssm-hero--large { min-height: 640px; }
+  .ssm-hero__media, .ssm-hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ssm-hero::after { content: ''; position: absolute; inset: 0; background: rgba(17,17,15,var(--ssm-overlay, .25)); }
+  .ssm-hero__content { position: relative; z-index: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 56px var(--ssm-pad); text-align: start; }
+  .ssm-hero--center { align-items: center; }
+  .ssm-hero--center .ssm-hero__content { text-align: center; }
+  .ssm-hero__eyebrow { margin-bottom: 12px; font-size: 16px; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); }
+  .ssm-hero__title { font-size: clamp(40px, 6.4vw, 96px); font-weight: 400; line-height: 1; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); text-transform: none; }
+
+  /* Intro: headline on the start margin, a reduced paragraph flush with the end margin */
+  .ssm-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 48px; align-items: end; max-width: 1480px; margin: 0 auto; padding: 72px var(--ssm-pad); }
+  .ssm-intro .ssm-text { justify-self: end; max-width: 440px; }
+  .ssm-intro:only-child { border-top: 0; }
+  .ssm-narrow { max-width: 1480px; margin: 0 auto; padding: 40px var(--ssm-pad); }
+  .ssm-narrow--cols-2 .ssm-text { columns: 2; column-gap: 48px; }
+  .ssm-narrow--cols-3 .ssm-text { columns: 3; column-gap: 40px; }
+  .ssm-narrow--cols-1 .ssm-text { max-width: 720px; margin-inline-start: auto; }
+  .ssm-narrow .ssm-text p { break-inside: avoid-column; }
+
+  /* Split: text and image side by side, full grid width */
+  .ssm-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-items: stretch; max-width: 1480px; margin: 0 auto; padding: 0; }
+  .ssm-split__text { padding: 64px var(--ssm-pad); display: flex; flex-direction: column; justify-content: center; }
+  .ssm-split--end .ssm-split__media { order: 2; }
+  .ssm-split--start .ssm-split__media { order: -1; }
+  .ssm-split__media { min-height: 100%; }
+  .ssm-split__media img { height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ssm-split__text .ssm-rte { max-width: 520px; }
+
+  /* Icons: uploaded image or thin line icon */
+  .ssm-icon { display: inline-flex; width: 40px; height: 40px; margin-bottom: 28px; color: var(--ss-charcoal); }
+  .ssm-icon svg, .ssm-icon img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* Features: three-up, Swiss columns with vertical rules */
+  .ssm-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--ss-driftwood); max-width: 1480px; margin: 0 auto; }
+  .ssm-feature { padding: 40px var(--ssm-pad) 48px; }
+  .ssm-feature + .ssm-feature { border-inline-start: 1px solid var(--ss-driftwood); }
+  .ssm-feature .ssm-text { max-width: 380px; }
+
+  /* Stats: Glacier band, Charcoal text, big figures, vertical divider lines */
+  .ssm-stats { background: var(--ss-glacier); border-top: 1px solid var(--ss-driftwood); }
+  .ssm-stats__inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; max-width: 1480px; margin: 0 auto; }
+  .ssm-stat { padding: 40px var(--ssm-pad) 48px; color: var(--ss-charcoal); text-align: start; }
+  .ssm-stat + .ssm-stat { border-inline-start: 1px solid var(--ss-driftwood); }
+  .ssm-stat__value { margin-bottom: 8px; font-size: clamp(44px, 5vw, 72px); font-weight: 400; line-height: 1; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-charcoal); }
+  .ssm-stat__label { font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-charcoal); margin-bottom: 8px; }
+  .ssm-stat__text { font-size: 15px; line-height: 1.55; letter-spacing: 0; color: var(--ss-charcoal); max-width: 340px; }
+
+  /* Steps: images touch, no gaps; text flush with each column's margin */
+  .ssm-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0; padding: 0; }
+  .ssm-step + .ssm-step { border-inline-start: 1px solid var(--ss-driftwood); }
+  .ssm-step__media img { aspect-ratio: 4 / 5; object-fit: cover; }
+  .ssm-step__media .ssm-ph { aspect-ratio: 4 / 5; }
+  .ssm-steps { counter-reset: ssm-step; }
+  .ssm-step { counter-increment: ssm-step; }
+  .ssm-step__num::before { content: counter(ssm-step, decimal-leading-zero); display: block; margin-bottom: 14px; font-size: 14px; letter-spacing: 0; color: var(--ss-granite); }
+  .ssm-step__body { padding: 24px var(--ssm-pad) 40px; text-align: start; }
+  .ssm-step__body .ssm-text { max-width: 420px; }
+
+  /* Gallery strip: edge to edge, no gaps */
+  .ssm-gallery { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 5); gap: 0; border-top: 1px solid var(--ss-driftwood); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ssm-gallery::-webkit-scrollbar { display: none; }
+  .ssm-gallery__item { scroll-snap-align: start; min-width: 0; }
+  .ssm-gallery__link { display: block; color: inherit; }
+  .ssm-gallery__item img { aspect-ratio: 4 / 5; object-fit: cover; }
+  .ssm-gallery__item .ssm-ph { aspect-ratio: 4 / 5; }
+
+  /* Button: flush with the margin, Charcoal block, sharp corners */
+  .ssm-cta { max-width: 1480px; margin: 0 auto; padding: 48px var(--ssm-pad) 80px; text-align: start; }
+  .ssm a.ssm-btn, .ssm a.ssm-btn:link, .ssm a.ssm-btn:visited {
+    display: inline-block; padding: 16px 36px; border-radius: 0; text-decoration: none;
+    background: var(--ss-charcoal); color: var(--ss-sand); font-size: 16px; font-weight: 400; letter-spacing: var(--letter-spacing-xs, -0.02em); transition: background .2s;
+  }
+  .ssm a.ssm-btn:hover, .ssm a.ssm-btn:focus-visible { background: var(--ss-granite); color: var(--ss-sand); }
+  .ssm a.ssm-btn:focus-visible { outline: 1px solid var(--ss-charcoal); outline-offset: 3px; }
+
+  /* Arabic: no tracking at all */
+  html[dir="rtl"] .ssm * { letter-spacing: 0 !important; }
+
+  @media (max-width: 989px) {
+    .ssm-gallery { grid-auto-columns: calc(100% / 3); }
+    .ssm-intro { grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+    .ssm-intro .ssm-text { justify-self: start; }
+  }
+  @media (max-width: 749px) {
+    .ssm { --ssm-pad: 20px; }
+    .ssm-hero { min-height: 380px; } .ssm-hero--small { min-height: 280px; } .ssm-hero--large { min-height: 520px; }
+    .ssm-intro { padding-top: 48px; padding-bottom: 48px; }
+    .ssm-split { grid-template-columns: minmax(0, 1fr); }
+    .ssm-split__text { padding: 40px var(--ssm-pad); }
+    .ssm-split--end .ssm-split__media, .ssm-split--start .ssm-split__media { order: -1; }
+    .ssm-split__media img { aspect-ratio: 4 / 3; }
+    .ssm-stats__inner { grid-template-columns: minmax(0, 1fr); }
+    .ssm-stat { padding-top: 32px; padding-bottom: 36px; }
+    .ssm-stat + .ssm-stat { border-inline-start: 0; border-top: 1px solid var(--ss-driftwood); }
+    .ssm-icon { margin-bottom: 20px; }
+    .ssm-narrow--cols-2 .ssm-text, .ssm-narrow--cols-3 .ssm-text { columns: 1; }
+    .ssm-features { grid-template-columns: minmax(0, 1fr); }
+    .ssm-feature + .ssm-feature { border-inline-start: 0; border-top: 1px solid var(--ss-driftwood); }
+    .ssm-steps { grid-template-columns: minmax(0, 1fr); }
+    .ssm-step + .ssm-step { border-inline-start: 0; border-top: 1px solid var(--ss-driftwood); }
+    .ssm-gallery { grid-auto-columns: 62%; }
+    .ssm-cta { padding-bottom: 56px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SS Material story",
+  "tag": "section",
+  "class": "ss-material-story",
+  "settings": [
+    { "type": "paragraph", "content": "Build the page from blocks. Stats, Steps and Gallery images placed one after another group into a row." }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "name": "Hero image",
+      "limit": 1,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image (desktop)", "info": "Recommended 2560 × 1000 px or wider." },
+        { "type": "image_picker", "id": "image_mobile", "label": "Image (mobile)", "info": "Optional. Uses the desktop image if empty." },
+        { "type": "text", "id": "eyebrow", "label": "Small text" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Luxury Recycled" },
+        { "type": "select", "id": "align", "label": "Text position", "options": [ { "value": "start", "label": "Start margin (left in English, right in Arabic)" }, { "value": "center", "label": "Centre" } ], "default": "start", "info": "Brand guideline: headlines sit on the margin, not centred." },
+        { "type": "select", "id": "height", "label": "Height", "options": [ { "value": "small", "label": "Small" }, { "value": "medium", "label": "Medium" }, { "value": "large", "label": "Large" } ], "default": "medium" },
+        { "type": "range", "id": "overlay", "min": 0, "max": 60, "step": 5, "unit": "%", "label": "Dark overlay", "default": 25, "info": "Keeps the white title readable on bright images." }
+      ]
+    },
+    {
+      "type": "intro",
+      "name": "Intro (centred heading)",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Reimagining waste into timeless essentials" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Every Seissense piece is built with recycled fibres that move with you, and move the planet forward.</p>" }
+      ]
+    },
+    {
+      "type": "split",
+      "name": "Text and image",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Heading" },
+        { "type": "richtext", "id": "body", "label": "Text", "default": "<p>Write your text here.</p>", "info": "Use a heading style for sub-titles inside the text." },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "select", "id": "image_position", "label": "Image position", "options": [ { "value": "end", "label": "End (right in English, left in Arabic)" }, { "value": "start", "label": "Start (left in English, right in Arabic)" } ], "default": "end" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "body", "label": "Text", "default": "<p>Write your text here.</p>" },
+        { "type": "select", "id": "columns", "label": "Columns", "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" }, { "value": "3", "label": "3" } ], "default": "2", "info": "Brand guideline: set body copy in columns wherever possible. Columns stack on phones." }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "Stat (big figure)",
+      "settings": [
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image", "info": "Optional. Upload your own icon (SVG or PNG, square). Replaces the line icon below." },
+        { "type": "select", "id": "icon", "label": "Line icon", "options": [ { "value": "none", "label": "None" }, { "value": "bolt", "label": "Energy" }, { "value": "drop", "label": "Water" }, { "value": "recycle", "label": "Recycle" }, { "value": "leaf", "label": "Leaf" }, { "value": "globe", "label": "Globe" } ], "default": "none" },
+        { "type": "text", "id": "value", "label": "Big figure", "default": "80%", "info": "e.g. 80%, 90%, 1,000+. Leave empty to show only the label." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Less energy" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Up to 80% less energy than virgin materials" }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Feature column",
+      "settings": [
+        { "type": "paragraph", "content": "Feature columns placed one after another sit side by side with thin dividing lines." },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image", "info": "Optional. Upload your own icon (SVG or PNG, square)." },
+        { "type": "select", "id": "icon", "label": "Line icon", "options": [ { "value": "none", "label": "None" }, { "value": "bolt", "label": "Energy" }, { "value": "drop", "label": "Water" }, { "value": "recycle", "label": "Recycle" }, { "value": "leaf", "label": "Leaf" }, { "value": "globe", "label": "Globe" } ], "default": "none" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Recycled Nylon" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "step",
+      "name": "Step (image, title, text)",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Step" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "gallery_image",
+      "name": "Gallery image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Optional." }
+      ]
+    },
+    {
+      "type": "cta",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Make A Difference" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Material story",
+      "blocks": [
+        { "type": "hero" },
+        { "type": "intro" },
+        { "type": "split" }
+      ]
+    }
+  ]
+}
+{% endschema %}

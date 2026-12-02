@@ -1,0 +1,100 @@
+/**
+ * [ZW] Final UX Fixes
+ * Pages 54-71 remaining critical CSS fixes
+ */
+
+/* ============================================
+   Page 54: PRODUCT DESCRIPTION READABILITY
+   ============================================ */
+.product__description,
+.product-description,
+.rte {
+  color: #333 !important;
+  line-height: 1.7 !important;
+}
+
+.product__description p,
+.product-description p {
+  margin-bottom: 15px !important;
+}
+
+/* Highlight key benefits */
+.product__description strong,
+.product-description strong {
+  color: #000 !important;
+  font-weight: 700 !important;
+}
+
+/* ============================================
+   Page 68: SECURE CHECKOUT BUTTON
+   ============================================ */
+.cart__checkout-button,
+button[name="checkout"],
+.button--checkout {
+  position: relative;
+}
+
+.cart__checkout-button::before,
+button[name="checkout"]::before,
+.button--checkout::before {
+  content: '🔒 ' !important;
+  margin-right: 5px;
+}
+
+/* ============================================
+   Page 69: MOBILE CART SPACE OPTIMIZATION
+   ============================================ */
+@media screen and (max-width: 749px) {
+  .cart-item,
+  .cart__item {
+    padding: 10px 0 !important;
+  }
+  
+  .cart-item__details,
+  .cart__item-details {
+    gap: 8px !important;
+  }
+}
+
+/* ============================================
+   Page 70: RETURNS POLICY IN CART
+   (Add manually via theme editor - Custom Liquid block)
+   ============================================ */
+
+/* ============================================
+   Page 64: FLOATING ADD TO CART - CENTER CONTENT
+   ============================================ */
+@media screen and (min-width: 990px) {
+  .product-sticky-atc,
+  .sticky-add-to-cart,
+  [data-sticky-add-to-cart] {
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  
+  .product-sticky-atc__content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+  }
+}
+
+/* ============================================
+   GENERAL IMPROVEMENTS
+   ============================================ */
+
+/* Better readability for all product text */
+.product__info-wrapper,
+.product__content {
+  color: #333 !important;
+}
+
+/* Ensure all buttons have good contrast */
+.button,
+.btn {
+  min-height: 48px !important;
+  font-weight: 600 !important;
+}

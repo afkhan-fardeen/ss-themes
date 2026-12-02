@@ -1,0 +1,20 @@
+{% doc %}
+  Prints the free shipping amount (whole units, no currency symbol) for the shopper's market, or nothing.
+  EDIT THE LINE BELOW when your shipping rates change. Format: COUNTRYCODE:AMOUNT:CURRENCY separated by commas, copied from Shopify, Shipping and delivery.
+  The bar only shows when the shopper's bag is in that currency, so a wrong currency never shows a wrong amount.
+  A country left out falls back to an OTHER:AMOUNT:CURRENCY entry if you add one; otherwise it shows no bar.
+{% enddoc %}
+{%- assign sst_table = 'AE:299:AED,BH:299:AED,OM:299:AED,KW:299:AED,SA:349:SAR,QA:366:QAR' -%}
+{%- assign sst_cc = localization.country.iso_code -%}
+{%- assign sst_found = '' -%}
+{%- assign sst_other = '' -%}
+{%- assign sst_pairs = sst_table | split: ',' -%}
+{%- for sst_pair in sst_pairs -%}
+  {%- assign sst_kv = sst_pair | split: ':' -%}
+  {%- assign sst_ok = false -%}
+  {%- if sst_kv[2] == blank or sst_kv[2] == cart.currency.iso_code -%}{%- assign sst_ok = true -%}{%- endif -%}
+  {%- if sst_ok and sst_kv[0] == sst_cc -%}{%- assign sst_found = sst_kv[1] -%}{%- endif -%}
+  {%- if sst_ok and sst_kv[0] == 'OTHER' -%}{%- assign sst_other = sst_kv[1] -%}{%- endif -%}
+{%- endfor -%}
+{%- if sst_found == blank -%}{%- assign sst_found = sst_other -%}{%- endif -%}
+{{- sst_found -}}

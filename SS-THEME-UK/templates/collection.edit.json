@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "spotlight": {
+      "type": "ss-collection-spotlight",
+      "settings": {
+        "products_limit": 6,
+        "alternate": true,
+        "show_blurb": true,
+        "background": "sand"
+      }
+    },
+    "faq": {
+      "type": "ss-collection-faq",
+      "settings": {
+        "heading": "Questions"
+      }
+    }
+  },
+  "order": ["spotlight", "faq"]
+}

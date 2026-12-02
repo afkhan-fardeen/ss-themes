@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "ss-blog-index",
+      "settings": {
+        "heading": "Journal",
+        "show_categories": true,
+        "show_featured": true,
+        "show_excerpt": false,
+        "columns": 3,
+        "articles_per_page": 12
+      }
+    }
+  },
+  "order": ["main"]
+}

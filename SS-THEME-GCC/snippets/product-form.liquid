@@ -1,0 +1,234 @@
+{%- form 'product', product, id: form_id, class: 'product-single__form' -%}
+
+  {%- liquid
+    assign gift_card_recipient_feature_active = false
+    if block.settings.show_gift_card_recipient and product.gift_card?
+      assign gift_card_recipient_feature_active = true
+    endif
+
+    assign enable_dynamic_buttons = false
+    if show_dynamic_checkout and gift_card_recipient_feature_active == false
+      unless template contains 'preorder'
+        assign enable_dynamic_buttons = true
+      endunless
+    endif
+  -%}
+
+  {%- if gift_card_recipient_feature_active -%}
+    {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+  {%- endif -%}
+
+  {%- if enable_dynamic_buttons -%}
+    <div class="payment-buttons">
+  {%- endif -%}
+
+    {%- liquid
+      capture default_text
+        render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to Bag'
+      endcapture
+      assign default_text = default_text | strip
+      assign button_text = default_text
+      if template contains 'preorder'
+        assign default_text = 'products.product.preorder' | t
+        assign button_text = 'products.product.preorder' | t
+      endif
+      unless current_variant.available
+        assign button_text = 'products.product.sold_out' | t
+      endunless
+    -%}
+
+    {% if product.tags contains 'low-stock' %}
+      <div class="ss-urgency">
+        <span class="ss-urgency__dot"></span>
+        <span class="ss-urgency__text">{% render 'ss-t', key: 'ss.pdp.limited_stock', fallback: 'Limited stock available' %}</span>
+      </div>
+    {% elsif product.tags contains 'selling-fast' %}
+      <div class="ss-urgency">
+        <span class="ss-urgency__dot"></span>
+        <span class="ss-urgency__text">{% render 'ss-t', key: 'ss.pdp.selling_fast', fallback: 'Selling fast' %}</span>
+      </div>
+    {% endif %}
+
+    <button
+      {% if product.empty? %}type="button"{% else %}type="submit"{% endif %}
+      name="add"
+      data-add-to-cart
+      class="btn btn--full add-to-cart{% if enable_dynamic_buttons and product.selling_plan_groups == empty %} btn--secondary{% endif %}"
+      {% unless current_variant.available %} disabled="disabled"{% endunless %}>
+      <span data-add-to-cart-text data-default-text="{{ default_text }}">
+        {{ button_text }}
+      </span>
+    </button>
+
+    {%- if enable_dynamic_buttons -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+
+  {%- if enable_dynamic_buttons -%}
+    </div>
+  {%- endif -%}
+
+<style>
+  
+  .product-single__form {
+    --ss-btn-height: 52px;
+    --ss-btn-radius: 0px;
+    --ss-brand: #928A64;
+    --ss-brand-hover: #7E7757;
+    --ss-brand-muted: #C7C2AD;
+  }
+
+  /* ── Button stack ── */
+  .payment-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .product-single__form .add-to-cart,
+  .payment-buttons .add-to-cart,
+  .payment-buttons .add-to-cart.btn--secondary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: var(--ss-btn-height) !important;
+    min-height: var(--ss-btn-height) !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    background: var(--ss-brand) !important;
+    background-color: var(--ss-brand) !important;
+    border: 1px solid var(--ss-brand) !important;
+    border-radius: var(--ss-btn-radius) !important;
+    color: #fff !important;
+    font-weight: 400 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: background .2s ease, border-color .2s ease !important;
+  }
+
+  .product-single__form .add-to-cart:hover:not([disabled]),
+  .payment-buttons .add-to-cart:hover:not([disabled]) {
+    background: var(--ss-brand-hover) !important;
+    background-color: var(--ss-brand-hover) !important;
+    border-color: var(--ss-brand-hover) !important;
+  }
+
+  .product-single__form .add-to-cart[disabled],
+  .payment-buttons .add-to-cart[disabled] {
+    background: var(--ss-brand-muted) !important;
+    background-color: var(--ss-brand-muted) !important;
+    border-color: var(--ss-brand-muted) !important;
+    color: #fff !important;
+    cursor: not-allowed;
+  }
+
+  /* ── BUY IT NOW — outlined secondary, same box ── */
+  .payment-buttons .shopify-payment-button__button,
+  .payment-buttons .shopify-payment-button__button--unbranded {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: var(--ss-btn-height) !important;
+    min-height: var(--ss-btn-height) !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 1px solid var(--ss-brand) !important;
+    border-radius: var(--ss-btn-radius) !important;
+    color: var(--ss-brand) !important;
+    font-weight: 400 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: background .2s ease, border-color .2s ease, color .2s ease !important;
+  }
+
+  .payment-buttons .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background: var(--ss-brand) !important;
+    background-color: var(--ss-brand) !important;
+    border-color: var(--ss-brand) !important;
+    color: #fff !important;
+  }
+
+  /* Shopify wraps Buy-it-now in a container that can cap its width */
+  .payment-buttons .shopify-payment-button {
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .payment-buttons shopify-accelerated-checkout,
+  .payment-buttons shopify-accelerated-checkout-cart {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    --shopify-accelerated-checkout-button-border-radius: 0px;
+    --shopify-accelerated-checkout-button-block-size: 52px;
+    --shopify-accelerated-checkout-button-inline-size: 100%;
+    --shopify-accelerated-checkout-row-gap: 2px;
+    --shopify-accelerated-checkout-inline-alignment: center;
+  }
+
+  /* ── Urgency badge ── */
+  .ss-urgency {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ss-urgency__dot {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #c0392b;
+    animation: ss-pulse 2s ease-in-out infinite;
+  }
+  .ss-urgency__text {
+    font-family: var(--ss-font, 'Acumin Pro'), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: inherit;
+  }
+  @keyframes ss-pulse {
+    0%, 100% { opacity: 1;   box-shadow: 0 0 0 0   rgba(192,57,43,0.45); }
+    50%      { opacity: 0.5; box-shadow: 0 0 0 5px rgba(192,57,43,0);    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-urgency__dot { animation: none; }
+  }
+</style>
+
+  <div class="shopify-payment-terms product__policies">{{ form | payment_terms }}</div>
+
+  <select name="id" data-product-select class="product-single__variants no-js">
+    {%- for variant in product.variants -%}
+      {%- if variant.available -%}
+        <option {% if variant == product.selected_or_first_available_variant %}
+          selected="selected"{% endif %}
+          value="{{ variant.id }}">
+          {{ variant.title }} - {{ variant.price | money_with_currency }}
+        </option>
+      {%- else -%}
+        <option disabled="disabled">
+          {{ variant.title }} - {{ 'products.product.sold_out' | t }}
+        </option>
+      {%- endif -%}
+    {%- endfor -%}
+  </select>
+
+{%- endform -%}

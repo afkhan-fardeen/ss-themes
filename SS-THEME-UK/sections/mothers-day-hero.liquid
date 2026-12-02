@@ -1,0 +1,223 @@
+{% comment %}
+==============================================================================
+MOTHER'S DAY HERO SECTION
+------------------------------------------------------------------------------
+• Desktop + mobile images
+• Image defines height (no vh or forced ratios)
+• Prevents layout shift on refresh
+• Text overlay centered
+• Optional CTA button
+• Optimized loading for hero image
+==============================================================================
+{% endcomment %}
+
+<style>
+
+/* ==========================================================
+SECTION WRAPPER
+========================================================== */
+
+.mothers-hero{
+position:relative;
+width:100%;
+overflow:hidden;
+margin:0;
+padding:0;
+}
+
+/* ==========================================================
+IMAGE WRAPPER
+========================================================== */
+
+.mothers-hero-media{
+position:relative;
+width:100%;
+}
+
+/* Images scale naturally */
+
+.mothers-hero img{
+width:100%;
+height:auto;
+display:block;
+}
+
+/* ==========================================================
+DESKTOP / MOBILE IMAGE SWITCH
+========================================================== */
+
+.mothers-hero-desktop{
+display:block;
+}
+
+.mothers-hero-mobile{
+display:none;
+}
+
+/* ==========================================================
+TEXT OVERLAY
+========================================================== */
+
+.mothers-hero-content{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+max-width:800px;
+padding:20px;
+color:#ffffff;
+z-index:2;
+}
+
+.mothers-hero-content h1{
+font-size:48px;
+line-height:1.2;
+margin-bottom:16px;
+}
+
+.mothers-hero-content p{
+font-size:18px;
+margin-bottom:24px;
+}
+
+/* ==========================================================
+MOBILE
+========================================================== */
+
+@media (max-width:768px){
+
+.mothers-hero-desktop{
+display:none;
+}
+
+.mothers-hero-mobile{
+display:block;
+}
+
+.mothers-hero-content h1{
+font-size:32px;
+}
+
+.mothers-hero-content p{
+font-size:16px;
+}
+
+}
+
+</style>
+
+
+<section class="mothers-hero">
+
+<div class="mothers-hero-media">
+
+<!-- Desktop Image -->
+
+<div class="mothers-hero-desktop">
+
+{% if section.settings.desktop_image %}
+<img  loading="lazy"
+src="{{ section.settings.desktop_image | image_url: width: 2400 }}"
+width="{{ section.settings.desktop_image.width }}"
+height="{{ section.settings.desktop_image.height }}"
+alt="{{ section.settings.desktop_image.alt | escape }}"
+fetchpriority="high"
+>
+{% endif %}
+
+</div>
+
+
+<!-- Mobile Image -->
+
+<div class="mothers-hero-mobile">
+
+{% if section.settings.mobile_image %}
+<img  loading="lazy"
+src="{{ section.settings.mobile_image | image_url: width: 1200 }}"
+width="{{ section.settings.mobile_image.width }}"
+height="{{ section.settings.mobile_image.height }}"
+alt="{{ section.settings.mobile_image.alt | escape }}"
+fetchpriority="high"
+>
+{% endif %}
+
+</div>
+
+</div>
+
+
+<!-- ======================================================
+CONTENT OVERLAY
+====================================================== -->
+
+<div class="mothers-hero-content">
+
+{% if section.settings.heading != blank %}
+<h1>{{ section.settings.heading }}</h1>
+{% endif %}
+
+{% if section.settings.text != blank %}
+<p>{{ section.settings.text }}</p>
+{% endif %}
+
+{% if section.settings.button_label != blank %}
+<a href="{{ section.settings.button_link }}" class="button button--filled">
+{{ section.settings.button_label }}
+</a>
+{% endif %}
+
+</div>
+
+</section>
+
+
+{% schema %}
+{
+"name": "Mother's Day Hero",
+"tag": "section",
+"settings":[
+
+{
+"type":"image_picker",
+"id":"desktop_image",
+"label":"Desktop image"
+},
+
+{
+"type":"image_picker",
+"id":"mobile_image",
+"label":"Mobile image"
+},
+
+{
+"type":"text",
+"id":"heading",
+"label":"Heading",
+"default":"Celebrate Mother's Day"
+},
+
+{
+"type":"textarea",
+"id":"text",
+"label":"Text",
+"default":"Discover thoughtful gifts she'll love."
+},
+
+{
+"type":"text",
+"id":"button_label",
+"label":"Button label",
+"default":"Shop Gifts"
+},
+
+{
+"type":"url",
+"id":"button_link",
+"label":"Button link"
+}
+
+]
+}
+{% endschema %}

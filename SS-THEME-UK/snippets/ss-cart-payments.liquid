@@ -1,0 +1,12 @@
+{% doc %}
+  Payment logos under the checkout button (cart drawer and cart page): Visa, Mastercard, Amex, PayPal.
+  Visa, Mastercard and Amex load from the Seissense Shopify Files (cdn.shopify.com).
+  PayPal is Shopify's own badge (payment_type_svg_tag), so it needs no file.
+{% enddoc %}
+
+<div class="ss-cart-payments">
+  <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/ecd-visa-blue-bg.svg?v=1784443345" alt="Visa" height="16" loading="lazy" decoding="async">
+  <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/ecd-mastercard-icon.svg?v=1782986186" alt="Mastercard" height="16" loading="lazy" decoding="async">
+  <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/amex-icon.svg?v=1781515278" alt="American Express" height="16" loading="lazy" decoding="async">
+  {{ 'paypal' | payment_type_svg_tag: class: 'ss-cart-payments__icon' }}
+</div>

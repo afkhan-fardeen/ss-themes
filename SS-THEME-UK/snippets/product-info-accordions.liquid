@@ -1,0 +1,178 @@
+<style>
+  .ss-acc-wrap { border-top: 1px solid rgba(17,17,15,0.1); }
+
+  .ss-acc-item {
+    border-bottom: 1px solid rgba(17,17,15,0.1);
+    overflow: hidden;
+  }
+
+  .ss-acc-summary {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 0;
+    cursor: pointer;
+    font-family: 'Acumin Pro', 'acumin-pro', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: capitalize;
+    color: #000000;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ss-acc-summary { font-size: 16px; }
+  }
+
+  .ss-acc-summary::-webkit-details-marker { display: none; }
+
+  .ss-acc-icon {
+    width: 14px;
+    height: 14px;
+    position: relative;
+    flex-shrink: 0;
+    margin-left: 16px;
+  }
+
+  .ss-acc-icon::before,
+  .ss-acc-icon::after {
+    content: '';
+    position: absolute;
+    background: #11110F;
+    border-radius: 1px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .ss-acc-icon::before {
+    width: 12px;
+    height: 1px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .ss-acc-icon::after {
+    width: 1px;
+    height: 12px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  details.ss-acc-item[open] .ss-acc-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    opacity: 0;
+  }
+
+  .ss-acc-body {
+    all: unset;
+    display: block;
+    box-sizing: border-box;
+    padding: 4px 0 16px;
+    overflow: hidden;
+    animation: ssAccOpen 0.3s ease;
+  }
+
+  @keyframes ssAccOpen {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes ssAccClose {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-6px); }
+  }
+
+  .ss-acc-body * {
+    all: unset;
+    display: inline;
+    font-family: 'Acumin Pro', 'acumin-pro', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 300 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.2px !important;
+    color: #8C8C8C !important;
+  }
+
+  .ss-acc-body p,
+  .ss-acc-body li,
+  .ss-acc-body ul,
+  .ss-acc-body ol,
+  .ss-acc-body div,
+  .ss-acc-body span,
+  .ss-acc-body strong,
+  .ss-acc-body em,
+  .ss-acc-body a {
+    display: revert;
+    font-family: 'Acumin Pro', 'acumin-pro', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 300 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0px !important;
+    color: #8C8C8C !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ss-acc-body p + p { margin-top: 4px !important; }
+  .ss-acc-body ul,
+  .ss-acc-body ol { padding-left: 16px !important; }
+  .ss-acc-body li { margin-bottom: 2px !important; }
+  .ss-acc-body img { max-width: 100% !important; height: auto !important; }
+  .ss-acc-body a { text-decoration: underline !important; }
+  .ss-acc-body strong { font-weight: 400 !important; }
+</style>
+
+<details
+  class="ss-acc-item"
+  id="SsAcc-{{ block.id }}"
+  {% if block.settings.open_by_default %}open{% endif %}
+  {{ block.shopify_attributes }}
+>
+  <summary class="ss-acc-summary">
+    {{ block.settings.heading }}
+    <span class="ss-acc-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="ss-acc-body">
+
+    {%- if block.settings.metafield_key != blank -%}
+      {%- assign mf_ns = block.settings.metafield_key | split: '.' | first -%}
+      {%- assign mf_k = block.settings.metafield_key | split: '.' | last -%}
+      {%- assign mf_val = product.metafields[mf_ns][mf_k] -%}
+      {%- if mf_val != blank -%}
+        {%- if mf_val.type == 'rich_text' -%}
+          {{ mf_val.value }}
+        {%- else -%}
+          <p>{{ mf_val.value }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if block.settings.richtext_content != blank -%}
+      {{ block.settings.richtext_content }}
+    {%- endif -%}
+
+  </div>
+</details>
+
+<script>
+  (function() {
+    document.querySelectorAll('.ss-acc-item').forEach(function(details) {
+      details.addEventListener('click', function(e) {
+        if (details.open) {
+          e.preventDefault();
+          var body = details.querySelector('.ss-acc-body');
+          body.style.animation = 'ssAccClose 0.25s ease forwards';
+          setTimeout(function() {
+            details.removeAttribute('open');
+            body.style.animation = '';
+          }, 240);
+        }
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,125 @@
+{%- comment -%}
+  Rendered on demand by the search drawer through the Section Rendering API
+  (predictive search endpoint). Not placed on any template.
+{%- endcomment -%}
+
+{%- liquid
+  assign resources = predictive_search.resources
+  assign total = resources.queries.size | plus: resources.products.size | plus: resources.collections.size
+-%}
+
+<div class="ss-suggest" data-total="{{ total }}" data-terms="{{ predictive_search.terms | escape }}">
+  {%- if predictive_search.performed and total > 0 -%}
+
+    {%- if resources.queries.size > 0 -%}
+      <div class="ss-suggest__group">
+        <h3 class="ss-suggest__title">{{ 'search.suggestions' | t }}</h3>
+        <ul class="ss-suggest__list">
+          {%- for query in resources.queries -%}
+            <li><a class="ss-suggest__query" href="{{ query.url }}">{{ query.styled_text }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if resources.collections.size > 0 -%}
+      <div class="ss-suggest__group">
+        <h3 class="ss-suggest__title">{{ 'search.collections' | t }}</h3>
+        <ul class="ss-suggest__list">
+          {%- for collection in resources.collections -%}
+            <li><a class="ss-suggest__query" href="{{ collection.url }}">{{ collection.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if resources.products.size > 0 -%}
+      <div class="ss-suggest__group">
+        <h3 class="ss-suggest__title">{{ 'search.products' | t }}</h3>
+        <ul class="ss-suggest__products">
+          {%- assign typed = predictive_search.terms | downcase | strip -%}
+          {%- for product in resources.products -%}
+            {%- liquid
+              # When the shopper types a colour ("blue"), show that colour's photo and open the product on it
+              assign thumb = product.featured_image
+              assign card_url = product.url
+              if typed.size > 2
+                for option in product.options_with_values
+                  assign option_name = option.name | downcase
+                  if option_name == 'color' or option_name == 'colour' or option_name == 'لون' or option_name == 'اللون'
+                    assign exact_color = blank
+                    assign loose_color = blank
+                    for value in option.values
+                      assign value_down = value | downcase | strip
+                      if value_down == typed or typed contains value_down
+                        if exact_color == blank
+                          assign exact_color = value_down
+                        endif
+                      elsif value_down contains typed
+                        if loose_color == blank
+                          assign loose_color = value_down
+                        endif
+                      endif
+                    endfor
+                    assign wanted = exact_color
+                    if wanted == blank
+                      assign wanted = loose_color
+                    endif
+                    if wanted != blank
+                      for variant in product.variants
+                        assign variant_color = variant.options[forloop.parentloop.index0] | downcase | strip
+                        if variant_color == wanted and variant.featured_image != blank
+                          assign thumb = variant.featured_image
+                          if card_url contains '?'
+                            assign card_url = card_url | append: '&variant=' | append: variant.id
+                          else
+                            assign card_url = card_url | append: '?variant=' | append: variant.id
+                          endif
+                          break
+                        endif
+                      endfor
+                    endif
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+            <li>
+              <a class="ss-suggest__product" href="{{ card_url }}">
+                <span class="ss-suggest__media">
+                  {%- if thumb != blank -%}
+                    {{
+                      thumb
+                      | image_url: width: 240
+                      | image_tag: widths: '120, 180, 240', sizes: '80px', loading: 'lazy', alt: thumb.alt | default: product.title
+                    }}
+                  {%- endif -%}
+                </span>
+                <span class="ss-suggest__info">
+                  <span class="ss-suggest__name">{{ product.title }}</span>
+                  <span class="ss-suggest__price">
+                    {%- if product.compare_at_price > product.price -%}
+                      <s class="ss-suggest__was">{{ product.compare_at_price | money }}</s>
+                    {%- endif -%}
+                    {%- if product.price_varies -%}
+                      {{ 'product.price_from' | t }} {{ product.price_min | money }}
+                    {%- else -%}
+                      {{ product.price | money }}
+                    {%- endif -%}
+                  </span>
+                </span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "SS search suggestions"
+}
+{% endschema %}

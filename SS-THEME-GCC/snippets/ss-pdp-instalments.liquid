@@ -1,0 +1,198 @@
+{% doc %}
+  Tabby and Tamara as ONE block under the buy buttons.
+  - Tabby (UAE only): our own line ("4 interest-free payments of AED 52.50", Tabby logo, "Learn more"). Tabby allows this
+    ("Custom Promo Snippets"): the Learn more link opens Tabby's official pop-up page by URL. Tell your Tabby account
+    manager that a custom snippet is in use (their docs ask for this).
+  - Tamara (UAE and Saudi Arabia): the official Tamara widget. Tamara's guidelines ask for 14-16px text and a bold (600/700)
+    amount, so the widget is set to 14px with a 600 amount. A custom Tamara line is possible but needs Tamara's official pop-up URL.
+  Replaces the two separate blocks that rendered 'tabby-installments' and 'tamara'.
+  @param {product} product
+{% enddoc %}
+{%- liquid
+  assign pay_country = localization.country.iso_code
+  assign show_tabby = false
+  assign show_tamara = false
+  if pay_country == 'AE'
+    assign show_tabby = true
+  endif
+  if pay_country == 'AE' or pay_country == 'SA'
+    assign show_tamara = true
+  endif
+  assign pay_variant = product.selected_or_first_available_variant
+  assign tabby_each = pay_variant.price | divided_by: 4.0
+  assign pay_lang = localization.language.iso_code
+-%}
+
+{%- if show_tabby or show_tamara -%}
+  <div class="ss-pay" data-ss-pay>
+    <p class="ss-pay__title">{%- render 'ss-t', key: 'ss.pdp.pay_instalments', fallback: 'Pay in instalments' -%}</p>
+    <div class="ss-pay__list">
+      {%- if show_tabby -%}
+        <div class="ss-pay__item ss-pay__tabby">
+          <img class="ss-pay__logo" src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/Tabby_Badge_PNG.png?v=1791874532" alt="Tabby" height="28" loading="lazy" decoding="async">
+          <p class="ss-pay__text">
+            {%- render 'ss-t', key: 'ss.pdp.tabby_text', fallback: '4 interest-free payments of' %} <span class="ss-pay__amount" data-ss-tabby-amount>{{ tabby_each | money }}</span>
+            <button type="button" class="ss-pay__more" data-ss-tabby-open>{%- render 'ss-t', key: 'ss.pdp.learn_more', fallback: 'Learn more' -%}</button>
+          </p>
+        </div>
+      {%- endif -%}
+      {%- if show_tamara -%}
+        <div class="ss-pay__item ss-pay__tamara">
+          {%- if pay_lang == 'ar' -%}
+            {%- assign tamara_logo = 'https://cdn.shopify.com/s/files/1/0788/4469/0661/files/Tamara_Logos-04.png?v=1791874785' -%}
+          {%- else -%}
+            {%- assign tamara_logo = 'https://cdn.shopify.com/s/files/1/0788/4469/0661/files/Tamara_Logos-01.png?v=1791874785' -%}
+          {%- endif -%}
+          <img class="ss-pay__logo ss-pay__logo--tamara" src="{{ tamara_logo }}" alt="Tamara" width="91" height="46" loading="lazy" decoding="async">
+          <tamara-widget
+            id="tamara-widget-custom"
+            type="tamara-summary"
+            amount="{{ product.price | money_without_currency | remove: ',' }}"
+            config='{"badgePosition":"left","showExtraContent":""}'
+            inline-type="2">
+          </tamara-widget>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if show_tabby -%}
+    {%- comment -%} Tabby's official "Learn more" page opens in a panel, loaded only when asked for {%- endcomment -%}
+    <div class="ss-pay-modal" data-ss-tabby-modal hidden>
+      <div class="ss-pay-modal__scrim" data-ss-tabby-close></div>
+      <div class="ss-pay-modal__panel" role="dialog" aria-modal="true" aria-label="Tabby">
+        <button type="button" class="ss-pay-modal__close" data-ss-tabby-close aria-label="{{ 'general.accessibility.close' | t }}">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 3l16 16M19 3L3 19"/></svg>
+        </button>
+        <iframe class="ss-pay-modal__frame" title="Tabby" data-ss-tabby-frame loading="lazy"></iframe>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var productData = {{ product | json }};
+        var lang = '{{ pay_lang }}' === 'ar' ? 'ar' : 'en';
+        var publicKey = 'pk_019eef21-5159-e46c-5c68-8810d9da8e33';
+        function selectedCents() {
+          var id = document.querySelector('[name="id"]');
+          var v = productData.variants.filter(function (x) { return id && x.id == id.value; })[0];
+          return v ? v.price : (productData.variants[0] ? productData.variants[0].price : productData.price);
+        }
+        function money(cents) {
+          try { return theme.Currency.formatMoney(cents, theme.settings.moneyFormat); } catch (e) { return 'AED ' + (cents / 100).toFixed(2); }
+        }
+        function refresh() {
+          var out = document.querySelector('[data-ss-tabby-amount]');
+          if (out) out.innerHTML = money(Math.round(selectedCents() / 4));
+        }
+        function open() {
+          var m = document.querySelector('[data-ss-tabby-modal]');
+          var f = m && m.querySelector('[data-ss-tabby-frame]');
+          if (!m || !f) return;
+          f.src = 'https://checkout.tabby.ai/promos/product-page/installments/' + lang + '/?price=' + (selectedCents() / 100).toFixed(2) +
+            '&currency=AED&merchant_code=default&public_key=' + publicKey;
+          m.hidden = false;
+          document.documentElement.style.overflow = 'hidden';
+          var c = m.querySelector('.ss-pay-modal__close'); if (c) c.focus();
+        }
+        function close() {
+          var m = document.querySelector('[data-ss-tabby-modal]');
+          if (!m || m.hidden) return;
+          m.hidden = true;
+          document.documentElement.style.overflow = '';
+          var f = m.querySelector('[data-ss-tabby-frame]'); if (f) f.removeAttribute('src');
+        }
+        document.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('[data-ss-tabby-open]')) { e.preventDefault(); open(); }
+          else if (e.target.closest && e.target.closest('[data-ss-tabby-close]')) { close(); }
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        // keep the amount in step with the chosen size and colour
+        var idInput = document.querySelector('input[name="id"]');
+        if (idInput) new MutationObserver(refresh).observe(idInput, { attributes: true, attributeFilter: ['value'] });
+        document.addEventListener('change', function () { setTimeout(refresh, 60); });
+        refresh();
+      })();
+    </script>
+  {%- endif -%}
+
+  {%- if show_tamara -%}
+    <script>
+      window.tamaraWidgetConfig = {
+        lang: "{{ request.locale.iso_code }}",
+        country: "{{ pay_country }}",
+        publicKey: "e19cb3a8-042e-4d59-907d-05a21425de49",
+        css: `:host {
+          --font-primary: inherit !important;
+          --font-secondary: inherit !important;
+          --font-size-base: 14px;
+          --inline-border-color: rgba(196, 189, 180, 0.9);
+          --inline-outline-space-x: 14px;
+          --inline-outline-space-y: 12px;
+          --inline-outlined-background-color-hover: rgba(196, 189, 180, 0.18);
+        }
+        .tamara-summary-widget__container {
+          background-color: transparent !important;
+          color: #2B2B2B !important;
+          font-weight: 400;
+          letter-spacing: -0.02em;
+        }
+        .tamara-summary-widget--inline-outlined {
+          border-radius: 0 !important;
+          border: 0 !important;
+          padding: 0 !important;
+          background-color: transparent !important;
+          color: #2B2B2B !important;
+        }
+        .tamara-summary-widget__container .badge-wrapper,
+        .tamara-summary-widget__container .tamara-badge {
+          display: none !important;
+        }
+        .tamara-summary-widget__amount {
+          font-weight: 600 !important;
+        }
+        .tamara-inline-learn-more-link {
+          font-weight: 400 !important;
+        }`,
+        style: {
+          fontSize: '14px',
+          badgeRatio: 0.94,
+        }
+      }
+    </script>
+    <script defer src="https://cdn.tamara.co/widget-v2/tamara-widget.js"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  /* One block, page type: 13px Regular Granite, -0.02em; hairline-free. Our own Tabby line, Tamara's widget stacked under it. */
+  .ss-pay { margin: 16px 0 4px; font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif); color: #2B2B2B; }
+  .ss-pay__title { margin: 0 0 10px; font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: var(--letter-spacing-xs, -0.02em); color: rgba(43, 43, 43, 0.7); }
+  .ss-pay__list { display: grid; gap: 10px; }
+  .ss-pay__item { min-width: 0; }
+  .ss-pay tamara-widget { display: block; width: 100%; margin: 0 !important; padding: 0; }
+
+  .ss-pay__tabby, .ss-pay__tamara { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(196, 189, 180, 0.9); }
+  .ss-pay__tamara tamara-widget { flex: 1 1 auto; min-width: 0; }
+  .ss-pay__logo { display: block; height: 28px; width: auto; flex: none; }
+  /* Tamara's file has empty space around the badge (about 21% above, 18% below). Scaled so the badge itself is 28px tall,
+     Tamara's smallest allowed size, and the empty space is trimmed. Tabby's file has none, so it is simply 28px. */
+  .ss-pay__logo--tamara { width: 91px; height: 46px; margin-top: -10px; margin-bottom: -8px; object-fit: contain; }
+  .ss-pay__text { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.35; letter-spacing: var(--letter-spacing-xs, -0.02em); color: #2B2B2B; }
+  .ss-pay__amount { color: #2B2B2B; font-weight: 600; }
+  .ss-pay__more {
+    margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer;
+    font: inherit; letter-spacing: inherit; color: #2B2B2B;
+    text-decoration: underline; text-decoration-color: rgba(43, 43, 43, 0.4); text-underline-offset: 3px;
+  }
+  html[dir="rtl"] .ss-pay__more { margin: 0 4px 0 0; }
+  .ss-pay__more:hover, .ss-pay__more:focus-visible { text-decoration-color: #2B2B2B; }
+  html[dir="rtl"] .ss-pay__text, html[dir="rtl"] .ss-pay__title { letter-spacing: 0; }
+
+  /* Tabby's official page, full screen */
+  .ss-pay-modal[hidden] { display: none; }
+  .ss-pay-modal { position: fixed; inset: 0; z-index: 2147483000; }
+  .ss-pay-modal__scrim { position: absolute; inset: 0; background: rgba(17, 17, 15, 0.5); }
+  .ss-pay-modal__panel { position: absolute; inset: 0; width: 100%; height: 100vh; height: 100dvh; background: #F2F0EB; }
+  .ss-pay-modal__close { position: absolute; top: max(12px, env(safe-area-inset-top)); inset-inline-end: 12px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: rgba(242, 240, 235, 0.9); color: #2B2B2B; cursor: pointer; }
+  .ss-pay-modal__frame { display: block; width: 100%; height: 100%; border: 0; background: #F2F0EB; }
+{% endstylesheet %}

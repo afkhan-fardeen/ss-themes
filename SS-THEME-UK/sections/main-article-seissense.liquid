@@ -1,0 +1,156 @@
+{{ 'section-article-seissense.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign read_minutes = article.content | strip_html | split: ' ' | size | divided_by: 200.0 | ceil | at_least: 1
+  assign share_url = shop.url | append: article.url | url_encode
+-%}
+
+<article class="ss-article">
+
+  <header class="ss-article__header">
+    <a href="{{ blog.url }}" class="ss-article__back">&larr; Back to {{ blog.title }}</a>
+
+    {%- if article.tags.size > 0 -%}
+      <span class="ss-article__eyebrow">{{ article.tags.first }}</span>
+    {%- endif -%}
+
+    <h1 class="ss-article__title">{{ article.title }}</h1>
+
+    <div class="ss-article__meta">
+      {%- if article.author != blank -%}
+        <span>{{ article.author }}</span>
+        <span class="ss-article__meta-dot"></span>
+      {%- endif -%}
+      <span>{{ article.published_at | date: '%d %B %Y' }}</span>
+      <span class="ss-article__meta-dot"></span>
+      <span>{{ read_minutes }} min read</span>
+    </div>
+  </header>
+
+  {%- if article.image -%}
+    <div class="ss-article__hero">
+      {{
+        article.image
+        | image_url: width: 2200
+        | image_tag: loading: 'eager', widths: '800, 1200, 1600, 2200', sizes: '(min-width: 1440px) 1344px, 100vw', alt: article.image.alt | default: article.title
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="ss-article__body">
+    <aside class="ss-article__rail">
+      <nav class="ss-toc" data-ss-toc hidden aria-label="In this article">
+        <span class="ss-toc__label">In this article</span>
+        <ol class="ss-toc__list"></ol>
+      </nav>
+
+      <div class="ss-article__share">
+        <span>Share</span>
+        <a href="https://twitter.com/intent/tweet?url={{ share_url }}" target="_blank" rel="noopener" aria-label="Share on X">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2H21l-6.56 7.497L22.16 22h-6.045l-4.734-6.194L5.96 22H3.2l7.017-8.013L2 2h6.2l4.28 5.648L18.244 2z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" target="_blank" rel="noopener" aria-label="Share on Facebook">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.5-3.88 3.77-3.88 1.1 0 2.24.2 2.24.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ share_url }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.48 6S0 4.88 0 3.5 1.12 1 2.48 1 4.98 2.12 4.98 3.5zM.5 8h4V24h-4V8zm7 0h3.8v2.2h.05c.53-1 1.83-2.2 3.76-2.2 4.02 0 4.77 2.65 4.77 6.1V24h-4v-7.8c0-1.86-.03-4.25-2.6-4.25-2.6 0-3 2.03-3 4.12V24h-4V8z"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <div class="ss-article__main">
+    <div class="ss-prose rte" data-ss-prose>
+      {{ article.content }}
+    </div>
+
+    <div class="ss-article__foot">
+      {%- if article.tags.size > 0 -%}
+        <div class="ss-article__tags">
+          {%- for tag in article.tags -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+    </div>
+    </div>
+  </div>
+
+  {%- assign related_count = 0 -%}
+  {%- capture related_html -%}
+    {%- for related in blog.articles limit: 5 -%}
+      {%- if related.id != article.id and related_count < 4 -%}
+        {%- assign related_count = related_count | plus: 1 -%}
+        <a href="{{ related.url }}" class="ss-related__card">
+          <div class="ss-related__image">
+            {%- if related.image -%}
+              {{
+                related.image
+                | image_url: width: 900
+                | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 1000px) 30vw, (min-width: 600px) 45vw, 100vw', alt: related.image.alt | default: related.title
+              }}
+            {%- endif -%}
+          </div>
+          {%- if related.tags.size > 0 -%}
+            <span class="ss-related__tag">{{ related.tags.first }}</span>
+          {%- endif -%}
+          <h3 class="ss-related__title">{{ related.title }}</h3>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if related_count > 0 -%}
+    <section class="ss-related">
+      <div class="ss-related__inner">
+        <div class="ss-related__head">
+          <h2 class="ss-related__heading">You might also like</h2>
+          <a href="{{ blog.url }}" class="ss-related__all">View all</a>
+        </div>
+        <div class="ss-related__grid">
+          {{ related_html }}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+
+</article>
+
+{% javascript %}
+  (function () {
+    var prose = document.querySelector('[data-ss-prose]');
+    var toc = document.querySelector('[data-ss-toc]');
+    if (!prose || !toc) return;
+    var heads = prose.querySelectorAll('h2');
+    if (heads.length < 2) return;
+    var list = toc.querySelector('.ss-toc__list');
+    heads.forEach(function (h, i) {
+      if (!h.id) h.id = 'section-' + (i + 1);
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    toc.hidden = false;
+    if (!('IntersectionObserver' in window)) return;
+    var links = list.querySelectorAll('a');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (l) {
+          l.classList.toggle('is-active', l.getAttribute('href') === '#' + e.target.id);
+        });
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    heads.forEach(function (h) { io.observe(h); });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Seissense Article",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,1002 @@
+{% doc %}
+  Brand styling for the cart drawer and the cart page.
+  Sand canvas, Granite text, Acumin Pro Regular, sharp corners, Charcoal checkout.
+{% enddoc %}
+
+<span hidden data-cart-upsell-strings
+  data-title="{% render 'ss-t', key: 'ss.cart.upsell_title', fallback: 'Complete the look' %}"
+  data-add="{% render 'ss-t', key: 'ss.cart.add', fallback: 'Add' %}"
+  data-choose="{% render 'ss-t', key: 'ss.cart.choose', fallback: 'Choose' %}"
+  data-add-bag="{% render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to bag' %}"
+  data-select="{% render 'ss-t', key: 'ss.cart.select', fallback: 'Select' %}"
+  data-sold-out="{% render 'ss-t', key: 'ss.cart.sold_out', fallback: 'Sold out' %}"
+  data-close="{% render 'ss-t', key: 'ss.cart.close', fallback: 'Close' %}"
+  data-size="{% render 'ss-t', key: 'ss.pdp.size_label', fallback: 'Size' %}"
+  data-swatch-base="{{ 'ZZZ.png' | file_img_url: '100x100' | split: '?' | first | prepend: 'https:' | replace: 'https:https:', 'https:' | replace: 'https://https://', 'https://' }}"></span>
+
+{% stylesheet %}
+  /* ── Drawer shell ── */
+  #CartDrawer.drawer,
+  #CartDrawer .drawer__contents {
+    background: #F2F0EB;
+    color: #2B2B2B;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+  }
+  #CartDrawer .drawer__header {
+    border-bottom: 1px solid #C4BDB4;
+    padding-block: 16px;
+  }
+  #CartDrawer .drawer__title {
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: var(--letter-spacing-xxs);
+    text-transform: none;
+    color: #2B2B2B;
+  }
+  #CartDrawer .drawer__close-button { color: #2B2B2B; }
+  .cart-subtitle {
+    margin: 6px 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: var(--letter-spacing-xs);
+    text-transform: none;
+    color: #2B2B2B;
+    opacity: 0.65;
+  }
+  .cart-subtitle__lead { display: block; font-size: 14px; opacity: 1; color: #2B2B2B; }
+  .cart-subtitle__lead + span { display: block; margin-top: 1px; }
+  #CartDrawer.is-empty .cart-subtitle { display: none; }
+  #CartDrawer .drawer__footer {
+    background: #F2F0EB;
+    border-top: 1px solid #C4BDB4;
+    padding-top: 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  /* Item count raised beside the title, like an exponent: Your bag ⁴ */
+  .cart-title-count {
+    position: relative;
+    top: -0.1em;
+    margin-inline-start: 0.25em;
+    font-size: 0.4em;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    vertical-align: super;
+  }
+  .cart-title-count[hidden] { display: none; }
+
+  /* ── Line items (drawer and page): compact, title and price on top, quantity and delete below ── */
+  .cart__item {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    column-gap: 12px;
+    margin-bottom: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(196, 189, 180, 0.6);
+  }
+  .cart__item:first-child { padding-top: 8px; }
+  .cart__item:last-child { border-bottom: 0; }
+  .cart__image { flex: none; margin: 0; align-self: start; }
+  .drawer .cart__image { flex: none; }
+  /* the theme gives the link a fixed 100px height and makes the picture absolute, leaving a gap underneath */
+  .cart__image .image-wrap,
+  .cart__image a {
+    display: block;
+    height: auto !important;
+    padding-bottom: 0 !important;
+    aspect-ratio: 4 / 5;
+    background: #F2F0EB;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .cart__image img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .cart__item-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    align-content: stretch;
+    min-width: 0;
+  }
+  .cart__item-title { grid-column: 1; grid-row: 1; flex: none; min-width: 0; }
+  .cart__item-name,
+  .drawer .cart__item-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: var(--letter-spacing-xs);
+    text-transform: none;
+    color: #2B2B2B;
+    text-decoration: none;
+  }
+  /* colour / size on one quiet line: "Willow / M" */
+  .cart__item--variants,
+  .cart__item--properties {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.3;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    opacity: 0.7;
+  }
+  .cart__item--variants div { display: inline; }
+  .cart__item--variants div span { display: none; }
+  .cart__item--variants div:not(:last-child)::after { content: " / "; }
+  .cart__item--properties span { font-weight: 400; }
+
+  /* flatten the sub-row so price can sit top-right and quantity + delete along the bottom */
+  .cart__item-sub { display: contents; }
+  .cart__item-sub > div:first-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: end;
+    height: 28px;
+    margin: 0;
+  }
+  .cart__item-price-col {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: end;
+    font-size: 14px;
+    line-height: 1.3;
+    letter-spacing: var(--letter-spacing-xs);
+  }
+  .cart__price { display: block; font-size: 14px; font-weight: 400; color: #2B2B2B; }
+  .cart__price--strikethrough { font-size: 12px; opacity: 0.6; }
+  .cart__discount { color: #2B2B2B; }
+  /* Theme settings > Cart > "Show the struck-through price": off = one price only in the drawer (the /cart page is not affected).
+     The screen-reader labels ("Regular price", "Sale price") go with it, so nothing is read out without a price to match. */
+  #CartDrawer.ss-cart-single-price .cart__price--strikethrough,
+  #CartDrawer.ss-cart-single-price .cart__item-price-col .visually-hidden { display: none !important; }
+
+  /* Quantity: no box, just "-  1  +" */
+  .js-qty__wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    min-width: 0;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .js-qty__wrapper .js-qty__num {
+    order: 2;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    box-shadow: none;
+  }
+  .js-qty__wrapper .js-qty__adjust {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+  }
+  .js-qty__wrapper .js-qty__adjust--minus { order: 1; }
+  .js-qty__wrapper .js-qty__adjust--plus { order: 3; }
+  .js-qty__wrapper .js-qty__adjust .icon { width: 10px; height: 10px; }
+  .js-qty__wrapper .js-qty__adjust path { fill: #2B2B2B; }
+  .js-qty__wrapper .js-qty__adjust:hover { background: transparent; opacity: 1; }
+
+
+  /* ── Order note: tucked away until wanted ── */
+  .cart-note { margin: 14px 0 0; }
+  .cart-note summary {
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    list-style: none;
+  }
+  .cart-note summary::-webkit-details-marker { display: none; }
+  .cart-note textarea {
+    margin-top: 10px;
+    min-height: 84px;
+    border: 1px solid #C4BDB4;
+    border-radius: 0;
+    background: #F2F0EB;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 14px;
+  }
+
+  /* ── Totals and checkout ── */
+  .cart-subtotal-row { margin-bottom: 4px; }
+  .cart-subtotal-row .ajaxcart__subtotal,
+  .cart-subtotal-row [data-subtotal] {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-xs);
+    text-transform: none;
+    color: #2B2B2B;
+  }
+  .cart-shipping-note {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    opacity: 0.7;
+  }
+  .cart__checkout.cart__checkout--cro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: #11110F;
+    color: #F2F0EB;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-xs);
+    text-transform: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .cart__checkout.cart__checkout--cro:hover { background: #2B2B2B; }
+  .cart__checkout--cro svg { flex: none; }
+  /* the lock picture is full height with its weight low, so keep it a little smaller than the type and lift it 1px to sit on the text's optical centre */
+  .cart__checkout--cro span { line-height: 1; }
+  .cart__checkout-lock {
+    display: block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    align-self: center;
+    position: relative;
+    top: -1px;
+  }
+
+
+  /* ── Summary: one total line and one quiet note ── */
+  .cart-summary { margin: 0 0 14px; padding-top: 2px; }
+  /* Drawer breakdown: small and tight, the total stands out */
+  .cart-summary--drawer .cart-summary__row { padding: 1px 0; font-size: 13.5px; line-height: 1.45; }
+  .cart-summary--drawer .cart-summary__row--total {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 17px;
+  }
+  .cart-summary--drawer .cart-summary__note { margin-top: 4px; }
+  .cart-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+  }
+  .cart-summary__note {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    opacity: 0.7;
+  }
+
+  .cart__checkout-wrapper { margin-top: 12px; }
+
+  /* ── Payment logos ── */
+  .cart-payment-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 0 2px;
+    border: 0;
+  }
+  .cart-payment-icon { height: 16px; width: auto; display: block; flex: none; }
+
+  /* ── Empty bag: centred ── */
+  .cart-empty { padding: 40px 0 16px; text-align: center; }
+  .cart-empty__title {
+    margin: 0 0 22px;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: var(--letter-spacing-xxs);
+    color: #2B2B2B;
+  }
+  .cart-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .cart-empty__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    height: 46px;
+    padding: 0 24px;
+    background: #11110F;
+    color: #F2F0EB;
+    font-size: 15px;
+    letter-spacing: var(--letter-spacing-xs);
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .cart-empty__cta:hover { background: #2B2B2B; color: #F2F0EB; }
+  /* the theme styles every link inside a drawer (".drawer a:not(.btn)"), which turned this text grey in the bag: keep it sand */
+  #CartDrawer .cart-empty__cta,
+  #CartDrawer .cart-empty__cta:hover,
+  #CartDrawer .cart-empty__cta:focus-visible { color: #F2F0EB; text-decoration: none; opacity: 1; }
+
+  /* ── Remove: a quiet text link (the theme hides ".cart__remove" inside the drawer, so show it) ── */
+  .cart__remove,
+  .drawer .cart__remove,
+  #CartDrawer .cart__remove { display: block !important; margin: 0; }
+  .cart__remove-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    opacity: 0.65;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    background: none;
+    transition: opacity 0.15s ease;
+  }
+  .cart__remove-btn:hover { background: none; opacity: 1; }
+  .cart__item.is-removing { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease; }
+
+  /* ── Complete the look: one quiet row, tap a product to choose colour and size ── */
+  .cart-upsell {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(196, 189, 180, 0.6);
+  }
+  .cart-upsell[hidden] { display: none; }
+  .cart-upsell__title { margin: 0 0 12px; font-size: 15px; font-weight: 400; letter-spacing: var(--letter-spacing-xs); color: #2B2B2B; }
+  .cart-upsell__row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; }
+  .cart-upsell__row::-webkit-scrollbar { display: none; }
+  .cart-upsell__card { position: relative; flex: 0 0 132px; scroll-snap-align: start; min-width: 0; cursor: pointer; }
+  .cart-upsell__card:focus-visible { outline: 2px solid #11110F; outline-offset: 2px; }
+  .cart-upsell__img { position: relative; display: block; background: #F2F0EB; aspect-ratio: 4 / 5; overflow: hidden; }
+  .cart-upsell__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cart-upsell__plus {
+    position: absolute;
+    inset-inline-end: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #2B2B2B;
+  }
+  .cart-upsell__card:hover .cart-upsell__plus { background: #11110F; color: #F2F0EB; }
+  .cart-upsell__name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.3;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+  }
+  .cart-upsell__price { margin-top: 2px; font-size: 13px; letter-spacing: var(--letter-spacing-xs); color: #2B2B2B; opacity: 0.8; }
+
+  /* ── Choose-an-option sheet: slides up over the bag ── */
+  .cart-sheet { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; }
+  .cart-sheet[hidden] { display: none; }
+  .cart-sheet--page { position: fixed; z-index: 40; justify-content: center; }
+  .cart-sheet__scrim { position: absolute; inset: 0; background: rgba(17, 17, 15, 0.45); animation: cartSheetFade 0.2s ease; }
+  .cart-sheet__panel {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 88%;
+    overflow-y: auto;
+    padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+    background: #F2F0EB;
+    color: #2B2B2B;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    box-shadow: 0 -10px 30px rgba(17, 17, 15, 0.18);
+    animation: cartSheetUp 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+    outline: none;
+  }
+  @keyframes cartSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes cartSheetFade { from { opacity: 0; } to { opacity: 1; } }
+  .cart-sheet__close {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: #2B2B2B;
+    cursor: pointer;
+  }
+  .cart-sheet__close:hover { background: rgba(196, 189, 180, 0.35); }
+  .cart-sheet__top { display: flex; gap: 14px; align-items: center; padding-inline-end: 40px; }
+  .cart-sheet__img { flex: none; width: 84px; aspect-ratio: 4 / 5; background: #F2F0EB; overflow: hidden; }
+  .cart-sheet__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cart-sheet__name { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: var(--letter-spacing-xs); }
+  .cart-sheet__price { margin: 4px 0 0; font-size: 15px; letter-spacing: var(--letter-spacing-xs); opacity: 0.85; }
+  .cart-sheet__opt { margin-top: 18px; }
+  .cart-sheet__label { margin: 0 0 8px; font-size: 14px; letter-spacing: var(--letter-spacing-xs); }
+  .cart-sheet__label span { opacity: 0.7; }
+  .cart-sheet__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cart-sheet__chip {
+    min-width: 40px;
+    height: 36px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid #C4BDB4;
+    border-radius: 0;
+    color: #2B2B2B;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 14px;
+    letter-spacing: var(--letter-spacing-xs);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .cart-sheet__chip:hover { border-color: #2B2B2B; }
+  .cart-sheet__chip[aria-pressed="true"] { background: #11110F; border-color: #11110F; color: #F2F0EB; }
+  .cart-sheet__chip[disabled] { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+  .cart-sheet__chip--swatch { width: 44px; padding: 0; position: relative; }
+  .cart-sheet__chip--swatch::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.3);
+  }
+  .cart-sheet__chip--swatch[aria-pressed="true"] { background: transparent; border-color: #11110F; box-shadow: inset 0 0 0 1px #11110F; }
+  .cart-sheet__chip--image {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background-color: #F2F0EB;
+    box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.18);
+  }
+  .cart-sheet__chip--image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cart-sheet__chip--image[aria-pressed="true"] { box-shadow: 0 0 0 2px #F2F0EB, 0 0 0 3px #11110F; }
+  .cart-sheet__chip--image:hover:not([disabled]) { box-shadow: 0 0 0 2px #F2F0EB, 0 0 0 3px rgba(17, 17, 15, 0.45); }
+  .cart-sheet__chip--image[disabled] { text-decoration: none; opacity: 0.35; }
+  .cart-sheet__half { position: relative; display: block; width: 50%; height: 100%; float: left; overflow: hidden; }
+  .cart-sheet__half img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cart-sheet__add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+    margin-top: 22px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: #11110F;
+    color: #F2F0EB;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 16px;
+    letter-spacing: var(--letter-spacing-xs);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .cart-sheet__add:hover { background: #2B2B2B; }
+  .cart-sheet__add[aria-disabled="true"] { background: rgba(43, 43, 43, 0.25); color: #2B2B2B; cursor: default; }
+  @media (min-width: 750px) {
+    .cart-sheet--page .cart-sheet__panel { max-height: 80%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cart-sheet__panel, .cart-sheet__scrim { animation: none; } }
+
+  /* ── Scrolling: the item list is the one thing in the drawer that scrolls ──
+     min-height:0 lets it shrink to the space left when the suggestions row or the footer changes height;
+     overscroll-behavior stops a flick at the end of the list from handing the scroll to the page behind. */
+  #CartDrawer .drawer__inner,
+  #CartDrawer .drawer__scrollable { min-height: 0; }
+  #CartDrawer .drawer__inner .drawer__scrollable {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cart-upsell__row { overscroll-behavior-x: contain; }
+
+  /* ── Smoothness: the bag shows at once, nothing fades in item by item ── */
+  #CartDrawer .appear-animation,
+  .template-cart .appear-animation {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .cart-upsell:not([hidden]) { animation: cartFade 0.25s ease; }
+  @keyframes cartFade { from { opacity: 0; } to { opacity: 1; } }
+  .cart-upsell__plus { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.85); }
+
+  @media (prefers-reduced-motion: reduce) { .cart-upsell:not([hidden]) { animation: none; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    // The checkout button shows the running total: keep it in step with the subtotal the theme updates.
+    function sync(form) {
+      var sub = form.querySelector('[data-subtotal]');
+      if (!sub) return;
+      form.querySelectorAll('[data-checkout-total]').forEach(function (t) { t.innerHTML = sub.innerHTML; });
+    }
+    var origTimer = null;
+    function refreshOriginal(form) {
+      var el = form.querySelector('[data-original-subtotal]');
+      if (!el) return;
+      clearTimeout(origTimer);
+      origTimer = setTimeout(function () {
+        fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart.js').then(function (r) { return r.json(); }).then(function (c) {
+          try { el.innerHTML = theme.Currency.formatMoney(c.original_total_price, theme.settings.moneyFormat); } catch (e) {}
+        }).catch(function () {});
+      }, 150);
+    }
+    function watch(form) {
+      var sub = form.querySelector('[data-subtotal]');
+      if (!sub || sub.__ssWatched) return;
+      sub.__ssWatched = true;
+      new MutationObserver(function () { sync(form); refreshOriginal(form); }).observe(sub, { childList: true, characterData: true, subtree: true });
+      sync(form);
+    }
+    function init() {
+      document.querySelectorAll('#CartDrawerForm, #CartPageForm').forEach(watch);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    document.addEventListener('drawerOpen', init);
+    document.addEventListener('shopify:section:load', init);
+  })();
+
+
+  // ── Checkout: show it is working, and never submit twice ──
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.matches || !form.matches('#CartDrawerForm, #CartPageForm')) return;
+    var btn = form.querySelector('.cart__checkout--cro');
+    if (!btn) return;
+    if (btn.dataset.busy) { e.preventDefault(); return; }
+    btn.dataset.busy = '1';
+    btn.style.opacity = '0.7';
+    btn.style.pointerEvents = 'none';
+    setTimeout(function () { delete btn.dataset.busy; btn.style.opacity = ''; btn.style.pointerEvents = ''; }, 6000);
+  });
+
+  // ── Scroll safeguard ──
+  // On some phones the item list does not take a swipe the first time the bag opens, then works after closing and
+  // reopening (seen on the Arabic pages, where the font and layout settle a moment after the bag opens).
+  // The browser has not yet given the list its own scrolling layer; resetting its overflow once forces that.
+  (function () {
+    function list() { return document.querySelector('#CartDrawer .drawer__inner .drawer__scrollable'); }
+    function kick() {
+      var l = list();
+      if (!l || !document.documentElement.classList.contains('js-drawer-open')) return;
+      var y = l.scrollTop;
+      l.style.overflowY = 'hidden';
+      void l.offsetHeight;
+      l.style.overflowY = '';
+      l.scrollTop = y;
+    }
+    var timer = null;
+    function soon() { clearTimeout(timer); timer = setTimeout(kick, 120); }
+    // when the bag opens: right away, after its slide-in, and once everything has settled
+    document.addEventListener('drawerOpen.CartDrawer', function () { [50, 320, 900].forEach(function (ms) { setTimeout(kick, ms); }); });
+    // when the items or suggestions are drawn into the bag
+    function watch() {
+      var d = document.querySelector('#CartDrawer');
+      if (!d || d.__ssKick) return;
+      d.__ssKick = true;
+      new MutationObserver(soon).observe(d, { childList: true, subtree: true });
+    }
+    // when the page fonts finish loading (the Arabic font arrives late and reflows the list)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+    document.addEventListener('shopify:section:load', watch);
+  })();
+
+  // ── Delete a line without leaving the page ──
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-cart-remove]');
+    if (!a) return;
+    e.preventDefault();
+    var key = a.getAttribute('data-cart-remove');
+    var row = a.closest('.cart__item');
+    if (row) row.classList.add('is-removing');
+    fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: 0 })
+    }).then(function (r) { if (!r.ok) throw new Error('remove'); return r.json(); }).then(function () {
+      if (document.body.classList.contains('template-cart')) { window.location.reload(); return; }
+      var list = document.querySelector('#CartDrawer .drawer__inner .drawer__scrollable');
+      var keep = list ? list.scrollTop : 0;
+      document.dispatchEvent(new CustomEvent('ajaxProduct:added'));
+      // the bag is rebuilt and re-focused: put the list back where the shopper was
+      [250, 700].forEach(function (ms) {
+        setTimeout(function () {
+          var l = document.querySelector('#CartDrawer .drawer__inner .drawer__scrollable');
+          if (l && keep) l.scrollTop = keep;
+        }, ms);
+      });
+    }).catch(function () {
+      if (row) row.classList.remove('is-removing');
+      window.location.href = a.href;
+    });
+  });
+
+  // ── Complete the look: suggestions, with a slide-up sheet to choose colour and size ──
+  (function () {
+    var cache = {};
+    var products = {};
+    // Colour swatches are the theme's own swatch files: Files > "<colour-handle>.png" (e.g. sand.png, burnt-amber.png).
+    // Same rule the collection cards use. If a file is missing: a two-colour name uses the two halves,
+    // otherwise the last word as a CSS colour (as the theme does), otherwise the colour name.
+    function swatchBase() {
+      var el = document.querySelector('[data-cart-upsell-strings]');
+      var v = el && el.getAttribute('data-swatch-base');
+      return (v && v.indexOf('ZZZ') > -1) ? v : 'https://cdn.shopify.com/s/files/1/0788/4469/0661/files/ZZZ_100x100.png';
+    }
+    function handleOf(n) { return String(n).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+    function swatchUrl(name) { return swatchBase().replace('ZZZ', handleOf(name)); }
+    function fallbackColour(name) {
+      var w = handleOf(name).split('-').pop();
+      return (window.CSS && CSS.supports && CSS.supports('color', w)) ? w : '';
+    }
+    // called by a swatch picture that failed to load
+    window.__ssSwatchFail = function (img) {
+      var btn = img.parentNode;
+      if (!btn) return;
+      var name = btn.getAttribute('data-val') || '';
+      var parts = name.split('/').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (parts.length === 2 && !btn.__halves) {
+        btn.__halves = true;
+        btn.innerHTML = parts.map(function (part) {
+          var c = fallbackColour(part);
+          return '<span class="cart-sheet__half"' + (c ? ' style="background-color:' + c + '"' : '') + '><img src="' + swatchUrl(part) + '" alt="" onerror="this.remove()"></span>';
+        }).join('');
+        return;
+      }
+      img.remove();
+      var c = fallbackColour(name);
+      if (c) btn.style.backgroundColor = c;
+      else { btn.classList.remove('cart-sheet__chip--image'); btn.textContent = name; }
+    };
+    var ICON_PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    var ICON_X = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+    function strings() {
+      var el = document.querySelector('[data-cart-upsell-strings]');
+      function g(k, d) { return (el && el.getAttribute('data-' + k)) || d; }
+      return { title: g('title', 'Complete the look'), addBag: g('add-bag', 'Add to bag'), select: g('select', 'Select'), soldOut: g('sold-out', 'Sold out'), close: g('close', 'Close'), size: g('size', 'Size') };
+    }
+    // option names: colour and size are recognised in English and Arabic; the size label always reads "Size"
+    function isColourName(n) { return /colo|\u0644\u0648\u0646/i.test(n); }
+    function isSizeName(n) { return /size|\u0627\u0644\u0645\u0642\u0627\u0633/i.test(n); }
+    function optLabel(o) {
+      return isSizeName(o.name) ? strings().size : o.name;
+    }
+    // money comes back as theme-formatted HTML (currency converter tag): keep it as HTML
+    function money(v) {
+      var cents = typeof v === 'string' ? Math.round(parseFloat(v) * 100) : v;
+      try { return theme.Currency.formatMoney(cents, theme.settings.moneyFormat); } catch (e) { return (cents / 100).toFixed(2); }
+    }
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+    function img(url, w) { if (!url) return ''; return url + (url.indexOf('?') === -1 ? '?' : '&') + 'width=' + w; }
+    function optList(p) {
+      return (p.options || []).map(function (o) { return typeof o === 'string' ? { name: o, values: [] } : o; });
+    }
+    function optVal(v, i) { return v['option' + (i + 1)]; }
+    function variantImage(v) { return v && v.featured_image && (v.featured_image.src || v.featured_image); }
+
+    /* ---------- the row of suggestions ---------- */
+    function cardHtml(p) {
+      var imgUrl = p.featured_image || (p.images && p.images[0]);
+      return '<div class="cart-upsell__card" role="button" tabindex="0" data-upsell-open="' + p.id + '" aria-label="' + esc(p.title) + '">' +
+        '<span class="cart-upsell__img"><img src="' + esc(img(imgUrl, 360)) + '" alt="" loading="lazy" decoding="async"><span class="cart-upsell__plus">' + ICON_PLUS + '</span></span>' +
+        '<span class="cart-upsell__name">' + esc(p.title) + '</span>' +
+        '<span class="cart-upsell__price">' + money(p.price) + '</span></div>';
+    }
+    function recommend(seed) {
+      if (cache[seed]) return Promise.resolve(cache[seed]);
+      var base = ((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'recommendations/products.json?product_id=' + seed + '&limit=8&intent=';
+      return fetch(base + 'complementary').then(function (r) { return r.json(); }).then(function (j) {
+        if (j.products && j.products.length) return j.products;
+        return fetch(base + 'related').then(function (r) { return r.json(); }).then(function (k) { return k.products || []; });
+      }).then(function (list) { cache[seed] = list; return list; }).catch(function () { return []; });
+    }
+    var refreshTimer = null;
+    function bagIsOpen() {
+      // suggestions live in the bag drawer only, never on the /cart page
+      return !document.body.classList.contains('template-cart') && document.documentElement.classList.contains('js-drawer-open');
+    }
+    function refresh() {
+      // never at page load: only when the bag is actually open or on the cart page, and at most once per burst
+      if (!bagIsOpen()) return;
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(run, 120);
+    }
+    function run() {
+      var hosts = Array.prototype.filter.call(document.querySelectorAll('[data-products]'), function (el) { return !el.closest('.cart__page'); });
+      if (!hosts.length) return;
+      fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart.js').then(function (r) { return r.json(); }).then(function (cart) {
+        var inCart = {};
+        (cart.items || []).forEach(function (i) { inCart[i.product_id] = true; });
+        var seed = cart.items && cart.items.length ? cart.items[0].product_id : null;
+        var listPromise = seed ? recommend(seed) : Promise.resolve([]);
+        return listPromise.then(function (list) {
+          var picks = seed ? list.filter(function (p) { return !inCart[p.id] && p.available; }).slice(0, 4) : [];
+          picks.forEach(function (p) { products[p.id] = p; });
+          var html = picks.length ? '<p class="cart-upsell__title">' + esc(strings().title) + '</p><div class="cart-upsell__row">' + picks.map(cardHtml).join('') + '</div>' : '';
+          hosts.forEach(function (productsEl) {
+            var box = productsEl.parentNode.querySelector(':scope > .cart-upsell');
+            if (!box) {
+              box = document.createElement('div');
+              box.className = 'cart-upsell';
+              box.hidden = true;
+              productsEl.insertAdjacentElement('afterend', box);
+            }
+            var key = picks.map(function (p) { return p.id; }).join(',');
+            if (!html) { box.hidden = true; box.dataset.key = ''; }
+            else if (box.dataset.key !== key || box.hidden) { box.innerHTML = html; box.dataset.key = key; box.hidden = false; }
+          });
+        });
+      }).catch(function () {
+        document.querySelectorAll('.cart-upsell').forEach(function (b) { b.hidden = true; });
+      });
+    }
+
+    /* ---------- the sheet ---------- */
+    var sheet = null, panel = null, S = null;
+
+    function ensureSheet() {
+      if (sheet) return;
+      sheet = document.createElement('div');
+      sheet.className = 'cart-sheet';
+      sheet.hidden = true;
+      sheet.innerHTML = '<div class="cart-sheet__scrim" data-sheet-close></div><div class="cart-sheet__panel" role="dialog" aria-modal="true" tabindex="-1"></div>';
+      panel = sheet.querySelector('.cart-sheet__panel');
+      sheet.addEventListener('click', function (e) {
+        e.stopPropagation(); // never reaches the drawer's "click outside closes" handler
+        if (e.target.closest('[data-sheet-close]')) closeSheet();
+        var chip = e.target.closest('.cart-sheet__chip');
+        if (chip && !chip.disabled) { pick(Number(chip.getAttribute('data-opt')), chip.getAttribute('data-val')); return; }
+        if (e.target.closest('.cart-sheet__add')) addSelected();
+      });
+    }
+    function host() {
+      // inside the open bag when it is open; otherwise over the page (collection pages, cart page)
+      var drawer = document.getElementById('CartDrawer');
+      if (!document.body.classList.contains('template-cart') && drawer && document.documentElement.classList.contains('js-drawer-open')) return drawer;
+      return document.body;
+    }
+    function openSheet(p, preColour) {
+      ensureSheet();
+      var h = host();
+      var onPage = h === document.body;
+      sheet.className = 'cart-sheet' + (onPage ? ' cart-sheet--page' : '');
+      if (sheet.parentNode !== h) h.appendChild(sheet);
+      var opts = optList(p);
+      var avail = (p.variants || []).filter(function (v) { return v.available; });
+      S = { p: p, opts: opts, sel: [], busy: false, err: '' };
+      // smart defaults: preselect the colour of the first available variant; sizes are left for the shopper to choose
+      opts.forEach(function (o, i) {
+        var isColour = isColourName(o.name);
+        var vals = {};
+        avail.forEach(function (v) { vals[optVal(v, i)] = true; });
+        var keys = Object.keys(vals);
+        if (isColour && avail.length) S.sel[i] = optVal(avail[0], i);
+        else if (keys.length === 1) S.sel[i] = keys[0];
+      });
+      // opened from a card whose colour swatch was chosen: start on that colour
+      if (preColour) {
+        var pci = opts.findIndex(function (o) { return /colo|لون/i.test(o.name); });
+        if (pci > -1 && (p.variants || []).some(function (v) { return v.available && optVal(v, pci) === preColour; })) S.sel[pci] = preColour;
+      }
+      sheet.hidden = false;
+      render();
+      panel.focus();
+    }
+    function closeSheet() {
+      if (sheet) sheet.hidden = true;
+      S = null;
+    }
+    function matches(v, sel, skip) {
+      for (var i = 0; i < sel.length; i++) {
+        if (i === skip || sel[i] == null) continue;
+        if (optVal(v, i) !== sel[i]) return false;
+      }
+      return true;
+    }
+    function isAvailable(i, value) {
+      return S.p.variants.some(function (v) { return v.available && optVal(v, i) === value && matches(v, S.sel, i); });
+    }
+    function selectedVariant() {
+      if (S.opts.some(function (o, i) { return S.sel[i] == null; })) return null;
+      return S.p.variants.filter(function (v) { return matches(v, S.sel, -1); })[0] || null;
+    }
+    function pick(i, value) {
+      S.sel[i] = S.sel[i] === value && S.opts.length > 1 && !/colo|لون/i.test(S.opts[i].name) ? null : value;
+      // changing colour can make the chosen size unavailable: clear anything that no longer fits
+      S.opts.forEach(function (o, j) {
+        if (j !== i && S.sel[j] != null && !S.p.variants.some(function (v) { return v.available && matches(v, S.sel, -1); })) S.sel[j] = null;
+      });
+      S.err = '';
+      render();
+    }
+    function render() {
+      if (!S) return;
+      var T = strings();
+      var p = S.p;
+      var v = selectedVariant();
+      var ci = S.opts.findIndex(function (o) { return /colo|لون/i.test(o.name); });
+      var imgUrl = null;
+      if (ci > -1 && S.sel[ci] != null) {
+        var cv = p.variants.filter(function (x) { return optVal(x, ci) === S.sel[ci] && variantImage(x); })[0];
+        imgUrl = variantImage(cv);
+      }
+      imgUrl = imgUrl || variantImage(v) || p.featured_image || (p.images && p.images[0]);
+      var optsHtml = S.opts.map(function (o, i) {
+        var seen = {}, values = [];
+        p.variants.forEach(function (x) { var val = optVal(x, i); if (val != null && !seen[val]) { seen[val] = true; values.push(val); } });
+        var isColour = isColourName(o.name);
+        var chips = values.map(function (val) {
+          var on = S.sel[i] === val;
+          var off = !isAvailable(i, val);
+          if (isColour) {
+            var fb = fallbackColour(val);
+            return '<button type="button" class="cart-sheet__chip cart-sheet__chip--image" data-opt="' + i + '" data-val="' + esc(val) + '" aria-pressed="' + on + '"' +
+              (off ? ' disabled' : '') + ' aria-label="' + esc(val) + '" title="' + esc(val) + '"' + (fb ? ' style="background-color:' + fb + '"' : '') + '>' +
+              '<img src="' + esc(swatchUrl(val)) + '" alt="" width="30" height="30" loading="lazy" decoding="async" onerror="__ssSwatchFail(this)"></button>';
+          }
+          return '<button type="button" class="cart-sheet__chip" data-opt="' + i + '" data-val="' + esc(val) + '" aria-pressed="' + on + '"' +
+            (off ? ' disabled' : '') + '>' + esc(val) + '</button>';
+        }).join('');
+        return '<div class="cart-sheet__opt"><p class="cart-sheet__label">' + esc(optLabel(o)) + (S.sel[i] != null ? ' <span>' + esc(S.sel[i]) + '</span>' : '') + '</p><div class="cart-sheet__chips">' + chips + '</div></div>';
+      }).join('');
+      var missing = S.opts.findIndex(function (o, i) { return S.sel[i] == null; });
+      var label, disabled = false;
+      if (missing > -1) { label = T.select + ' ' + optLabel(S.opts[missing]).toLowerCase(); disabled = true; }
+      else if (!v || !v.available) { label = T.soldOut; disabled = true; }
+      else { label = T.addBag; }
+      var price = v ? v.price : p.price;
+      panel.innerHTML =
+        '<button type="button" class="cart-sheet__close" data-sheet-close aria-label="' + esc(T.close) + '">' + ICON_X + '</button>' +
+        '<div class="cart-sheet__top"><div class="cart-sheet__img"><img src="' + esc(img(imgUrl, 360)) + '" alt=""></div>' +
+        '<div><p class="cart-sheet__name">' + esc(p.title) + '</p><p class="cart-sheet__price">' + money(price) + '</p></div></div>' +
+        optsHtml +
+        '<button type="button" class="cart-sheet__add" aria-disabled="' + disabled + '">' + esc(label) + '</button>';
+    }
+    function addSelected() {
+      var v = selectedVariant();
+      if (!S || S.busy || !v || !v.available) return;
+      S.busy = true;
+      var btn = panel.querySelector('.cart-sheet__add');
+      if (btn) btn.style.opacity = '0.6';
+      fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ id: Number(v.id), quantity: 1 })
+      }).then(function (r) { if (!r.ok) throw new Error('add'); return r.json(); }).then(function () {
+        closeSheet();
+        if (document.body.classList.contains('template-cart')) { window.location.reload(); return; }
+        document.dispatchEvent(new CustomEvent('ajaxProduct:added'));
+      }).catch(function () {
+        if (S) { S.busy = false; }
+        if (btn) btn.style.opacity = '';
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var card = e.target.closest && e.target.closest('[data-upsell-open]');
+      if (!card) return;
+      var p = products[card.getAttribute('data-upsell-open')];
+      if (p) openSheet(p);
+    });
+    // "Quick add" on product cards (one-per-row view): load the product, then use the same sheet
+    document.addEventListener('click', function (e) {
+      var q = e.target.closest && e.target.closest('[data-quick-add]');
+      if (!q) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (q.__busy) return;
+      q.__busy = true;
+      var root = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+      var handle = q.getAttribute('data-quick-add');
+      fetch(root + 'products/' + handle + '.js').then(function (r) { if (!r.ok) throw new Error('p'); return r.json(); }).then(function (p) {
+        products[p.id] = p;
+        openSheet(p, q.getAttribute('data-colour') || '');
+      }).catch(function () { window.location.href = root + 'products/' + handle; }).then(function () { q.__busy = false; });
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      var card = e.target.closest && e.target.closest('[data-upsell-open]');
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); card.click(); return; }
+      if (e.key === 'Escape' && sheet && !sheet.hidden) closeSheet();
+    });
+    // Escape on the sheet must not also close the bag underneath
+    window.addEventListener('keyup', function (e) {
+      if (e.key === 'Escape' && sheet && !sheet.hidden) e.stopImmediatePropagation();
+    }, true);
+
+    function watch() {
+      document.querySelectorAll('[data-products]').forEach(function (el) {
+        if (el.__ssUpsell) return;
+        el.__ssUpsell = true;
+        new MutationObserver(function () { refresh(); }).observe(el, { childList: true });
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+    // A freshly opened bag never starts with a leftover sheet
+    document.addEventListener('drawerOpen', function () { closeSheet(); setTimeout(refresh, 0); });
+  })();
+{% endjavascript %}

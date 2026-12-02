@@ -1,0 +1,64 @@
+{%- comment -%}
+  Cross-store hreflang (seissense.com <-> gcc.seissense.com).
+  Only pages whose handle exists on BOTH stores get alternates (list generated 18 Nov 2026
+  from the two sitemaps: 131 products, 19 collections, 8 pages + homepage).
+  To add a newly matched page: append its handle (with a leading/trailing comma) to the matching list below,
+  in BOTH themes. Keep the two copies of this file identical except for the "this_store" line.
+{%- endcomment -%}
+{%- liquid
+  assign this_store = 'uk'
+  assign uk_origin = 'https://seissense.com'
+  assign gcc_origin = 'https://gcc.seissense.com'
+  assign uk_codes = 'en-GB,en-US,en-AU,en-CA,en-IE' | split: ','
+  assign gcc_codes = 'en-AE,en-SA,en-KW,en-QA,en-BH,en-OM' | split: ','
+
+  assign shared_products = ',auguste-beanie,auguste-beanie-striped,bayuda-crossover-wb-legging,bayuda-oversized-tee,beardsley-anklet-sock,beardsley-crew-sock,beardsley-liner-sock,benuit-sports-cap,bernard-mens-tight,bernard-mens-tight-xxx,berthe-snood,bondone-shorts,cambresis-mens-tracksuit-hoodie,cambresis-mens-tracksuit-hoodie-copy,cambresis-mens-tracksuit-jogger,cambresis-mens-tracksuit-jogger-copy,cambresis-sweater,cambresis-tracksuit-hoodie,cambresis-tracksuit-hoodie-copy,cambresis-tracksuit-jogger,cambresis-tracksuit-jogger-copy,carter-shorts,cezanne-technical-half-zip,clarence-rashguard,classic-endre-sports-duffle,classic-tucuman-beach-bag,classic-tucuman-beach-towel,collagen-performance-tee,compression-tee,cult-midi-dress,darli-sports-workout-towel,dylan-sleeveless-tank,dylan-sleeves-shirt,eden-cropped-tee,eden-swim-bottom,eden-swim-bra,edger-bomber-jacket,elizabeth-maxi-dress,emile-long-sleeve-pima-hoodie,emile-short-sleeve-pima-hoodie,francis-active-fitted-long-sleeve-tee,georges-technical-shorts,gerard-basic-tee,gerard-mens-crewneck-tee,gerard-v-neck-tee,gerda-cap-sleeve-one-piece,giotto-active-tee,granary-mens-basic-short,granary-mens-basic-short-x,gustave-long-sleeve-tee,gustave-v-neck-tank,henri-compression-bra,henri-compression-capri-with-rib,henri-compression-full-length,hirst-running-slim-fit-long-sleeve-tee,hirst-running-slim-fit-short-sleeve-tee,hockney-crew-sock,hockney-crew-sock-striped,ivy-maxi-dress,jackson-mid-impact-bra-1,kids-jogger,kids-uv-hoodie,kiss-leggings,kiss-maxi-dress,lail-compression-bra,lail-compression-bra-with-mesh,lail-compression-classic-legging,lail-compression-legging-with-mesh,leon-bootcut-gym-pants,leon-mens-active-jacket,leon-womens-active-jacket,malin-running-loose-fit-long-sleeve-tee,malin-running-loose-fit-short-sleeve-tee,marguerite-rashguard,marguerite-tank-mid-rise-one-piece-swim,marguerite-tank-one-piece-swim,marley-jogger,marley-sweater,marshall-basic-tee,marshall-relaxed-hooded-tee,marshall-relaxed-shorts,matisse-compression-top-with-rib,merino-scarf,mimosa-mens-work-out-tank,moreau-color-block-legging,morisot-endurance-fitted-jacket-2,morisot-mens-endurance-fitted-jacket,munich-loose-tank,munich-mid-impact-bra,nelson-sports-cap-1,nord-mens-performance-short,nouveau-swim-bottom,nouveau-swim-bra,okeefe-long-sleeve-uv-swim-shirt,okeefe-mens-swim-short,oxbow-maxi-dress,picasso-leggings,pollock-bike-shorts,pollock-leggings,raphael-short,raphael-vest,ren-mens-classic-reflective-legging,ren-womens-classic-reflective-legging,sanzio-kaftan,sanzio-kaftan-ivy-deconstructed-print,segbema-mens-performance-jacket-windbreaker,segbema-performance-jacket-windbreaker,seissense-gift-card,sense-zebra-reflective-running-leggings,seurat-technical-tee,sierre-all-purpose-performance-jacket,sierre-basic-legging,sierre-mens-all-purpose-performance-jacket,sierre-yoga-bra,signae-colour-blocked-cropped-legging,signae-cropped-cut-out-performance-tee,sloane-3-4-sleeve-maxi,sloane-maxi,sloane-pima-midi-dress,takashi-jacket,the-cult-maxi-dress,toulouse-pants,toulouse-shirt,ulysses-mens-lightweight-hoodie,van-technical-tank,vierge-mens-longsleeve-crewneck-tee,vincent-technical-jogger,wanderer-racer-back-dress,wegener-swim-bottom,wegener-swim-bra,yoga-mats,'
+  assign shared_collections = ',100-organic-cotton-women,all-products,all-women,bamboo-men,bamboo-women,best-seller,best-sellers,collagen-infused-yarn-women,kids,natural-fibers-women,organic-cotton-blend-men,organic-cotton-blend-women,pfas-free-men,pfas-free-women,recycled-fibers-men,recycled-fibers-women,shop-the-look,summer-collection,women-new-in,'
+  assign shared_pages = ',better-cotton-initiative,collection-bundle,contact,fuze-technology,pfas-free,recycled-materials,shipping-and-delivery,why-every-move-matters,'
+
+  assign alt_path = ''
+  if current_page <= 1
+    case request.page_type
+      when 'index'
+        assign alt_path = '/'
+      when 'product'
+        assign key = ',' | append: product.handle | append: ','
+        if shared_products contains key
+          assign alt_path = '/products/' | append: product.handle
+        endif
+      when 'collection'
+        assign key = ',' | append: collection.handle | append: ','
+        if shared_collections contains key
+          assign alt_path = '/collections/' | append: collection.handle
+        endif
+      when 'page'
+        assign key = ',' | append: page.handle | append: ','
+        if shared_pages contains key
+          assign alt_path = '/pages/' | append: page.handle
+        endif
+    endcase
+  endif
+
+  if alt_path == '/'
+    assign uk_url = uk_origin
+    assign gcc_url = gcc_origin
+    assign gcc_ar_url = gcc_origin | append: '/ar'
+  else
+    assign uk_url = uk_origin | append: alt_path
+    assign gcc_url = gcc_origin | append: alt_path
+    assign gcc_ar_url = gcc_origin | append: '/ar' | append: alt_path
+  endif
+-%}
+{%- if alt_path != blank -%}
+  {%- for code in uk_codes -%}
+    <link rel="alternate" hreflang="{{ code }}" href="{{ uk_url }}">
+  {%- endfor -%}
+  {%- for code in gcc_codes -%}
+    <link rel="alternate" hreflang="{{ code }}" href="{{ gcc_url }}">
+  {%- endfor -%}
+  {%- if this_store == 'uk' -%}
+    {%- comment -%} GCC theme gets en/ar/x-default from Shopify's built-in language alternates. {%- endcomment -%}
+    <link rel="alternate" hreflang="ar" href="{{ gcc_ar_url }}">
+    <link rel="alternate" hreflang="x-default" href="{{ uk_url }}">
+  {%- endif -%}
+{%- endif -%}

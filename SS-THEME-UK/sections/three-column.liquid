@@ -1,0 +1,928 @@
+{% style %}
+  .tc-{{ section.id }}-three-column-section {
+    padding: 60px 20px;
+    background-color: {{ section.settings.background_color }};
+  }
+  
+  .tc-{{ section.id }}-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  
+  .tc-{{ section.id }}-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 1.7em 2.5em 1.7em;
+  }
+  
+  .tc-{{ section.id }}-first-column {
+    background: {{ section.settings.first_column_bg_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column {
+    background: {{ section.settings.second_column_bg_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column {
+    background: {{ section.settings.third_column_bg_color }};
+  }
+  
+  .tc-{{ section.id }}-first-column .tc-{{ section.id }}-heading {
+    color: {{ section.settings.first_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column .tc-{{ section.id }}-heading {
+    color: {{ section.settings.second_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column .tc-{{ section.id }}-heading {
+    color: {{ section.settings.third_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-first-column .tc-{{ section.id }}-subheading {
+    color: {{ section.settings.first_column_subheading_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column .tc-{{ section.id }}-subheading {
+    color: {{ section.settings.second_column_subheading_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column .tc-{{ section.id }}-subheading {
+    color: {{ section.settings.third_column_subheading_color }};
+  }
+  
+  .tc-{{ section.id }}-first-column .tc-{{ section.id }}-text {
+    color: {{ section.settings.first_column_text_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column .tc-{{ section.id }}-text {
+    color: {{ section.settings.second_column_text_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column .tc-{{ section.id }}-text {
+    color: {{ section.settings.third_column_text_color }};
+  }
+  
+  .tc-{{ section.id }}-first-column .tc-{{ section.id }}-usp-title {
+    color: {{ section.settings.first_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column .tc-{{ section.id }}-usp-title {
+    color: {{ section.settings.second_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column .tc-{{ section.id }}-usp-title {
+    color: {{ section.settings.third_column_heading_color }};
+  }
+  
+  .tc-{{ section.id }}-first-column .tc-{{ section.id }}-usp-description {
+    color: {{ section.settings.first_column_text_color }};
+  }
+  
+  .tc-{{ section.id }}-second-column .tc-{{ section.id }}-usp-description {
+    color: {{ section.settings.second_column_text_color }};
+  }
+  
+  .tc-{{ section.id }}-third-column .tc-{{ section.id }}-usp-description {
+    color: {{ section.settings.third_column_text_color }};
+  }
+  
+  @media screen and (min-width: 800px){
+    .tc-{{ section.id }}-column {
+        height: 100%;
+    }
+  }
+
+  .tc-{{ section.id }}-column p {
+    margin: 0;
+}
+  
+  .tc-{{ section.id }}-block {
+    animation: fadeIn 0.6s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .tc-{{ section.id }}-subheading {
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-heading {
+    line-height: 1.2;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-text {
+    line-height: 1.6;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-usp {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 25px;
+    background-color: {{ section.settings.usp_background }};
+    border-radius: 8px;
+  }
+  
+  .tc-{{ section.id }}-usp-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .tc-{{ section.id }}-usp-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+  
+  .tc-{{ section.id }}-usp-content {
+    flex: 1;
+  }
+  
+  .tc-{{ section.id }}-usp-title {
+    margin: 0 0 8px 0;
+  }
+  
+  .tc-{{ section.id }}-usp-description {
+    margin: 0;
+    line-height: 1.5;
+  }
+  
+  .tc-{{ section.id }}-icon-block {
+    display: flex;
+    align-items: center;
+
+  }
+  
+  .tc-{{ section.id }}-icon-block img {
+    display: block;
+    height: auto;
+  }
+  
+  .tc-{{ section.id }}-cta-button {
+    display: inline-block;
+    padding: 12px 20px 10px;
+    text-decoration: none;
+    border-radius: 0px;
+    font-weight: 500;
+    text-align: center;
+    transition: opacity 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .tc-{{ section.id }}-cta-button:hover {
+    opacity: 0.85;
+  }
+  
+  /* Responsive text sizes */
+  {% for block in section.blocks %}
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-subheading {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-heading {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-text {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-title {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-description {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    {% if block.type == 'icon_image' %}
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-icon-block img {
+        max-width: {{ block.settings.icon_max_width_desktop }}px;
+      }
+    {% endif %}
+    
+    {% if block.type == 'cta_button' %}
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-cta-button {
+        background-color: {{ block.settings.button_bg_color }};
+        color: {{ block.settings.button_text_color }};
+        font-size: {{ block.settings.text_size_desktop }}px;
+      }
+    {% endif %}
+  {% endfor %}
+  
+  @media (max-width: 1024px) {
+    .tc-{{ section.id }}-container {
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .tc-{{ section.id }}-container {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    
+    .tc-{{ section.id }}-three-column-section {
+      padding: 40px 15px;
+    }
+    
+    {% for block in section.blocks %}
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-subheading {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-heading {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-text {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-title {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-description {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      {% if block.type == 'icon_image' %}
+        .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-icon-block img {
+          max-width: {{ block.settings.icon_max_width_mobile }}px;
+        }
+      {% endif %}
+      
+      {% if block.type == 'cta_button' %}
+        .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-cta-button {
+          font-size: {{ block.settings.text_size_mobile }}px;
+        }
+      {% endif %}
+    {% endfor %}
+  }
+{% endstyle %}
+
+<div class="tc-{{ section.id }}-three-column-section th-section">
+  <div class="tc-{{ section.id }}-container">
+    <div class="tc-{{ section.id }}-column tc-{{ section.id }}-first-column">
+      {% for block in section.blocks %}
+        {% if block.settings.column == 'first' %}
+          <div class="tc-{{ section.id }}-block tc-{{ section.id }}-block-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'subheading' %}
+                <p class="tc-{{ section.id }}-subheading">{{ block.settings.text }}</p>
+              
+              {% when 'heading' %}
+                <h2 class="tc-{{ section.id }}-heading">{{ block.settings.text }}</h2>
+              
+              {% when 'text' %}
+                <div class="tc-{{ section.id }}-text">{{ block.settings.text }}</div>
+              
+              {% when 'usp' %}
+                <div class="tc-{{ section.id }}-usp">
+                  {% if block.settings.icon != blank %}
+                    <div class="tc-{{ section.id }}-usp-icon">
+                      {{ block.settings.icon }}
+                    </div>
+                  {% endif %}
+                  <div class="tc-{{ section.id }}-usp-content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="tc-{{ section.id }}-usp-title">{{ block.settings.title }}</h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <p class="tc-{{ section.id }}-usp-description">{{ block.settings.description }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+              
+              {% when 'icon_image' %}
+                <div class="tc-{{ section.id }}-icon-block">
+                  {% if block.settings.icon_image != blank %}
+                    <img  loading="lazy"  src="{{ block.settings.icon_image | img_url: 'master' }}" alt="{{ block.settings.icon_alt }}">
+                  {% endif %}
+                </div>
+              
+              {% when 'cta_button' %}
+                {% if block.settings.button_text != blank %}
+                  <a href="{{ block.settings.button_url }}" class="tc-{{ section.id }}-cta-button">
+                    {{ block.settings.button_text }}
+                  </a>
+                {% endif %}
+            {% endcase %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    
+    <div class="tc-{{ section.id }}-column tc-{{ section.id }}-second-column">
+      {% for block in section.blocks %}
+        {% if block.settings.column == 'second' %}
+          <div class="tc-{{ section.id }}-block tc-{{ section.id }}-block-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'subheading' %}
+                <p class="tc-{{ section.id }}-subheading">{{ block.settings.text }}</p>
+              
+              {% when 'heading' %}
+                <h2 class="tc-{{ section.id }}-heading">{{ block.settings.text }}</h2>
+              
+              {% when 'text' %}
+                <div class="tc-{{ section.id }}-text">{{ block.settings.text }}</div>
+              
+              {% when 'usp' %}
+                <div class="tc-{{ section.id }}-usp">
+                  {% if block.settings.icon != blank %}
+                    <div class="tc-{{ section.id }}-usp-icon">
+                      {{ block.settings.icon }}
+                    </div>
+                  {% endif %}
+                  <div class="tc-{{ section.id }}-usp-content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="tc-{{ section.id }}-usp-title">{{ block.settings.title }}</h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <p class="tc-{{ section.id }}-usp-description">{{ block.settings.description }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+              
+              {% when 'icon_image' %}
+                <div class="tc-{{ section.id }}-icon-block">
+                  {% if block.settings.icon_image != blank %}
+                    <img src="{{ block.settings.icon_image | img_url: 'master' }}" alt="{{ block.settings.icon_alt }}">
+                  {% endif %}
+                </div>
+              
+              {% when 'cta_button' %}
+                {% if block.settings.button_text != blank %}
+                  <a href="{{ block.settings.button_url }}" class="tc-{{ section.id }}-cta-button">
+                    {{ block.settings.button_text }}
+                  </a>
+                {% endif %}
+            {% endcase %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    
+    <div class="tc-{{ section.id }}-column tc-{{ section.id }}-third-column">
+      {% for block in section.blocks %}
+        {% if block.settings.column == 'third' %}
+          <div class="tc-{{ section.id }}-block tc-{{ section.id }}-block-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'subheading' %}
+                <p class="tc-{{ section.id }}-subheading">{{ block.settings.text }}</p>
+              
+              {% when 'heading' %}
+                <h2 class="tc-{{ section.id }}-heading">{{ block.settings.text }}</h2>
+              
+              {% when 'text' %}
+                <div class="tc-{{ section.id }}-text">{{ block.settings.text }}</div>
+              
+              {% when 'usp' %}
+                <div class="tc-{{ section.id }}-usp">
+                  {% if block.settings.icon != blank %}
+                    <div class="tc-{{ section.id }}-usp-icon">
+                      {{ block.settings.icon }}
+                    </div>
+                  {% endif %}
+                  <div class="tc-{{ section.id }}-usp-content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="tc-{{ section.id }}-usp-title">{{ block.settings.title }}</h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <p class="tc-{{ section.id }}-usp-description">{{ block.settings.description }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+              
+              {% when 'icon_image' %}
+                <div class="tc-{{ section.id }}-icon-block">
+                  {% if block.settings.icon_image != blank %}
+                    <img src="{{ block.settings.icon_image | img_url: 'master' }}" alt="{{ block.settings.icon_alt }}">
+                  {% endif %}
+                </div>
+              
+              {% when 'cta_button' %}
+                {% if block.settings.button_text != blank %}
+                  <a href="{{ block.settings.button_url }}" class="tc-{{ section.id }}-cta-button">
+                    {{ block.settings.button_text }}
+                  </a>
+                {% endif %}
+            {% endcase %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Three Column Content",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General Settings"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "usp_background",
+      "label": "USP Background Color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "header",
+      "content": "First Column"
+    },
+    {
+      "type": "color",
+      "id": "first_column_bg_color",
+      "label": "Background Color",
+      "default": "#f4f3ee"
+    },
+    {
+      "type": "color",
+      "id": "first_column_heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "first_column_subheading_color",
+      "label": "Subheading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "first_column_text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Second Column"
+    },
+    {
+      "type": "color",
+      "id": "second_column_bg_color",
+      "label": "Background Color",
+      "default": "#f4f3ee"
+    },
+    {
+      "type": "color",
+      "id": "second_column_heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "second_column_subheading_color",
+      "label": "Subheading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "second_column_text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Third Column"
+    },
+    {
+      "type": "color",
+      "id": "third_column_bg_color",
+      "label": "Background Color",
+      "default": "#f4f3ee"
+    },
+    {
+      "type": "color",
+      "id": "third_column_heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "third_column_subheading_color",
+      "label": "Subheading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "third_column_text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Subheading Text",
+          "default": "Better for You. Better for the Planet."
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 72,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Heading Text",
+          "default": "Zero waste. Zero binders. Zero toxins."
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 16,
+          "max": 96,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 48
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 16,
+          "max": 64,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 32
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text Content",
+          "default": "<p>Traditional performance & antimicrobial technologies rely on heavy metals and chemical binders that eventually wash into our waterways, contributing to pollution and microfibre contamination.</p>"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    },
+    {
+      "type": "usp",
+      "name": "USP with Icon",
+      "settings": [
+        {
+          "type": "html",
+          "id": "icon",
+          "label": "Icon (SVG)",
+          "default": "<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' /></svg>"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "66% reduction"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "in microfibre pollution compared to conventional antimicrobial treatments"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    },
+    {
+      "type": "icon_image",
+      "name": "Icon Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Upload Icon Image"
+        },
+        {
+          "type": "text",
+          "id": "icon_alt",
+          "label": "Image Alt Text",
+          "default": "Icon"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "icon_max_width_desktop",
+          "min": 50,
+          "max": 500,
+          "step": 10,
+          "unit": "px",
+          "label": "Icon Max Width (Desktop)",
+          "default": 200
+        },
+        {
+          "type": "range",
+          "id": "icon_max_width_mobile",
+          "min": 50,
+          "max": 300,
+          "step": 10,
+          "unit": "px",
+          "label": "Icon Max Width (Mobile)",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "type": "cta_button",
+      "name": "CTA Button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Button URL"
+        },
+        {
+          "type": "color",
+          "id": "button_bg_color",
+          "label": "Button Background Color",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Button Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "first",
+              "label": "First"
+            },
+            {
+              "value": "second",
+              "label": "Second"
+            },
+            {
+              "value": "third",
+              "label": "Third"
+            }
+          ],
+          "default": "first"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Three Column Content",
+      "blocks": [
+        {
+          "type": "subheading",
+          "settings": {
+            "column": "first"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "column": "first"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "column": "first"
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "column": "second"
+          }
+        },
+        {
+          "type": "icon_image",
+          "settings": {
+            "column": "third"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

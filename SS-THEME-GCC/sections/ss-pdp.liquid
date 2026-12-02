@@ -1,0 +1,794 @@
+{% comment %}
+  SS PDP: breadcrumb, gallery, title block, pricing, colour and size selectors, add to bag.
+  Standalone product page section (does not use main-product or product-template).
+  Use it on the alternate template templates/product.ss-pdp.json.
+
+  Data it reads (nothing is invented; missing data hides the row, and the theme editor shows a labelled placeholder):
+  - Colour and Size options, variants (price, compare-at, SKU, availability, images)
+  - Image sets: media alt text "Description#color_emerald-green" (same convention as the rest of the theme)
+  - product.metafields.custom.product_label  -> "Trending" tag on the gallery
+  - product.metafields.custom.size_fit       -> fit note (text)
+  - product.metafields.custom.fit_level      -> fit meter, whole number 1 to 5 (optional)
+  - product.metafields.reviews.rating / rating_count -> rating row (Judge.me writes these)
+{% endcomment %}
+
+{%- liquid
+  assign cur = cart.currency.iso_code
+  assign editing = request.design_mode
+
+  # Option positions
+  assign colour_i = -1
+  assign size_i = -1
+  for o in product.options_with_values
+    assign oname = o.name | downcase
+    if oname contains 'colour' or oname contains 'color'
+      assign colour_i = forloop.index0
+    elsif oname contains 'size'
+      assign size_i = forloop.index0
+    endif
+  endfor
+
+  # Start on the URL variant, else the first available one
+  assign cv = product.selected_or_first_available_variant
+  assign colour_value = ''
+  if colour_i > -1
+    assign colour_value = cv.options[colour_i]
+  endif
+  assign size_value = ''
+  if product.selected_variant and size_i > -1
+    assign size_value = product.selected_variant.options[size_i]
+  endif
+
+  # Price shown before a size is chosen comes from the current variant
+  assign price = cv.price
+  assign compare = cv.compare_at_price
+  assign on_sale = false
+  if compare > price
+    assign on_sale = true
+  endif
+
+  # Breadcrumb and eyebrow
+  assign crumb_group = product.type
+  assign crumb_group_url = ''
+  if crumb_group != blank
+    assign crumb_group_url = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: crumb_group
+  endif
+  assign crumb_cat = ''
+  assign crumb_cat_url = ''
+  if collection and collection.handle != 'all' and collection.title != blank
+    assign crumb_cat = collection.title
+    assign crumb_cat_url = collection.url
+  elsif product.category
+    assign crumb_cat = product.category.name
+  endif
+  assign eyebrow = crumb_cat
+
+  # Trending tag, fit note, fit meter, rating
+  assign tag_text = product.metafields.custom.product_label.value | default: product.metafields.custom.product_label
+  assign fit_note = product.metafields.custom.size_fit.value
+  if fit_note == blank
+    assign fit_note = product.metafields.custom.size_fit
+  endif
+  assign fit_level = product.metafields.custom.fit_level.value | plus: 0
+  assign rating_obj = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | plus: 0
+
+  # First image for the first paint: the first image of the starting colour's set, else the first image
+  assign colour_slug = colour_value | handleize
+  assign first_media = nil
+  for m in product.media
+    if m.media_type != 'image'
+      continue
+    endif
+    if first_media == nil
+      assign first_media = m
+    endif
+    if m.alt contains '#'
+      assign grp = m.alt | split: '#' | last
+      if grp contains '_'
+        assign grp_val = grp | split: '_' | slice: 1, 9 | join: '_'
+        if colour_slug != '' and grp_val == colour_slug
+          assign first_media = m
+          break
+        endif
+      endif
+    endif
+  endfor
+-%}
+
+<section
+  class="ss-pp"
+  id="ss-pp-{{ section.id }}"
+  data-ss-pp
+  data-section-id="{{ section.id }}"
+  data-currency="{{ cur }}"
+  data-colour-index="{{ colour_i }}"
+  data-size-index="{{ size_i }}"
+  data-open-bag="{{ section.settings.open_bag }}"
+>
+  {%- comment -%} Breadcrumb {%- endcomment -%}
+  <nav class="ss-pp-crumb" aria-label="{%- render 'ss-t', key: 'ss.pdp.breadcrumb', fallback: 'Breadcrumb' -%}">
+    <ol>
+      {%- if crumb_group != blank -%}
+        <li><a href="{{ crumb_group_url }}">{{ crumb_group }}</a></li>
+      {%- else -%}
+        <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumbs.home' | t }}</a></li>
+      {%- endif -%}
+      {%- if crumb_cat != blank -%}
+        <li>{%- if crumb_cat_url != blank -%}<a href="{{ crumb_cat_url }}">{{ crumb_cat }}</a>{%- else -%}<span>{{ crumb_cat }}</span>{%- endif -%}</li>
+      {%- endif -%}
+      <li><span aria-current="page">{{ product.title }}</span></li>
+    </ol>
+  </nav>
+
+  <div class="ss-pp-grid">
+
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="ss-pp-gallery" data-ss-gallery aria-roledescription="carousel" aria-label="{{ product.title | escape }}">
+      <div class="ss-pp-main" data-ss-main>
+        {%- if first_media -%}
+          <img
+            class="ss-pp-main__img"
+            data-ss-main-img
+            src="{{ first_media.preview_image | image_url: width: 1000 }}"
+            srcset="{{ first_media.preview_image | image_url: width: 640 }} 640w, {{ first_media.preview_image | image_url: width: 1000 }} 1000w, {{ first_media.preview_image | image_url: width: 1400 }} 1400w"
+            sizes="(min-width: 900px) 52vw, 100vw"
+            width="1000" height="1500"
+            alt="{{ product.title | escape }}{% if colour_value != blank %}, {{ colour_value | escape }}{% endif %}, 1"
+            fetchpriority="high"
+            decoding="async">
+        {%- endif -%}
+        {%- if tag_text != blank -%}
+          <span class="ss-pp-tag">{{ tag_text }}</span>
+        {%- elsif editing -%}
+          <span class="ss-pp-tag">Placeholder: set custom.product_label</span>
+        {%- endif -%}
+        <span class="ss-pp-count" data-ss-count aria-live="polite">1 / {{ product.media.size }}</span>
+        <button type="button" class="ss-pp-arrow ss-pp-arrow--prev" data-ss-prev aria-label="{%- render 'ss-t', key: 'ss.pdp.previous', fallback: 'Previous' -%}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M10 2 4 8l6 6"/></svg>
+        </button>
+        <button type="button" class="ss-pp-arrow ss-pp-arrow--next" data-ss-next aria-label="{%- render 'ss-t', key: 'ss.pdp.next', fallback: 'Next' -%}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="m6 2 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="ss-pp-rail" data-ss-rail>
+        <div class="ss-pp-rail__scroll" data-ss-rail-scroll></div>
+      </div>
+    </div>
+
+    {%- comment -%} Buy box {%- endcomment -%}
+    <div class="ss-pp-buy">
+
+      {%- comment -%} Title block {%- endcomment -%}
+      <div class="ss-pp-title">
+        {%- if eyebrow != blank -%}<p class="ss-pp-eyebrow">{{ eyebrow }}</p>{%- endif -%}
+        <h1 class="ss-pp-h1">{{ product.title }}</h1>
+        {%- if rating_obj != blank and rating_count > 0 -%}
+          {%- assign r_val = rating_obj.rating | default: rating_obj.value | round: 1 -%}
+          <p class="ss-pp-rating">
+            <span class="ss-pp-stars" aria-hidden="true">★★★★★</span>
+            <span><span class="visually-hidden">{{ r_val }} out of 5. </span>{{ r_val }} · <a class="ss-pp-link" href="#judgeme_product_reviews" data-ss-reviews-link>{{ rating_count }} {% render 'ss-t', key: 'ss.pdp.verified_reviews', fallback: 'verified reviews' %}</a></span>
+          </p>
+        {%- elsif editing -%}
+          <p class="ss-pp-rating ss-pp-placeholder">Placeholder: rating appears once reviews.rating and reviews.rating_count are set.</p>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Pricing {%- endcomment -%}
+      <div class="ss-pp-price" data-ss-price-block>
+        <div class="ss-pp-price__row">
+          <span class="ss-pp-price__now" data-ss-price>{{ cur }} {{ price | money_without_currency }}</span>
+          <s class="ss-pp-price__was" data-ss-compare{% unless on_sale %} hidden{% endunless %}>{% if on_sale %}{{ cur }} {{ compare | money_without_currency }}{% endif %}</s>
+          <span class="ss-pp-save" data-ss-save{% unless on_sale %} hidden{% endunless %}>
+            {%- if on_sale -%}
+              {%- assign saved = compare | minus: price -%}
+              {%- assign saved_pct = saved | times: 100.0 | divided_by: compare | round -%}
+              {% render 'ss-t', key: 'ss.pdp.save', fallback: 'Save' %} {{ cur }} {{ saved | money_without_currency }} · {{ saved_pct }}%
+            {%- endif -%}
+          </span>
+        </div>
+        <p class="ss-pp-note">{% render 'ss-t', key: 'ss.pdp.duties_note', fallback: 'Duties & taxes included. Shipping calculated at checkout.' %}</p>
+      </div>
+
+      {%- comment -%} Selectors {%- endcomment -%}
+      {%- unless product.has_only_default_variant -%}
+        {%- if colour_i > -1 -%}
+          {%- assign colour_option = product.options_with_values[colour_i] -%}
+          <div class="ss-pp-field">
+            <div class="ss-pp-label">
+              <span id="ss-pp-colour-label-{{ section.id }}">{{ colour_option.name }}: <b data-ss-colour-name>{{ colour_value }}</b></span>
+            </div>
+            <div class="ss-pp-swatches" role="radiogroup" aria-labelledby="ss-pp-colour-label-{{ section.id }}" data-ss-colours>
+              {%- for value in colour_option.values -%}
+                {%- liquid
+                  assign sw_file = value | handle | append: '.png'
+                  assign sw_url = ''
+                  if images[sw_file] != blank
+                    assign sw_url = images[sw_file] | image_url: width: 100
+                  elsif value.swatch.image
+                    assign sw_url = value.swatch.image | image_url: width: 100
+                  endif
+                  assign sw_color = value.swatch.color
+                -%}
+                <button type="button" class="ss-pp-swatch" role="radio" aria-checked="{% if value == colour_value %}true{% else %}false{% endif %}" data-ss-colour="{{ value | escape }}">
+                  <span class="ss-pp-swatch__chip"{% if sw_url != blank %} style="background-image:url({{ sw_url }})"{% elsif sw_color != blank %} style="background-color:{{ sw_color }}"{% endif %}></span>
+                  <span class="ss-pp-swatch__name">{{ value }}</span>
+                </button>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if size_i > -1 -%}
+          {%- assign size_option = product.options_with_values[size_i] -%}
+          <div class="ss-pp-field" data-ss-size-field>
+            <div class="ss-pp-label ss-pp-label--split">
+              <span id="ss-pp-size-label-{{ section.id }}">{{ size_option.name }}: <b data-ss-size-name>{% if size_value != blank %}{{ size_value }}{% else %}{% render 'ss-t', key: 'ss.cart.select', fallback: 'Select' %}{% endif %}</b></span>
+              {%- render 'ss-size-guide', product: product, placement: 'label' -%}
+            </div>
+            <div class="ss-pp-sizes" role="radiogroup" aria-labelledby="ss-pp-size-label-{{ section.id }}" data-ss-sizes>
+              {%- for value in size_option.values -%}
+                <button type="button" class="ss-pp-size" role="radio" aria-checked="{% if value == size_value %}true{% else %}false{% endif %}" data-ss-size="{{ value | escape }}">{{ value }}</button>
+              {%- endfor -%}
+            </div>
+            <p class="ss-pp-msg" data-ss-msg role="alert" hidden></p>
+            {%- if fit_note != blank or fit_level > 0 -%}
+              <div class="ss-pp-fit">
+                {%- if fit_level > 0 -%}
+                  <span class="ss-pp-meter" aria-hidden="true">
+                    {%- for i in (1..5) -%}<i{% if i <= fit_level %} class="is-on"{% endif %}></i>{%- endfor -%}
+                  </span>
+                {%- endif -%}
+                {%- if fit_note != blank -%}<span>{{ fit_note | strip_html }}</span>{%- endif -%}
+              </div>
+            {%- elsif editing -%}
+              <p class="ss-pp-fit ss-pp-placeholder">Placeholder: fit note appears once custom.size_fit (and optionally custom.fit_level) are set.</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endunless -%}
+
+      {%- comment -%} Add to bag {%- endcomment -%}
+      <div class="ss-pp-atb">
+        <button type="button" class="ss-pp-btn" data-ss-atb{% unless cv.available %} disabled{% endunless %}>
+          <span data-ss-atb-label>{% if cv.available %}{% render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to bag' %} · {{ cur }} {{ price | money_without_currency }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
+        </button>
+        <p class="ss-pp-msg" data-ss-error role="alert" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Mobile sticky bar {%- endcomment -%}
+  <div class="ss-pp-bar" data-ss-bar aria-hidden="true">
+    <div class="ss-pp-bar__info">
+      <span class="ss-pp-bar__price" data-ss-bar-price>{{ cur }} {{ price | money_without_currency }}</span>
+      <span class="ss-pp-bar__sel" data-ss-bar-sel></span>
+    </div>
+    <button type="button" class="ss-pp-btn ss-pp-btn--bar" data-ss-atb tabindex="-1"{% unless cv.available %} disabled{% endunless %}>
+      <span data-ss-atb-label>{% if cv.available %}{% render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to bag' %}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
+    </button>
+  </div>
+
+  {%- comment -%} Data model: every variant with its own price, compare-at price, SKU and availability {%- endcomment -%}
+  <script type="application/json" data-ss-variants>
+    [{%- for v in product.variants -%}{"id":{{ v.id }},"sku":{{ v.sku | json }},"price":{{ v.price }},"compare":{{ v.compare_at_price | default: 0 }},"available":{{ v.available }},"options":{{ v.options | json }},"media":{{ v.featured_media.id | default: 0 }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]
+  </script>
+  <script type="application/json" data-ss-media>
+    [{%- assign first_out = true -%}{%- for m in product.media -%}{%- if m.media_type != 'image' -%}{%- continue -%}{%- endif -%}{%- unless first_out -%},{%- endunless -%}{%- assign first_out = false -%}{"id":{{ m.id }},"alt":{{ m.alt | default: '' | split: '#' | first | json }},"group":{{ m.alt | default: '' | split: '#' | last | json }},"hasGroup":{% if m.alt contains '#' %}true{% else %}false{% endif %},"main":{{ m.preview_image | image_url: width: 1000 | json }},"main2":{{ m.preview_image | image_url: width: 1400 | json }},"thumb":{{ m.preview_image | image_url: width: 160 | json }},"w":{{ m.preview_image.width }},"h":{{ m.preview_image.height }}}{%- endfor -%}]
+  </script>
+  <script type="application/json" data-ss-strings>
+    {
+      "add": {% capture s %}{% render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to bag' %}{% endcapture %}{{ s | strip | json }},
+      "added": {% capture s %}{% render 'ss-t', key: 'ss.pdp.added', fallback: 'Added to bag ✓' %}{% endcapture %}{{ s | strip | json }},
+      "select": {% capture s %}{% render 'ss-t', key: 'ss.cart.select', fallback: 'Select' %}{% endcapture %}{{ s | strip | json }},
+      "pickSize": {% capture s %}{% render 'ss-t', key: 'ss.pdp.pick_size', fallback: 'Please select a size to continue.' %}{% endcapture %}{{ s | strip | json }},
+      "soldOut": {{ 'products.product.sold_out' | t | json }},
+      "save": {% capture s %}{% render 'ss-t', key: 'ss.pdp.save', fallback: 'Save' %}{% endcapture %}{{ s | strip | json }},
+      "error": {% capture s %}{% render 'ss-t', key: 'ss.pdp.add_error', fallback: 'We could not add this to your bag. Please try again.' %}{% endcapture %}{{ s | strip | json }},
+      "of": "/"
+    }
+  </script>
+</section>
+
+{% stylesheet %}
+  .ss-pp {
+    --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-willow: #87846D;
+    --ss-driftwood: #C4BDB4; --ss-glacier: #E1E8EC; --ss-charcoal: #11110F;
+    --ss-pp-font: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+    box-sizing: border-box; max-width: 1360px; margin: 0 auto;
+    padding-inline: clamp(16px, 4vw, 48px); padding-bottom: 72px;
+    background: var(--ss-sand); color: var(--ss-granite);
+    font-family: var(--ss-pp-font); font-size: 15px; line-height: 1.55; letter-spacing: 0; font-weight: 400;
+  }
+  .ss-pp *, .ss-pp *::before, .ss-pp *::after { box-sizing: border-box; border-radius: 0; }
+  .ss-pp button { font-family: inherit; letter-spacing: inherit; cursor: pointer; }
+  .ss-pp :focus-visible { outline: 2px solid var(--ss-charcoal); outline-offset: 2px; }
+  .ss-pp .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ss-pp b { font-weight: 600; }
+  .ss-pp-placeholder { font-size: 13px; border: 1px dashed var(--ss-driftwood); padding: 4px 8px; }
+
+  /* Breadcrumb */
+  .ss-pp-crumb { padding: 18px 0; font-size: 13px; }
+  .ss-pp-crumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+  .ss-pp-crumb li + li::before { content: "/"; margin-inline: 8px; }
+  .ss-pp-crumb a { color: var(--ss-granite); text-decoration: none; }
+  .ss-pp-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Layout */
+  .ss-pp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 900px) {
+    .ss-pp-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+    .ss-pp-buy { position: sticky; top: 24px; }
+  }
+
+  /* Gallery */
+  .ss-pp-gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ss-pp-main { position: relative; aspect-ratio: 2 / 3; background: var(--ss-driftwood); overflow: hidden; touch-action: pan-y; }
+  .ss-pp-main__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ss-pp-tag, .ss-pp-count {
+    position: absolute; background: var(--ss-sand); color: var(--ss-granite);
+    font-size: 12px; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 9px;
+  }
+  .ss-pp-tag { inset-block-start: 12px; inset-inline-start: 12px; }
+  .ss-pp-count { inset-block-end: 12px; inset-inline-end: 12px; letter-spacing: 0.04em; }
+  .ss-pp-arrow {
+    display: none; position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; padding: 0;
+    align-items: center; justify-content: center; background: var(--ss-sand); color: var(--ss-charcoal); border: 0;
+  }
+  .ss-pp-arrow--prev { inset-inline-start: 12px; }
+  .ss-pp-arrow--next { inset-inline-end: 12px; }
+  html[dir="rtl"] .ss-pp-arrow svg { transform: scaleX(-1); }
+  .ss-pp-rail { order: 2; min-width: 0; }
+  .ss-pp-rail__scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .ss-pp-rail__scroll::-webkit-scrollbar { display: none; }
+  .ss-pp-thumb {
+    flex: 0 0 56px; width: 56px; aspect-ratio: 2 / 3; padding: 0; border: 1px solid transparent;
+    background: var(--ss-driftwood); overflow: hidden; display: block;
+  }
+  .ss-pp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ss-pp-thumb[aria-current="true"] { border-color: var(--ss-charcoal); }
+  @media (min-width: 900px) {
+    .ss-pp-gallery { grid-template-columns: 72px minmax(0, 1fr); }
+    .ss-pp-rail { order: 0; position: relative; }
+    /* The rail is exactly as tall as the main image and scrolls inside itself */
+    .ss-pp-rail__scroll { position: absolute; inset: 0; flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+    .ss-pp-thumb { flex: 0 0 auto; width: 72px; }
+    .ss-pp-main { order: 1; }
+    .ss-pp-rail { order: 0; }
+  }
+  @media (min-width: 900px) and (hover: hover) {
+    .ss-pp-arrow { display: inline-flex; }
+  }
+
+  /* Title block */
+  .ss-pp-eyebrow { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ss-pp-h1 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; }
+  .ss-pp-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 0; font-size: 14px; }
+  .ss-pp-stars { letter-spacing: 2px; font-size: 14px; color: var(--ss-charcoal); }
+  .ss-pp-link { color: var(--ss-granite); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Pricing */
+  .ss-pp-price { margin-top: 24px; }
+  .ss-pp-price__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .ss-pp-price__now { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+  .ss-pp-price__was { font-size: 18px; text-decoration: line-through; opacity: .75; }
+  .ss-pp-save { background: var(--ss-charcoal); color: var(--ss-sand); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 9px; }
+  .ss-pp [hidden] { display: none !important; }
+  .ss-pp-note { margin: 8px 0 0; font-size: 13px; }
+
+  /* Selectors */
+  .ss-pp-field { margin-top: 24px; }
+  .ss-pp-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+  .ss-pp-label .ss-size-guide { font-size: 14px; }
+  .ss-pp-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ss-pp-swatch {
+    width: 84px; padding: 4px; background: transparent; color: var(--ss-granite);
+    border: 1px solid var(--ss-driftwood); text-align: start; display: block;
+  }
+  .ss-pp-swatch[aria-checked="true"] { border-color: var(--ss-charcoal); box-shadow: inset 0 0 0 1px var(--ss-charcoal); }
+  .ss-pp-swatch__chip { display: block; width: 100%; aspect-ratio: 1 / 1; background-color: var(--ss-driftwood); background-size: cover; background-position: center; }
+  .ss-pp-swatch__name { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+  .ss-pp-sizes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 419px) { .ss-pp-sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ss-pp-size { height: 46px; padding: 0; background: transparent; color: var(--ss-granite); border: 1px solid var(--ss-driftwood); font-size: 14px; }
+  .ss-pp-size:hover { border-color: var(--ss-granite); }
+  .ss-pp-size[aria-checked="true"] { background: var(--ss-charcoal); border-color: var(--ss-charcoal); color: var(--ss-sand); }
+  .ss-pp-size[aria-disabled="true"] { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+  .ss-pp-size[aria-disabled="true"]:hover { border-color: var(--ss-driftwood); }
+  .ss-pp-sizes.is-shaking { animation: ss-pp-shake 350ms ease-in-out; }
+  @keyframes ss-pp-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .ss-pp-msg { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--ss-granite); }
+  .ss-pp-fit { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; font-size: 13px; }
+  .ss-pp-meter { display: inline-flex; gap: 2px; flex: none; }
+  .ss-pp-meter i { display: block; width: 22px; height: 4px; background: var(--ss-driftwood); }
+  .ss-pp-meter i.is-on { background: var(--ss-charcoal); }
+
+  /* Add to bag */
+  .ss-pp-atb { margin-top: 24px; }
+  .ss-pp-btn {
+    display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; padding: 0 16px; margin: 0;
+    background: var(--ss-charcoal); color: var(--ss-sand); border: 0; border-radius: 0;
+    font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .ss-pp-btn:hover:not([disabled]) { background: var(--ss-granite); }
+  .ss-pp-btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .ss-pp-btn.is-added, .ss-pp-btn.is-added:hover { background: var(--ss-willow); color: var(--ss-charcoal); }
+
+  /* Mobile sticky bar */
+  .ss-pp-bar { display: none; }
+  @media (max-width: 899px) {
+    .ss-pp { padding-bottom: 70px; }
+    .ss-pp-bar {
+      display: flex; align-items: center; gap: 12px; position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
+      padding: 10px 16px; background: var(--ss-sand); border-top: 1px solid var(--ss-driftwood);
+      transform: translateY(100%); visibility: hidden; transition: transform .3s ease, visibility 0s linear .3s;
+    }
+    .ss-pp-bar.is-visible { transform: translateY(0); visibility: visible; transition: transform .3s ease; }
+    .ss-pp-bar__info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; }
+    .ss-pp-bar__price { font-size: 15px; }
+    .ss-pp-bar__sel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-pp-btn--bar { flex: 0 0 auto; width: auto; height: 44px; padding: 0 20px; font-size: 13px; }
+  }
+
+  html[dir="rtl"] .ss-pp, html[dir="rtl"] .ss-pp * { letter-spacing: 0 !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ss-pp-sizes.is-shaking { animation: none; }
+    .ss-pp-bar, .ss-pp-bar.is-visible { transition: none; }
+    .ss-pp-btn { transition: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+    function json(root, sel) {
+      var el = root.querySelector(sel);
+      try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+    }
+
+    function init(root) {
+      if (root.__ssPP) return;
+      root.__ssPP = true;
+
+      var variants = json(root, '[data-ss-variants]') || [];
+      var media = json(root, '[data-ss-media]') || [];
+      var T = json(root, '[data-ss-strings]') || {};
+      var cur = root.getAttribute('data-currency') || '';
+      var ci = parseInt(root.getAttribute('data-colour-index'), 10);
+      var si = parseInt(root.getAttribute('data-size-index'), 10);
+      var openBag = root.getAttribute('data-open-bag') === 'true';
+
+      var colourBtns = [].slice.call(root.querySelectorAll('[data-ss-colour]'));
+      var sizeBtns = [].slice.call(root.querySelectorAll('[data-ss-size]'));
+      var sizesEl = root.querySelector('[data-ss-sizes]');
+      var msgEl = root.querySelector('[data-ss-msg]');
+      var errEl = root.querySelector('[data-ss-error]');
+      var atbs = [].slice.call(root.querySelectorAll('[data-ss-atb]'));
+      var mainImg = root.querySelector('[data-ss-main-img]');
+      var mainBox = root.querySelector('[data-ss-main]');
+      var countEl = root.querySelector('[data-ss-count]');
+      var railScroll = root.querySelector('[data-ss-rail-scroll]');
+      var bar = root.querySelector('[data-ss-bar]');
+      var mainBtn = root.querySelector('.ss-pp-atb [data-ss-atb]');
+      var title = (root.querySelector('.ss-pp-h1') || {}).textContent || '';
+      title = title.trim();
+
+      var sel = { colour: null, size: null };
+      var cb = colourBtns.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0];
+      if (cb) sel.colour = cb.getAttribute('data-ss-colour');
+      var sb = sizeBtns.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0];
+      if (sb) sel.size = sb.getAttribute('data-ss-size');
+
+      var set = [], idx = 0, addedTimer = null, busy = false;
+
+      function money(cents) {
+        var n = (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return cur + ' ' + n;
+      }
+
+      /* ---- Variant lookup ---- */
+      function matches(v, colour, size) {
+        if (ci > -1 && colour != null && v.options[ci] !== colour) return false;
+        if (si > -1 && size != null && v.options[si] !== size) return false;
+        return true;
+      }
+      function currentVariant() {
+        // Needs every option that exists
+        if (si > -1 && sel.size == null) return null;
+        return variants.filter(function (v) { return matches(v, sel.colour, sel.size); })[0] || null;
+      }
+      // Variant used for the price before a size is chosen: first available one in this colour
+      function displayVariant() {
+        var v = currentVariant();
+        if (v) return v;
+        var inColour = variants.filter(function (x) { return matches(x, sel.colour, null); });
+        return inColour.filter(function (x) { return x.available; })[0] || inColour[0] || variants[0];
+      }
+
+      /* ---- Gallery ---- */
+      function buildSet() {
+        var slugC = sel.colour != null ? slug(sel.colour) : '';
+        var matched = [];
+        if (slugC) {
+          matched = media.filter(function (m) {
+            if (!m.hasGroup || m.group.indexOf('_') < 0) return false;
+            var val = m.group.split('_').slice(1).join('_');
+            return val === slugC;
+          });
+        }
+        if (!matched.length && slugC) {
+          // No alt-text sets: use images tied to this colour's variants
+          var ids = variants.filter(function (v) { return matches(v, sel.colour, null); }).map(function (v) { return v.media; });
+          matched = media.filter(function (m) { return ids.indexOf(m.id) > -1; });
+          if (matched.length) {
+            // keep the colour's own images first, then the rest of the product images
+            matched = matched.concat(media.filter(function (m) { return matched.indexOf(m) < 0 && !m.hasGroup; }));
+          }
+        }
+        set = matched.length ? matched : media.slice();
+        // The on-body shot is the colour's first image: the variant's own featured image leads when it is in the set
+        var dv = displayVariant();
+        if (dv && dv.media) {
+          var lead = set.filter(function (m) { return m.id === dv.media; })[0];
+          if (lead && set[0] !== lead && !matched.length) { set = [lead].concat(set.filter(function (m) { return m !== lead; })); }
+        }
+      }
+      function altFor(m, i) {
+        var base = title + (sel.colour ? ', ' + sel.colour : '') + ', ' + (i + 1);
+        return m.alt ? base + '. ' + m.alt : base;
+      }
+      function renderThumbs() {
+        railScroll.innerHTML = '';
+        set.forEach(function (m, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'ss-pp-thumb';
+          b.setAttribute('aria-label', title + (sel.colour ? ', ' + sel.colour : '') + ', image ' + (i + 1));
+          var im = document.createElement('img');
+          im.src = m.thumb; im.width = 160; im.height = 240; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+          b.appendChild(im);
+          b.addEventListener('click', function () { show(i); });
+          railScroll.appendChild(b);
+        });
+      }
+      function show(i, keepRail) {
+        if (!set.length) return;
+        idx = (i + set.length) % set.length;
+        var m = set[idx];
+        if (mainImg) {
+          mainImg.src = m.main;
+          mainImg.srcset = m.main.replace(/width=\d+/, 'width=640') + ' 640w, ' + m.main + ' 1000w, ' + m.main2 + ' 1400w';
+          mainImg.alt = altFor(m, idx);
+          mainImg.removeAttribute('fetchpriority');
+        }
+        if (countEl) countEl.textContent = (idx + 1) + ' / ' + set.length;
+        [].forEach.call(railScroll.children, function (b, k) {
+          if (k === idx) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+        });
+        var active = railScroll.children[idx];
+        if (active && !keepRail && active.scrollIntoView) {
+          // Scroll only the rail, never the page
+          var r = railScroll, a = active;
+          if (r.scrollHeight > r.clientHeight + 1) r.scrollTop = a.offsetTop - (r.clientHeight - a.offsetHeight) / 2;
+          else r.scrollLeft = a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2;
+        }
+        var nxt = set[(idx + 1) % set.length];
+        if (nxt) { var pre = new Image(); pre.src = nxt.main; }
+      }
+      function refreshGallery() { buildSet(); renderThumbs(); show(0, true); }
+
+      var prev = root.querySelector('[data-ss-prev]'), next = root.querySelector('[data-ss-next]');
+      if (prev) prev.addEventListener('click', function () { show(idx - 1); });
+      if (next) next.addEventListener('click', function () { show(idx + 1); });
+      root.querySelector('[data-ss-gallery]').addEventListener('keydown', function (e) {
+        if (e.target.closest && e.target.closest('input, textarea')) return;
+        if (e.key === 'ArrowLeft') { show(idx + (document.documentElement.dir === 'rtl' ? 1 : -1)); }
+        else if (e.key === 'ArrowRight') { show(idx + (document.documentElement.dir === 'rtl' ? -1 : 1)); }
+      });
+
+      // Swipe on the main image, 40px threshold
+      var sx = null, sy = null;
+      mainBox.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      mainBox.addEventListener('touchend', function (e) {
+        if (sx == null) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        var rtl = document.documentElement.dir === 'rtl';
+        var forward = rtl ? dx > 0 : dx < 0;
+        show(idx + (forward ? 1 : -1));
+      }, { passive: true });
+
+      /* ---- Selection UI ---- */
+      function updateSizeAvailability() {
+        sizeBtns.forEach(function (b) {
+          var size = b.getAttribute('data-ss-size');
+          var any = variants.some(function (v) { return matches(v, sel.colour, size) && v.available; });
+          if (any) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+        });
+      }
+      function updateSelectionUI() {
+        colourBtns.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-ss-colour') === sel.colour ? 'true' : 'false'); });
+        sizeBtns.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-ss-size') === sel.size ? 'true' : 'false'); });
+        var cn = root.querySelector('[data-ss-colour-name]'); if (cn) cn.textContent = sel.colour || '';
+        var sn = root.querySelector('[data-ss-size-name]'); if (sn) sn.textContent = sel.size || T.select || 'Select';
+        updateSizeAvailability();
+
+        var v = displayVariant();
+        var priceEl = root.querySelector('[data-ss-price]'), cmpEl = root.querySelector('[data-ss-compare]'), saveEl = root.querySelector('[data-ss-save]');
+        if (priceEl) priceEl.textContent = money(v.price);
+        var sale = v.compare > v.price;
+        if (cmpEl) { cmpEl.hidden = !sale; cmpEl.textContent = sale ? money(v.compare) : ''; }
+        if (saveEl) {
+          saveEl.hidden = !sale;
+          saveEl.textContent = sale ? (T.save || 'Save') + ' ' + money(v.compare - v.price) + ' · ' + Math.round((v.compare - v.price) * 100 / v.compare) + '%' : '';
+        }
+
+        var cv = currentVariant();
+        var soldOut = cv ? !cv.available : false;
+        atbs.forEach(function (b) {
+          var label = b.querySelector('[data-ss-atb-label]');
+          if (b.classList.contains('is-added')) return;
+          if (soldOut) { b.disabled = true; if (label) label.textContent = T.soldOut; }
+          else {
+            b.disabled = false;
+            if (label) label.textContent = b.classList.contains('ss-pp-btn--bar') ? T.add : T.add + ' · ' + money(v.price);
+          }
+        });
+        var barPrice = root.querySelector('[data-ss-bar-price]'); if (barPrice) barPrice.textContent = money(v.price);
+        var barSel = root.querySelector('[data-ss-bar-sel]');
+        if (barSel) barSel.textContent = [sel.colour, sel.size].filter(Boolean).join(' · ');
+
+        if (cv && window.history && history.replaceState) {
+          try { var u = new URL(location.href); u.searchParams.set('variant', cv.id); history.replaceState(null, '', u.toString()); } catch (e) {}
+        }
+      }
+      function setMsg(text) {
+        if (!msgEl) return;
+        msgEl.textContent = text || '';
+        msgEl.hidden = !text;
+      }
+
+      colourBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var c = b.getAttribute('data-ss-colour');
+          if (c === sel.colour) return;
+          sel.colour = c;
+          // Keep the chosen size only if it exists in the new colour
+          if (sel.size != null) {
+            var ok = variants.some(function (v) { return matches(v, sel.colour, sel.size) && v.available; });
+            if (!ok) sel.size = null;
+          }
+          errEl && (errEl.hidden = true);
+          updateSelectionUI();
+          refreshGallery();
+        });
+      });
+      sizeBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.getAttribute('aria-disabled') === 'true') return;
+          sel.size = b.getAttribute('data-ss-size');
+          setMsg('');
+          updateSelectionUI();
+        });
+      });
+      // Arrow keys move through a radio group
+      [].forEach.call(root.querySelectorAll('[role="radiogroup"]'), function (g) {
+        g.addEventListener('keydown', function (e) {
+          var keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+          if (keys.indexOf(e.key) < 0) return;
+          var items = [].slice.call(g.querySelectorAll('[role="radio"]'));
+          var i = items.indexOf(document.activeElement);
+          if (i < 0) return;
+          e.preventDefault();
+          var rtl = document.documentElement.dir === 'rtl';
+          var fwd = e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+          var n = items[(i + (fwd ? 1 : -1) + items.length) % items.length];
+          n.focus(); n.click();
+        });
+      });
+
+      /* ---- Add to bag ---- */
+      function demandSize() {
+        var field = root.querySelector('[data-ss-size-field]');
+        setMsg(T.pickSize);
+        if (sizesEl) {
+          sizesEl.classList.remove('is-shaking');
+          void sizesEl.offsetWidth;
+          if (!reduce) sizesEl.classList.add('is-shaking');
+        }
+        if (field && field.scrollIntoView) field.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }
+      function flashAdded() {
+        atbs.forEach(function (b) {
+          b.classList.add('is-added');
+          var l = b.querySelector('[data-ss-atb-label]'); if (l) l.textContent = T.added;
+        });
+        clearTimeout(addedTimer);
+        addedTimer = setTimeout(function () {
+          atbs.forEach(function (b) { b.classList.remove('is-added'); });
+          updateSelectionUI();
+        }, 2000);
+      }
+      function refreshBag() {
+        var root_ = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+        return fetch(root_ + 'cart.js', { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (cart) {
+            document.querySelectorAll('.cart-link__bubble-num').forEach(function (el) { el.textContent = cart.item_count; });
+            document.querySelectorAll('.cart-link__bubble').forEach(function (b) { b.classList.toggle('cart-link__bubble--visible', cart.item_count > 0); });
+            document.dispatchEvent(new CustomEvent('cart:build'));
+          }).catch(function () {});
+      }
+      function add() {
+        if (busy) return;
+        errEl && (errEl.hidden = true);
+        var v = currentVariant();
+        if (!v) { demandSize(); return; }
+        if (!v.available) return;
+        busy = true;
+        var root_ = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+        fetch(root_ + 'cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ id: v.id, quantity: 1 })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.d && res.d.description || 'add');
+            flashAdded();
+            if (openBag) document.dispatchEvent(new CustomEvent('ajaxProduct:added')); else refreshBag();
+          })
+          .catch(function (e) {
+            if (errEl) { errEl.textContent = (e && e.message && e.message !== 'add') ? e.message : T.error; errEl.hidden = false; }
+          })
+          .then(function () { busy = false; });
+      }
+      atbs.forEach(function (b) { b.addEventListener('click', add); });
+
+      var link = root.querySelector('[data-ss-reviews-link]');
+      if (link) link.addEventListener('click', function (e) {
+        var t = document.getElementById('judgeme_product_reviews') || document.querySelector('.jdgm-widget') || document.querySelector('[id*="judge_me_reviews"]') || document.querySelector('.shopify-app-block');
+        if (!t) return;
+        e.preventDefault();
+        t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+
+      /* ---- Sticky bar: appears once the main button has scrolled out of view ---- */
+      if (bar && mainBtn && 'IntersectionObserver' in window) {
+        var barBtn = bar.querySelector('[data-ss-atb]');
+        new IntersectionObserver(function (entries) {
+          var e = entries[0];
+          // Show only when the button is above the viewport (scrolled past) or below it on first load is not enough
+          var show_ = !e.isIntersecting && e.boundingClientRect.top < 0;
+          bar.classList.toggle('is-visible', show_);
+          bar.setAttribute('aria-hidden', show_ ? 'false' : 'true');
+          if (barBtn) barBtn.tabIndex = show_ ? 0 : -1;
+        }, { threshold: 0 }).observe(mainBtn);
+      }
+
+      refreshGallery();
+      updateSelectionUI();
+    }
+
+    function boot() { document.querySelectorAll('[data-ss-pp]').forEach(init); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Product page",
+  "tag": "div",
+  "class": "ss-pp-wrap",
+  "settings": [
+    { "type": "paragraph", "content": "Breadcrumb, gallery, title, pricing, colour and size, add to bag. Images follow the colour through the alt text convention used across the theme (Description#color_emerald-green)." },
+    { "type": "checkbox", "id": "open_bag", "label": "Open the bag after adding", "default": false, "info": "Off keeps the shopper on the page: the button confirms and the bag count updates." }
+  ],
+  "presets": [{ "name": "SS Product page" }]
+}
+{% endschema %}

@@ -1,0 +1,496 @@
+{% style %}
+  .tc-{{ section.id }}-two-column-section {
+    padding: 60px 20px;
+    background-color: {{ section.settings.background_color }};
+  }
+  
+  .tc-{{ section.id }}-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+  
+  .tc-{{ section.id }}-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f4f3ee;
+    padding: 1.7em 2.5em 0.8em;
+  }
+  
+  .tc-{{ section.id }}-block {
+    animation: fadeIn 0.6s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .tc-{{ section.id }}-subheading {
+    color: {{ section.settings.subheading_color }};
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-heading {
+    color: {{ section.settings.heading_color }};
+    line-height: 1.2;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-text {
+    color: {{ section.settings.text_color }};
+    line-height: 1.6;
+    margin: 0;
+  }
+  
+  .tc-{{ section.id }}-usp {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 25px;
+    background-color: {{ section.settings.usp_background }};
+    border-radius: 8px;
+  }
+  
+  .tc-{{ section.id }}-usp-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .tc-{{ section.id }}-usp-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+  
+  .tc-{{ section.id }}-usp-content {
+    flex: 1;
+  }
+  
+  .tc-{{ section.id }}-usp-title {
+    margin: 0 0 8px 0;
+    color: {{ section.settings.heading_color }};
+  }
+  
+  .tc-{{ section.id }}-usp-description {
+    margin: 0;
+    color: {{ section.settings.text_color }};
+    line-height: 1.5;
+  }
+  
+  /* Responsive text sizes */
+  {% for block in section.blocks %}
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-subheading {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-heading {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-text {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-title {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+    
+    .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-description {
+      font-size: {{ block.settings.text_size_desktop }}px;
+    }
+  {% endfor %}
+  
+  @media (max-width: 768px) {
+    .tc-{{ section.id }}-container {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    
+    .tc-{{ section.id }}-two-column-section {
+      padding: 40px 15px;
+    }
+    
+    {% for block in section.blocks %}
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-subheading {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-heading {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-text {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-title {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+      
+      .tc-{{ section.id }}-block-{{ block.id }} .tc-{{ section.id }}-usp-description {
+        font-size: {{ block.settings.text_size_mobile }}px;
+      }
+    {% endfor %}
+  }
+{% endstyle %}
+
+<div class="tc-{{ section.id }}-two-column-section tc-section">
+  <div class="tc-{{ section.id }}-container">
+    <div class="tc-{{ section.id }}-column tc-col tc-{{ section.id }}-left-column">
+      {% for block in section.blocks %}
+        {% if block.settings.column == 'left' %}
+          <div class="tc-{{ section.id }}-block tc-{{ section.id }}-block-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'subheading' %}
+                <p class="tc-{{ section.id }}-subheading">{{ block.settings.text }}</p>
+              
+              {% when 'heading' %}
+                <h2 class="tc-{{ section.id }}-heading">{{ block.settings.text }}</h2>
+              
+              {% when 'text' %}
+                <div class="tc-{{ section.id }}-text">{{ block.settings.text }}</div>
+              
+              {% when 'usp' %}
+                <div class="tc-{{ section.id }}-usp">
+                  {% if block.settings.icon != blank %}
+                    <div class="tc-{{ section.id }}-usp-icon">
+                      {{ block.settings.icon }}
+                    </div>
+                  {% endif %}
+                  <div class="tc-{{ section.id }}-usp-content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="tc-{{ section.id }}-usp-title">{{ block.settings.title }}</h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <p class="tc-{{ section.id }}-usp-description">{{ block.settings.description }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+            {% endcase %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    
+    <div class="tc-{{ section.id }}-column tc-col tc-{{ section.id }}-right-column">
+      {% for block in section.blocks %}
+        {% if block.settings.column == 'right' %}
+          <div class="tc-{{ section.id }}-block tc-{{ section.id }}-block-{{ block.id }}" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'subheading' %}
+                <p class="tc-{{ section.id }}-subheading">{{ block.settings.text }}</p>
+              
+              {% when 'heading' %}
+                <h2 class="tc-{{ section.id }}-heading">{{ block.settings.text }}</h2>
+              
+              {% when 'text' %}
+                <div class="tc-{{ section.id }}-text">{{ block.settings.text }}</div>
+              
+              {% when 'usp' %}
+                <div class="tc-{{ section.id }}-usp">
+                  {% if block.settings.icon != blank %}
+                    <div class="tc-{{ section.id }}-usp-icon">
+                      {{ block.settings.icon }}
+                    </div>
+                  {% endif %}
+                  <div class="tc-{{ section.id }}-usp-content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="tc-{{ section.id }}-usp-title">{{ block.settings.title }}</h3>
+                    {% endif %}
+                    {% if block.settings.description != blank %}
+                      <p class="tc-{{ section.id }}-usp-description">{{ block.settings.description }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+            {% endcase %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Two Column Content",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "usp_background",
+      "label": "USP Background Color",
+      "default": "#f5f5f5"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Subheading Text",
+          "default": "Better for You. Better for the Planet."
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 72,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Heading Text",
+          "default": "Zero waste. Zero binders. Zero toxins."
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 16,
+          "max": 96,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 48
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 16,
+          "max": 64,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 32
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text Content",
+          "default": "<p>Traditional performance & antimicrobial technologies rely on heavy metals and chemical binders that eventually wash into our waterways, contributing to pollution and microfibre contamination.</p>"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    },
+    {
+      "type": "usp",
+      "name": "USP with Icon",
+      "settings": [
+        {
+          "type": "html",
+          "id": "icon",
+          "label": "Icon (SVG)",
+          "default": "<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' /></svg>"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "66% reduction"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "in microfibre pollution compared to conventional antimicrobial treatments"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Column Position",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "min": 12,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Desktop)",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "min": 12,
+          "max": 32,
+          "step": 1,
+          "unit": "px",
+          "label": "Text Size (Mobile)",
+          "default": 14
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two Column Content",
+      "blocks": [
+        {
+          "type": "subheading",
+          "settings": {
+            "column": "left"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "column": "left"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "column": "left"
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "column": "left"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

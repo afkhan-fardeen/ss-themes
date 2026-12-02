@@ -1,0 +1,450 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} > div {
+    padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+    padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+  }
+  
+  #shopify-section-{{ section.id }} .section__head {
+    text-align: {{ section.settings.heading_alignment }};
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .section__heading {
+    color: {{ section.settings.heading_color }};
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_mobile }}, 1fr);
+    gap: {{ section.settings.gap_mobile }}px;
+  }
+  
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .zw-ugc-grid {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: {{ section.settings.gap_desktop }}px;
+    }
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: {{ section.settings.image_radius }}px;
+    aspect-ratio: 1/1;
+    background: #f5f5f5;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-item:hover img {
+    transform: scale(1.05);
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,{{ section.settings.overlay_opacity | divided_by: 100.0 }});
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-item:hover .zw-ugc-overlay {
+    opacity: 1;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-username {
+    font-size: {{ section.settings.username_size }}px;
+    font-weight: {{ section.settings.username_weight }};
+    margin-bottom: 8px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-ugc-caption {
+    font-size: {{ section.settings.caption_size }}px;
+    line-height: 1.4;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-hashtag {
+    text-align: {{ section.settings.hashtag_alignment }};
+    margin-top: {{ section.settings.hashtag_spacing }}px;
+    color: {{ section.settings.hashtag_color }};
+    font-size: {{ section.settings.hashtag_size }}px;
+    font-weight: {{ section.settings.hashtag_weight }};
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="section container {{ section.settings.section_width }}">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section__head">
+        {%- if section.settings.subheading != blank -%}
+          <span class="text--label rte" style="color: {{ section.settings.subheading_color }}">{{ section.settings.subheading }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section__heading {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    
+    <div class="zw-ugc-grid">
+      {%- for block in section.blocks -%}
+        <div class="zw-ugc-item" {{ block.shopify_attributes }}>
+          {%- if block.settings.link != blank -%}
+            <a href="{{ block.settings.link }}" target="_blank" rel="noopener">
+          {%- endif -%}
+          
+          {%- if block.settings.image != blank -%}
+            <img  loading="lazy" src="{{ block.settings.image | image_url: width: 600 }}" alt="{{ block.settings.username }}">
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+          
+          {%- if section.settings.show_overlay -%}
+            {%- if block.settings.username != blank or block.settings.caption != blank -%}
+            <div class="zw-ugc-overlay">
+              {%- if block.settings.username != blank -%}
+                <div class="zw-ugc-username">@{{ block.settings.username }}</div>
+              {%- endif -%}
+              {%- if block.settings.caption != blank -%}
+                <div class="zw-ugc-caption">{{ block.settings.caption }}</div>
+              {%- endif -%}
+            </div>
+            {%- endif -%}
+          {%- endif -%}
+          
+          {%- if block.settings.link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    
+    {%- if section.settings.hashtag != blank -%}
+      <div class="zw-hashtag">
+        {{ section.settings.hashtag }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ZW - UGC Gallery",
+  "tag": "section",
+  "class": "section-zw-ugc",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] User-generated content gallery. Display customer photos from social media to build trust. Page 19 UX fix."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the Look"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "From Our Community"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        {"value": "h3", "label": "Small"},
+        {"value": "h2", "label": "Medium"},
+        {"value": "h1", "label": "Large"}
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#666666"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Grid Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Columns (Desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (Mobile)",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Desktop)",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 5,
+      "max": 20,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Mobile)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Image Border Radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Hover Overlay"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show Overlay on Hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 40,
+      "max": 80,
+      "step": 10,
+      "unit": "%",
+      "label": "Overlay Opacity",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "username_size",
+      "min": 14,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Username Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "username_weight",
+      "min": 400,
+      "max": 700,
+      "step": 100,
+      "label": "Username Weight",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "caption_size",
+      "min": 12,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Caption Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Hashtag"
+    },
+    {
+      "type": "text",
+      "id": "hashtag",
+      "label": "Hashtag",
+      "default": "#YourBrandName",
+      "info": "Encourage customers to use this hashtag"
+    },
+    {
+      "type": "color",
+      "id": "hashtag_color",
+      "label": "Hashtag Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "hashtag_size",
+      "min": 16,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Hashtag Size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "hashtag_weight",
+      "min": 400,
+      "max": 700,
+      "step": 100,
+      "label": "Hashtag Weight",
+      "default": 600
+    },
+    {
+      "type": "select",
+      "id": "hashtag_alignment",
+      "label": "Hashtag Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "hashtag_spacing",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Hashtag Top Spacing",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Section Settings"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {"value": "max-w-page", "label": "Page Width"},
+        {"value": "max-w-fluid", "label": "Fluid Width"},
+        {"value": "max-w-full", "label": "Full Width"}
+      ],
+      "default": "max-w-fluid"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Top",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Bottom",
+      "default": 8
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ugc_post",
+      "name": "UGC Post",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "username",
+          "label": "Instagram Username",
+          "info": "Without @ symbol"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Short Caption (optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link to Post (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - UGC Gallery",
+      "blocks": [
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"},
+        {"type": "ugc_post"}
+      ]
+    }
+  ]
+}
+{% endschema %}

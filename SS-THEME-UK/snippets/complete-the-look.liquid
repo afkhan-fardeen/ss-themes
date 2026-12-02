@@ -1,0 +1,99 @@
+{% assign complete_the_look = product.metafields.custom.complete_the_look.value %}
+
+{% if complete_the_look != blank and complete_the_look.count > 0 %}
+
+<div class="complete-look-slider">
+
+  {% for related_product in complete_the_look %}
+
+    <div class="complete-look-card">
+
+      <a href="{{ related_product.url }}" class="complete-look-image">
+
+        {% if related_product.featured_image %}
+
+          <img
+            src="{{ related_product.featured_image | image_url: width: 400 }}"
+            alt="{{ related_product.title | escape }}"
+            loading="lazy"
+          >
+
+        {% endif %}
+
+      </a>
+
+      <div class="complete-look-info">
+
+        <a href="{{ related_product.url }}" class="complete-look-title">
+          {{ related_product.title }}
+        </a>
+
+      </div>
+
+    </div>
+
+  {% endfor %}
+
+</div>
+
+<style>
+
+.complete-look-slider{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:6px;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+
+.complete-look-slider::-webkit-scrollbar{
+  display:none;
+}
+
+.complete-look-card{
+  min-width:120px;
+  max-width:120px;
+  flex:0 0 auto;
+}
+
+.complete-look-image{
+  display:block;
+  text-decoration:none;
+}
+
+.complete-look-image img{
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:8px;
+}
+
+.complete-look-info{
+  margin-top:8px;
+}
+
+.complete-look-title{
+  display:block;
+  color:#000;
+  text-decoration:none;
+  font-size:12px;
+  line-height:1.3;
+}
+
+@media screen and (max-width:749px){
+
+  .complete-look-card{
+    min-width:105px;
+    max-width:105px;
+  }
+
+  .complete-look-title{
+    font-size:11px;
+  }
+
+}
+
+</style>
+
+{% endif %}

@@ -1,0 +1,357 @@
+{% if section.blocks.size > 0 %}
+
+<div class="dt-section"
+     style="
+       padding-top: {{ section.settings.pt }}px;
+       padding-bottom: {{ section.settings.pb }}px;
+       background-color: {{ section.settings.bg }};
+     ">
+
+<div class="dt-container {{ section.settings.container_width }}"
+     {% if section.settings.container_width == 'custom' %}
+     style="max-width: {{ section.settings.custom_width }}px; margin: 0 auto;"
+     {% endif %}>
+
+    {% if section.settings.heading != blank %}
+      <h2 class="dt-title dt-align-{{ section.settings.align }}"
+          style="
+            font-size: {{ section.settings.title_desktop }}px;
+            color: {{ section.settings.section_heading_color }};
+          ">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    <div class="dt-grid"
+         style="gap: {{ section.settings.gap }}px;">
+
+      {% for block in section.blocks %}
+        <div class="dt-item">
+
+          <div class="dt-image">
+
+            {% if block.settings.image %}
+              <img 
+                src="{{ block.settings.image | image_url: width: 1400 }}"
+                alt="{{ block.settings.heading | escape }}"
+                loading="lazy"
+              >
+            {% endif %}
+
+            <div class="dt-overlay"></div>
+
+            <div class="dt-content dt-align-{{ section.settings.align }}">
+
+              {% if block.settings.heading != blank %}
+                <h3 class="dt-heading"
+                    style="color: {{ section.settings.tile_heading_color }};">
+                  {{ block.settings.heading }}
+                </h3>
+              {% endif %}
+
+              {% if block.settings.button_label != blank %}
+                <a href="{{ block.settings.button_link }}"
+                   class="dt-btn"
+                   style="
+                     width: {{ section.settings.button_width }}px;
+                     text-align: center;
+                   ">
+                  {{ block.settings.button_label }}
+                </a>
+              {% endif %}
+
+            </div>
+
+          </div>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* ===== Container ===== */
+.dt-container.max {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.dt-container.full {
+  max-width: 100%;
+}
+
+/* ===== Title ===== */
+.dt-title {
+  margin-bottom: 30px;
+  letter-spacing: -0.5px;
+}
+
+/* MOBILE TITLE CONTROL */
+@media (max-width: 749px) {
+  .dt-title {
+    font-size: {{ section.settings.title_mobile }}px !important;
+    padding-left:15px;
+    padding-right:15px;
+
+  }
+}
+
+/* ===== Grid ===== */
+.dt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 749px) {
+  .dt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Tile ===== */
+.dt-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.dt-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.dt-image:hover img {
+  transform: scale(1.05);
+}
+
+/* overlay */
+.dt-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+}
+
+/* ===== Content ===== */
+.dt-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* alignment */
+.dt-align-left {
+  text-align: left;
+  align-items: flex-start;
+}
+
+.dt-align-center {
+  text-align: center;
+  align-items: center;
+}
+
+.dt-align-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* heading */
+.dt-heading {
+  font-size: 28px;
+  margin-bottom: 12px;
+  line-height:37.24px;
+}
+
+/* ===== Button ===== */
+.dt-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #fff;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  background: transparent;
+  transition: all .3s ease;
+}
+
+.dt-btn:hover {
+  background: #fff;
+  color: #000;
+}
+</style>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Dual Image Tiles",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "Explore"
+    },
+
+    {
+      "type": "range",
+      "id": "title_desktop",
+      "min": 18,
+      "max": 60,
+      "step": 2,
+      "default": 32,
+      "label": "Title size (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "title_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 2,
+      "default": 22,
+      "label": "Title size (mobile)"
+    },
+
+    {
+      "type": "color",
+      "id": "section_heading_color",
+      "label": "Section heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "tile_heading_color",
+      "label": "Tile heading color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 20,
+      "label": "Gap between tiles"
+    },
+    {
+      "type": "range",
+      "id": "button_width",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "default": 140,
+      "label": "Button width"
+    },
+
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Content alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "range",
+      "id": "pt",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "label": "Top padding"
+    },
+    {
+      "type": "range",
+      "id": "pb",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "label": "Bottom padding"
+    },
+
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Section width",
+      "default": "max",
+      "options": [
+        { "value": "max", "label": "Page width" },
+        { "value": "full", "label": "Full width" },
+        { "value": "custom", "label": "Custom width" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "custom_width",
+      "min": 800,
+      "max": 1800,
+      "step": 50,
+      "default": 1200,
+      "label": "Custom width (px)"
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tile heading",
+          "default": "New Collection"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop now"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        }
+      ]
+    }
+  ],
+
+  "max_blocks": 2,
+
+  "presets": [
+    {
+      "name": "Dual Image Tiles",
+      "blocks": [
+        { "type": "tile" },
+        { "type": "tile" }
+      ]
+    }
+  ]
+}
+{% endschema %}

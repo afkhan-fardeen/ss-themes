@@ -1,0 +1,918 @@
+{%- liquid
+  assign limit = section.settings.products_limit
+  assign shown_count = collection.products.size
+  if shown_count > limit
+    assign shown_count = limit
+  endif
+  assign bg = '#f2f0eb'
+  if section.settings.background == 'white'
+    assign bg = '#ffffff'
+  endif
+-%}
+
+<div class="ssce" style="--ssce-bg: {{ bg }}">
+<div class="ssce__inner">
+
+  <header class="ssce__intro">
+    <div class="ssce__intro-main">
+      <p class="ssce__label">
+        {%- if section.settings.label != blank -%}
+          {{- section.settings.label -}}
+        {%- else -%}
+          {{- shown_count }} {% if shown_count == 1 %}piece{% else %}pieces{% endif -%}
+        {%- endif -%}
+      </p>
+      <h1 class="ssce__headline">{{ collection.title }}</h1>
+    </div>
+    {%- if collection.description != blank -%}
+      <div class="ssce__intro-text">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- for product in collection.products limit: limit -%}
+    {%- liquid
+      # ---- option positions ----
+      assign color_idx = nil
+      assign size_idx = nil
+      assign color_name = nil
+      for option in product.options_with_values
+        assign opt_name = option.name | downcase
+        if opt_name == 'color' or opt_name == 'colour' or opt_name == 'اللون'
+          assign color_idx = forloop.index0
+          assign color_name = option.name
+        elsif opt_name contains 'size'
+          assign size_idx = forloop.index0
+        endif
+      endfor
+
+      assign product_url = product.url | within: collection
+      assign selected_variant = product.selected_or_first_available_variant
+      assign main_loading = 'lazy'
+      if forloop.first
+        assign main_loading = 'eager'
+      endif
+
+      assign row_remainder = forloop.index0 | modulo: 2
+      assign flip_row = false
+      if section.settings.alternate and row_remainder == 1
+        assign flip_row = true
+      endif
+
+      # ---- price ----
+      assign on_sale = false
+      if product.compare_at_price > product.price
+        assign on_sale = true
+      endif
+
+      # ---- blurb ----
+      assign blurb = ''
+      if section.settings.show_blurb
+        assign blurb = product.metafields.custom.short_description | metafield_text
+        if blurb == blank
+          assign blurb = product.description | strip_html | strip_newlines | truncate: 150
+        endif
+      endif
+
+      # ---- main + second image ----
+      assign main_media = selected_variant.featured_media
+      if main_media == blank
+        assign main_media = product.featured_media
+      endif
+      assign main_image = main_media.preview_image
+      assign second_image = nil
+      assign take_next = false
+      for img in product.images
+        if take_next
+          assign second_image = img
+          assign take_next = false
+        endif
+        if img.id == main_image.id
+          assign take_next = true
+        endif
+      endfor
+      if second_image == blank
+        for img in product.images
+          if img.id != main_image.id
+            assign second_image = img
+            break
+          endif
+        endfor
+      endif
+    -%}
+
+    <article
+      class="ssce__row{% if flip_row %} ssce__row--flip{% endif %}"
+      data-ssce-row
+      data-color="{{ selected_variant.options[color_idx] | escape }}"
+      data-product-title="{{ product.title | escape }}"
+    >
+      <div class="ssce__media">
+        <div class="ssce__photos{% if second_image == blank %} ssce__photos--single{% endif %}">
+          {%- if main_image != blank -%}
+            <a href="{{ product_url }}" class="ssce__photo ssce__photo--main" data-ssce-link tabindex="-1" aria-hidden="true">
+              <span class="ssce__frame" style="aspect-ratio: {{ main_image.aspect_ratio }}" data-ssce-frame>
+                {{
+                  main_image
+                  | image_url: width: 1200
+                  | image_tag:
+                    class: 'ssce__img',
+                    loading: main_loading,
+                    widths: '400, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 990px) 34vw, 86vw',
+                    alt: main_image.alt | default: product.title
+                }}
+                {%- if on_sale -%}<span class="ssce__badge">Sale</span>{%- endif -%}
+              </span>
+            </a>
+          {%- endif -%}
+          {%- if second_image != blank -%}
+            <a href="{{ product_url }}" class="ssce__photo ssce__photo--second" data-ssce-link tabindex="-1" aria-hidden="true">
+              <span class="ssce__frame" style="aspect-ratio: {{ second_image.aspect_ratio }}">
+                {{
+                  second_image
+                  | image_url: width: 800
+                  | image_tag:
+                    class: 'ssce__img',
+                    loading: 'lazy',
+                    widths: '300, 500, 800',
+                    sizes: '(min-width: 990px) 22vw, 60vw',
+                    alt: second_image.alt | default: product.title
+                }}
+              </span>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="ssce__info">
+        <span class="ssce__index">{{ forloop.index | prepend: '00' | slice: -2, 2 }}</span>
+
+        <h2 class="ssce__name"><a href="{{ product_url }}" data-ssce-link>{{ product.title }}</a></h2>
+
+        <p class="ssce__price">
+          {%- if product.price_varies -%}<span class="ssce__from">From</span> {% endif -%}
+          <span data-ssce-price>{{ product.price | money }}</span>
+          {%- if on_sale -%}<s class="ssce__was">{{ product.compare_at_price | money }}</s>{%- endif -%}
+        </p>
+
+        {%- if blurb != blank -%}
+          <p class="ssce__blurb">{{ blurb }}</p>
+        {%- endif -%}
+
+        {%- if color_idx != nil and product.options_with_values[color_idx].values.size > 1 -%}
+          <div class="ssce__colors">
+            <div class="ssce__dots" role="group" aria-label="Colour">
+              {%- assign color_option = product.options_with_values[color_idx] -%}
+              {%- for value in color_option.values -%}
+                {%- liquid
+                  assign cname = value
+                  assign cvariant = nil
+                  for v in product.variants
+                    if v.options[color_idx] == cname
+                      assign cvariant = v
+                      break
+                    endif
+                  endfor
+                  assign cmedia = cvariant.featured_media
+                  if cmedia == blank
+                    assign cmedia = main_media
+                  endif
+                  assign cimage = cmedia.preview_image
+                  assign chandle = cname | handleize
+                  assign swatch_file = chandle | append: '.png'
+                  assign swatch_img = images[swatch_file]
+                  assign css_color = cname | downcase | split: ' ' | last
+                  assign is_selected = false
+                  if cname == selected_variant.options[color_idx]
+                    assign is_selected = true
+                  endif
+                -%}
+                <button
+                  type="button"
+                  class="ssce__dot{% if is_selected %} is-selected{% endif %}"
+                  data-ssce-dot
+                  data-color="{{ cname | escape }}"
+                  data-url="{{ product_url }}?variant={{ cvariant.id }}"
+                  data-src="{{ cimage | image_url: width: 1200 }}"
+                  data-srcset="{{ cimage | image_url: width: 400 }} 400w, {{ cimage | image_url: width: 600 }} 600w, {{ cimage | image_url: width: 800 }} 800w, {{ cimage | image_url: width: 1000 }} 1000w, {{ cimage | image_url: width: 1200 }} 1200w"
+                  data-ratio="{{ cimage.aspect_ratio }}"
+                  aria-pressed="{{ is_selected }}"
+                  aria-label="{{ cname | escape }}"
+                >
+                  <span
+                    class="ssce__dot-fill"
+                    style="{%- if swatch_img != blank -%}background-image: url('{{ swatch_img | image_url: width: 64 }}'){%- else -%}background-color: {{ css_color }}{%- endif -%}"
+                  ></span>
+                </button>
+              {%- endfor -%}
+            </div>
+            <span class="ssce__color-name" data-ssce-color-name>{{ selected_variant.options[color_idx] }}</span>
+          </div>
+        {%- endif -%}
+
+        <div class="ssce__actions">
+          {%- if product.available -%}
+            <button type="button" class="ssce__add" data-ssce-add aria-expanded="false">Add to bag</button>
+          {%- else -%}
+            <button type="button" class="ssce__add ssce__add--soldout" disabled>Sold out</button>
+          {%- endif -%}
+          <a href="{{ product_url }}" class="ssce__details" data-ssce-link>View details</a>
+        </div>
+
+        <script type="application/json" data-ssce-variants>
+          [
+            {%- for v in product.variants -%}
+              {"id":{{ v.id }},"c":{% if color_idx != nil %}{{ v.options[color_idx] | json }}{% else %}null{% endif %},"s":{% if size_idx != nil %}{{ v.options[size_idx] | json }}{% else %}null{% endif %},"a":{{ v.available }}}{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]
+        </script>
+      </div>
+    </article>
+  {%- endfor -%}
+
+  {%- if section.settings.closing_text != blank or section.settings.closing_link_url != blank -%}
+    <div class="ssce__closing">
+      {%- if section.settings.closing_text != blank -%}
+        <p>{{ section.settings.closing_text }}</p>
+      {%- endif -%}
+      {%- if section.settings.closing_link_url != blank and section.settings.closing_link_text != blank -%}
+        <a href="{{ section.settings.closing_link_url }}" class="ssce__details">{{ section.settings.closing_link_text }}</a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+</div>
+
+{%- comment -%} One shared size sheet for the whole section, filled in by JS {%- endcomment -%}
+<div class="ssce-sheet" data-ssce-sheet hidden>
+  <div class="ssce-sheet__scrim" data-ssce-close></div>
+  <div class="ssce-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="ssce-sheet-title-{{ section.id }}">
+    <button type="button" class="ssce-sheet__close" data-ssce-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1"/>
+      </svg>
+    </button>
+    <h2 class="ssce-sheet__title" id="ssce-sheet-title-{{ section.id }}">Select a size</h2>
+    <div class="ssce-sheet__product">
+      <img class="ssce-sheet__img" data-sheet-img alt="" width="68">
+      <div>
+        <p class="ssce-sheet__name" data-sheet-name></p>
+        <p class="ssce-sheet__meta" data-sheet-price></p>
+        <p class="ssce-sheet__meta" data-sheet-color></p>
+      </div>
+    </div>
+    <p class="ssce-sheet__label">Size</p>
+    <div class="ssce-sheet__sizes" data-sheet-sizes></div>
+    <p class="ssce-sheet__error" data-sheet-error role="alert" hidden></p>
+    <button type="button" class="ssce-sheet__submit" data-sheet-submit disabled>Add to bag</button>
+  </div>
+</div>
+
+{% stylesheet %}
+  .ssce {
+    --ssce-sand: #f2f0eb;
+    --ssce-granite: #2b2b2b;
+    --ssce-charcoal: #11110f;
+    --ssce-driftwood: #c4bdb4;
+    --ssce-line: rgba(196, 189, 180, 0.6);
+    --ssce-pad: clamp(24px, 5vw, 60px);
+    background: var(--ssce-bg, var(--ssce-sand));
+    color: var(--ssce-granite);
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+
+  .ssce__inner {
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  .ssce a { color: inherit; text-decoration: none; }
+
+  .ssce a:focus-visible,
+  .ssce button:focus-visible {
+    outline: 1px solid var(--ssce-charcoal);
+    outline-offset: 3px;
+  }
+
+  /* ---------- INTRO ---------- */
+  .ssce__intro {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: clamp(40px, 7vw, 96px) var(--ssce-pad) clamp(32px, 5vw, 64px);
+  }
+
+  .ssce__label {
+    margin: 0 0 16px;
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .ssce__headline {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 72px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em);
+    text-transform: none;
+  }
+
+  .ssce__intro-text {
+    max-width: 460px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .ssce__intro-text p { margin: 0 0 1em; }
+  .ssce__intro-text p:last-child { margin-bottom: 0; }
+
+  @media (min-width: 990px) {
+    .ssce__intro {
+      grid-template-columns: 1fr minmax(260px, 460px);
+      align-items: end;
+      gap: 64px;
+    }
+  }
+
+  /* ---------- ROW ---------- */
+  .ssce__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--ssce-line);
+  }
+
+  @media (min-width: 990px) {
+    .ssce__row { grid-template-columns: 1.25fr 1fr; }
+    .ssce__row--flip .ssce__media { order: 2; }
+    .ssce__row--flip .ssce__info { order: 1; }
+  }
+
+  /* ---------- PHOTOS (never cropped) ---------- */
+  .ssce__media { min-width: 0; padding: var(--ssce-pad); }
+
+  .ssce__photos {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0;
+    align-items: end;
+  }
+
+  .ssce__photos--single { grid-template-columns: 1fr; }
+
+  .ssce__photo { display: block; min-width: 0; }
+
+  .ssce__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    background: var(--ssce-driftwood);
+    overflow: hidden;
+  }
+
+  .ssce__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity 0.25s ease;
+  }
+
+  .ssce__img.is-fading { opacity: 0; }
+
+  .ssce__badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: 6px 10px;
+    background: var(--ssce-charcoal);
+    color: var(--ssce-sand);
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 749px) {
+    .ssce__media { padding: 0; }
+
+    .ssce__photos {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .ssce__photos::-webkit-scrollbar { display: none; }
+
+    .ssce__photo { flex: 0 0 86%; scroll-snap-align: start; }
+    .ssce__photos--single .ssce__photo { flex-basis: 100%; }
+  }
+
+  /* ---------- INFO ---------- */
+  .ssce__info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: clamp(28px, 5vw, 80px);
+    min-width: 0;
+  }
+
+  @media (max-width: 749px) {
+    .ssce__info { padding: 24px 16px 36px; }
+  }
+
+  .ssce__index {
+    margin-bottom: 14px;
+    font-size: 12px;
+    letter-spacing: 0;
+    opacity: 0.5;
+  }
+
+  .ssce__name {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 2.6vw, 38px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em);
+    text-transform: none;
+  }
+
+  .ssce__price {
+    margin: 0 0 16px;
+    font-size: 16px;
+  }
+
+  .ssce__from { font-size: 12px; opacity: 0.7; letter-spacing: 0; }
+  .ssce__was { margin-inline-start: 8px; opacity: 0.55; }
+
+  .ssce__blurb {
+    max-width: 420px;
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+
+  /* swatches */
+  .ssce__colors {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .ssce__dots { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .ssce__dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ssce__dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+  }
+
+  .ssce__dot-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(43, 43, 43, 0.18);
+    background-color: var(--ssce-driftwood);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .ssce__dot.is-selected::before {
+    border: 1px solid var(--ssce-charcoal);
+  }
+
+  .ssce__color-name { font-size: 13px; opacity: 0.75; }
+
+  /* actions */
+  .ssce__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+
+  .ssce__add {
+    min-height: 52px;
+    padding: 0 48px;
+    border: 1px solid var(--ssce-charcoal);
+    border-radius: 0;
+    background: var(--ssce-charcoal);
+    color: var(--ssce-sand);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .ssce__add:hover { opacity: 0.88; }
+
+  .ssce__add--soldout {
+    background: transparent;
+    color: var(--ssce-granite);
+    border-color: var(--ssce-line);
+    cursor: not-allowed;
+  }
+
+  .ssce__details {
+    padding-bottom: 2px;
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    border-bottom: 0.5px solid var(--ssce-charcoal);
+  }
+
+  @media (max-width: 749px) {
+    .ssce__add { width: 100%; }
+  }
+
+  /* ---------- SIZE SHEET (quick add) ---------- */
+  .ssce-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+    color: #2b2b2b;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+
+  .ssce-sheet[hidden] { display: none; }
+
+  .ssce-sheet__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 17, 15, 0.4);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .ssce-sheet__panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    width: clamp(360px, 30vw, 480px);
+    max-width: 100%;
+    padding: 16px 20px 32px;
+    overflow-y: auto;
+    background: #f2f0eb;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+
+  .ssce-sheet.is-open .ssce-sheet__scrim { opacity: 1; }
+  .ssce-sheet.is-open .ssce-sheet__panel { transform: none; }
+
+  @media (max-width: 749px) {
+    .ssce-sheet__panel {
+      inset-block: auto 0;
+      inset-inline: 0;
+      width: 100%;
+      max-height: 88vh;
+      transform: translateY(100%);
+    }
+  }
+
+  .ssce-sheet__close {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ssce-sheet__title {
+    margin: 0 0 24px;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em);
+    text-transform: none;
+  }
+
+  .ssce-sheet__product {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(196, 189, 180, 0.6);
+  }
+
+  .ssce-sheet__img {
+    flex: 0 0 68px;
+    width: 68px;
+    height: auto;
+    align-self: flex-start;
+    background: #c4bdb4;
+  }
+
+  .ssce-sheet__name { margin: 0 0 4px; font-size: 14px; }
+  .ssce-sheet__meta { margin: 0; font-size: 13px; line-height: 1.6; opacity: 0.75; }
+
+  .ssce-sheet__label { margin: 0 0 10px; font-size: 13px; opacity: 0.75; }
+
+  .ssce-sheet__sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .ssce-sheet__size {
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid rgba(196, 189, 180, 0.6);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .ssce-sheet__size:hover:not(:disabled) { border-color: #11110f; }
+  .ssce-sheet__size.is-selected { border-color: #11110f; background: #11110f; color: #f2f0eb; }
+  .ssce-sheet__size:disabled { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
+
+  .ssce-sheet__error { margin: 0 0 16px; font-size: 13px; }
+  .ssce-sheet__error[hidden] { display: none; }
+
+  .ssce-sheet__submit {
+    width: 100%;
+    min-height: 52px;
+    margin-top: auto;
+    border: 1px solid #11110f;
+    border-radius: 0;
+    background: #11110f;
+    color: #f2f0eb;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .ssce-sheet__submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .ssce-sheet a:focus-visible,
+  .ssce-sheet button:focus-visible {
+    outline: 1px solid #11110f;
+    outline-offset: 3px;
+  }
+
+  /* ---------- CLOSING ---------- */
+  .ssce__closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 16px 32px;
+    padding: clamp(32px, 5vw, 64px) var(--ssce-pad);
+    border-top: 1px solid var(--ssce-line);
+  }
+
+  .ssce__closing p { max-width: 520px; margin: 0; font-size: 14px; line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ssce__img,
+    .ssce-sheet__scrim,
+    .ssce-sheet__panel { transition: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__ssceInit) return;
+    window.__ssceInit = true;
+
+    var sheet = null;
+    var state = { row: null, variantId: null, opener: null };
+
+    function variantsOf(row) {
+      if (row._variants) return row._variants;
+      var el = row.querySelector('[data-ssce-variants]');
+      try { row._variants = JSON.parse(el.textContent); } catch (e) { row._variants = []; }
+      return row._variants;
+    }
+
+    function pickColor(row, dot) {
+      row.dataset.color = dot.dataset.color;
+      row.querySelectorAll('[data-ssce-dot]').forEach(function (d) {
+        var on = d === dot;
+        d.classList.toggle('is-selected', on);
+        d.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+
+      var name = row.querySelector('[data-ssce-color-name]');
+      if (name) name.textContent = dot.dataset.color;
+
+      row.querySelectorAll('[data-ssce-link]').forEach(function (a) { a.setAttribute('href', dot.dataset.url); });
+
+      var img = row.querySelector('.ssce__photo--main .ssce__img');
+      var frame = row.querySelector('[data-ssce-frame]');
+      if (img && dot.dataset.src) {
+        img.classList.add('is-fading');
+        var next = new Image();
+        next.onload = function () {
+          img.srcset = dot.dataset.srcset;
+          img.src = dot.dataset.src;
+          if (frame && dot.dataset.ratio) frame.style.aspectRatio = dot.dataset.ratio;
+          requestAnimationFrame(function () { img.classList.remove('is-fading'); });
+        };
+        next.onerror = function () { img.classList.remove('is-fading'); };
+        next.src = dot.dataset.src;
+      }
+    }
+
+    /* ---------- add to bag ---------- */
+    function sheetError(msg) {
+      var el = sheet.querySelector('[data-sheet-error]');
+      el.textContent = msg || '';
+      el.hidden = !msg;
+    }
+
+    async function addToBag(variantId) {
+      var cart = document.querySelector('cart-drawer');
+      var body = new FormData();
+      body.append('id', variantId);
+      body.append('quantity', '1');
+      if (cart && cart.getSectionsToRender) {
+        body.append('sections', cart.getSectionsToRender().map(function (s) { return s.section; }));
+        body.append('sections_url', window.location.pathname);
+      }
+      var url = (window.routes && routes.cart_add_url) || '/cart/add.js';
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/javascript' },
+        body: body
+      });
+      var data = await res.json();
+      if (data.status || data.errors) {
+        throw new Error(data.description || (typeof data.errors === 'string' ? data.errors : 'This size cannot be added right now.'));
+      }
+      if (cart && cart.renderContents) cart.renderContents(data);
+      if (typeof updateCartCounters === 'function') updateCartCounters();
+    }
+
+    /* ---------- size sheet ---------- */
+    function openSheet(row, opener) {
+      sheet = sheet || document.querySelector('[data-ssce-sheet]');
+      state.row = row;
+      state.variantId = null;
+      state.opener = opener;
+
+      var mainImg = row.querySelector('.ssce__photo--main .ssce__img');
+      var thumb = sheet.querySelector('[data-sheet-img]');
+      thumb.src = mainImg ? (mainImg.currentSrc || mainImg.src) : '';
+      thumb.alt = row.dataset.productTitle || '';
+      sheet.querySelector('[data-sheet-name]').textContent = row.dataset.productTitle || '';
+      // copy the row's price markup, so the BUCKS currency converter's output carries over
+      var rowPrice = row.querySelector('[data-ssce-price]');
+      sheet.querySelector('[data-sheet-price]').innerHTML = rowPrice ? rowPrice.innerHTML : '';
+      sheet.querySelector('[data-sheet-color]').textContent = row.dataset.color || '';
+
+      var list = sheet.querySelector('[data-sheet-sizes]');
+      list.innerHTML = '';
+      variantsOf(row).forEach(function (v) {
+        if (v.c !== null && v.c !== row.dataset.color) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ssce-sheet__size';
+        b.textContent = v.s;
+        b.dataset.variant = v.id;
+        if (!v.a) b.disabled = true;
+        list.appendChild(b);
+      });
+
+      sheetError('');
+      sheet.querySelector('[data-sheet-submit]').disabled = true;
+      sheet.hidden = false;
+      document.body.classList.add('overflow-hidden');
+      requestAnimationFrame(function () {
+        sheet.classList.add('is-open');
+        var first = list.querySelector('button:not(:disabled)');
+        (first || sheet.querySelector('[data-ssce-close]')).focus();
+      });
+    }
+
+    function closeSheet() {
+      if (!sheet || sheet.hidden) return;
+      sheet.classList.remove('is-open');
+      document.body.classList.remove('overflow-hidden');
+      setTimeout(function () { sheet.hidden = true; }, 300);
+      if (state.opener) state.opener.focus();
+    }
+
+    document.addEventListener('click', function (e) {
+      var dot = e.target.closest('[data-ssce-dot]');
+      if (dot) {
+        pickColor(dot.closest('[data-ssce-row]'), dot);
+        return;
+      }
+
+      var add = e.target.closest('[data-ssce-add]');
+      if (add) {
+        var row = add.closest('[data-ssce-row]');
+        var matching = variantsOf(row).filter(function (v) { return v.c === null || v.c === row.dataset.color; });
+        var needsSize = matching.length > 1 || (matching[0] && matching[0].s && matching[0].s !== 'Default Title');
+        if (!needsSize && matching[0]) {
+          add.disabled = true;
+          addToBag(matching[0].id).catch(function () {}).then(function () { add.disabled = false; });
+          return;
+        }
+        openSheet(row, add);
+        return;
+      }
+
+      if (e.target.closest('[data-ssce-close]')) {
+        closeSheet();
+        return;
+      }
+
+      var size = e.target.closest('.ssce-sheet__size');
+      if (size && sheet) {
+        sheet.querySelectorAll('.ssce-sheet__size').forEach(function (b) {
+          b.classList.toggle('is-selected', b === size);
+        });
+        state.variantId = size.dataset.variant;
+        sheet.querySelector('[data-sheet-submit]').disabled = false;
+        sheetError('');
+        return;
+      }
+
+      var submit = e.target.closest('[data-sheet-submit]');
+      if (submit && state.variantId) {
+        submit.disabled = true;
+        sheetError('');
+        addToBag(state.variantId)
+          .then(function () {
+            state.opener = null;
+            closeSheet();
+          })
+          .catch(function (err) {
+            sheetError(err.message || 'Something went wrong. Please try again.');
+            submit.disabled = false;
+          });
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSheet();
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Collection Spotlight",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "Intro" },
+    { "type": "text", "id": "label", "label": "Small label", "info": "Leave empty to show the piece count, for example \"5 pieces\"." },
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "products_limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 6 },
+    { "type": "checkbox", "id": "alternate", "label": "Alternate the photo side on desktop", "default": true },
+    { "type": "checkbox", "id": "show_blurb", "label": "Show a short description", "default": true },
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "options": [
+        { "value": "sand", "label": "Sand" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "sand"
+    },
+    { "type": "header", "content": "Closing note" },
+    { "type": "textarea", "id": "closing_text", "label": "Text" },
+    { "type": "text", "id": "closing_link_text", "label": "Link text" },
+    { "type": "url", "id": "closing_link_url", "label": "Link" }
+  ],
+  "presets": [{ "name": "SS Collection Spotlight" }]
+}
+{% endschema %}

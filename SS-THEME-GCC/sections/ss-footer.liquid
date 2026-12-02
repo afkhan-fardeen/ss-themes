@@ -1,0 +1,587 @@
+{%- liquid
+  assign country_selector = false
+  assign locale_selector = false
+
+  if section.settings.show_country_selector and localization.available_countries.size > 1
+    assign country_selector = true
+  endif
+
+  if section.settings.show_locale_selector and localization.available_languages.size > 1
+    assign locale_selector = true
+  endif
+
+  assign legal_menu = linklists[section.settings.legal_menu]
+-%}
+
+<footer class="ss-footer ss-footer--{{ section.settings.color_scheme }}" data-section-id="{{ section.id }}">
+  <div class="ss-footer__inner">
+
+    <div class="ss-footer__band">
+        <div class="ss-footer__band-copy">
+          <a class="ss-footer__logo" href="{{ routes.root_url }}" style="--ss-footer-logo-height: {{ section.settings.logo_height }}px;">
+            {%- if section.settings.logo != blank -%}
+              {{
+                section.settings.logo
+                | image_url: width: 480
+                | image_tag: alt: shop.name, loading: 'lazy', widths: '160, 240, 320, 480', sizes: '240px'
+              }}
+            {%- else -%}
+              <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/seissense_logo_white.svg?v=1778150301" alt="{{ shop.name | escape }}" width="{{ section.settings.logo_height | times: 5 }}" height="{{ section.settings.logo_height }}" loading="lazy">
+            {%- endif -%}
+          </a>
+          {%- if section.settings.show_newsletter and section.settings.newsletter_title != blank -%}
+            <h3 class="ss-footer__newsletter-title">{{ section.settings.newsletter_title }}</h3>
+          {%- endif -%}
+          {%- if section.settings.show_newsletter and section.settings.newsletter_text != blank -%}
+            <p class="ss-footer__newsletter-text">{{ section.settings.newsletter_text }}</p>
+          {%- endif -%}
+        </div>
+        {%- if section.settings.show_newsletter -%}
+        <div class="ss-footer__band-form">
+          {%- form 'customer', id: 'newsletter-ss-footer' -%}
+            {%- if form.posted_successfully? -%}
+              <p class="ss-footer__note" role="status">{{ 'general.newsletter_form.newsletter_confirmation' | t }}</p>
+            {%- endif -%}
+            {%- if form.context == 'ss-footer' and form.errors -%}
+              <div class="ss-footer__note" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+
+            <input type="hidden" name="contact[tags]" value="prospect,newsletter">
+            <input type="hidden" name="contact[context]" value="ss-footer">
+            <div class="ss-footer__field">
+              <label class="ss-footer__sr-only" for="SSFooterEmail-{{ section.id }}">{{ 'general.newsletter_form.newsletter_email' | t }}</label>
+              <input
+                class="ss-footer__input"
+                type="email"
+                id="SSFooterEmail-{{ section.id }}"
+                name="contact[email]"
+                value="{{ customer.email }}"
+                placeholder="{{ 'general.newsletter_form.newsletter_email' | t }}"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="email"
+                required
+              >
+              <button class="ss-footer__submit" type="submit" name="commit">
+                {{ 'general.newsletter_form.submit' | t }}
+                <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M1 7h12M8 2l5 5-5 5"/></svg>
+              </button>
+            </div>
+          {%- endform -%}
+        </div>
+        {%- endif -%}
+      </div>
+
+    <div class="ss-footer__main" style="--ss-footer-cols: {{ section.blocks.size | at_most: 5 }};">
+      {%- for block in section.blocks -%}
+        {%- assign column_heading = block.settings.heading | default: linklists[block.settings.menu].title -%}
+        <nav class="ss-footer__column" aria-label="{{ column_heading | escape }}" {{ block.shopify_attributes }}>
+          {%- if column_heading != blank -%}
+            <h3 class="ss-footer__title">{{ column_heading }}</h3>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <div class="ss-footer__rte">{{ block.settings.text }}</div>
+          {%- endif -%}
+          {%- if linklists[block.settings.menu].links.size > 0 -%}
+            <ul class="ss-footer__list">
+              {%- for link in linklists[block.settings.menu].links -%}
+                <li><a class="ss-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </nav>
+      {%- endfor -%}
+
+      {%- if section.settings.show_social -%}
+        <div class="ss-footer__column ss-footer__column--social">
+          {%- if section.settings.social_title != blank -%}
+            <h3 class="ss-footer__title">{{ section.settings.social_title }}</h3>
+          {%- endif -%}
+          {%- render 'social-icons', additional_classes: 'ss-footer__social' -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="ss-footer__bottom">
+      <p class="ss-footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}
+        {%- if section.settings.copyright_text != blank %} · {{ section.settings.copyright_text }}{% endif -%}
+      </p>
+
+      {%- if legal_menu.links.size > 0 -%}
+        <ul class="ss-footer__legal">
+          {%- for link in legal_menu.links -%}
+            <li><a class="ss-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if country_selector or locale_selector -%}
+        {%- form 'localization', id: 'SSFooterLocalization', class: 'ss-footer__localization' -%}
+          {%- if locale_selector -%}
+            <div class="ss-footer__select-wrap">
+              <label class="ss-footer__sr-only" for="SSFooterLocale-{{ section.id }}">{{ 'general.language.dropdown_label' | t }}</label>
+              <select class="ss-footer__select" id="SSFooterLocale-{{ section.id }}" name="locale_code" data-ss-footer-select>
+                {%- for language in localization.available_languages -%}
+                  <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                    {{- language.endonym_name | capitalize -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+
+          {%- if country_selector -%}
+            <div class="ss-footer__select-wrap">
+              <label class="ss-footer__sr-only" for="SSFooterCountry-{{ section.id }}">{{ 'general.currency.dropdown_label' | t }}</label>
+              <select class="ss-footer__select" id="SSFooterCountry-{{ section.id }}" name="country_code" data-ss-footer-select>
+                {%- for country in localization.available_countries -%}
+                  <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                    {{- country.name }} · {{ country.currency.iso_code -}}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+
+          <noscript>
+            <button class="ss-footer__submit" type="submit">{{ 'general.newsletter_form.submit' | t }}</button>
+          </noscript>
+        {%- endform -%}
+      {%- endif -%}
+
+      {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+        <ul class="ss-footer__payments" aria-label="{{ 'ss.footer.payment_methods' | t }}">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'ss-footer__payment-icon' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+  </div>
+</footer>
+
+{% stylesheet %}
+  .ss-footer {
+    --ss-footer-bg: #f2f0eb;
+    --ss-footer-text: #2b2b2b;
+    --ss-footer-muted: #5f5d57;
+    --ss-footer-logo-filter: invert(1);
+
+    background: var(--ss-footer-bg);
+    color: var(--ss-footer-text);
+    font-family: var(--ss-font, 'Acumin Pro'), 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+
+  .ss-footer--dark {
+    --ss-footer-bg: #11110f;
+    --ss-footer-text: #f2f0eb;
+    --ss-footer-muted: #c4bdb4;
+    --ss-footer-logo-filter: none;
+  }
+
+  .ss-footer__inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Mobile: brand, newsletter, then link columns */
+  .ss-footer__main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+    padding: 56px 0 48px;
+  }
+
+  .ss-footer__column--social {
+    grid-column: 1 / -1;
+  }
+
+  /* Newsletter band: open layout, no card */
+  .ss-footer__band {
+    display: grid;
+    gap: 24px;
+    padding: 56px 0 0;
+  }
+
+  .ss-footer__logo {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-bottom: 28px;
+  }
+
+  .ss-footer__logo img {
+    display: block;
+    width: auto;
+    height: var(--ss-footer-logo-height, 28px);
+    filter: var(--ss-footer-logo-filter);
+  }
+
+    .ss-footer__title {
+    margin: 0 0 16px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+    text-transform: none;
+    color: var(--ss-footer-muted);
+  }
+
+  .ss-footer__newsletter-title {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em);
+    text-transform: none;
+    color: var(--ss-footer-text);
+  }
+
+  .ss-footer__newsletter-text {
+    max-width: 40ch;
+    margin: 0 0 24px;
+    color: var(--ss-footer-muted);
+  }
+
+  /* The only line in the footer: an input needs a visible edge */
+  .ss-footer__field {
+    display: flex;
+    align-items: stretch;
+    max-width: 520px;
+    border-bottom: 1px solid var(--ss-footer-muted);
+    transition: border-color 0.2s ease;
+  }
+
+  .ss-footer__field:focus-within {
+    border-color: var(--ss-footer-text);
+  }
+
+  .ss-footer__input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ss-footer-text);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+    box-shadow: none;
+  }
+
+  .ss-footer__input::placeholder {
+    color: var(--ss-footer-muted);
+    opacity: 1;
+  }
+
+  .ss-footer__input:focus {
+    outline: none;
+  }
+
+  .ss-footer__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 0 16px;
+    border: 0;
+    background: transparent;
+    color: var(--ss-footer-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ss-footer__submit svg {
+    transition: transform 0.2s ease;
+  }
+
+  .ss-footer__submit:hover svg,
+  .ss-footer__submit:focus-visible svg {
+    transform: translateX(4px);
+  }
+
+  .ss-footer__note {
+    margin: 0 0 12px;
+    font-size: 13px;
+  }
+
+  .ss-footer__list,
+  .ss-footer__legal,
+  .ss-footer__payments {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ss-footer__list li + li {
+    margin-top: 10px;
+  }
+
+  .ss-footer__link {
+    color: var(--ss-footer-text);
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    transition: background-size 0.25s ease;
+  }
+
+  .ss-footer__link:hover,
+  .ss-footer__link:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .ss-footer__rte {
+    margin-bottom: 12px;
+  }
+
+  .ss-footer__rte p {
+    margin: 0 0 8px;
+  }
+
+  .ss-footer__rte a {
+    color: inherit;
+  }
+
+  /* Social icons ship with hard-coded dark fills; follow the text colour here */
+  .ss-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ss-footer__social a {
+    display: inline-flex;
+    color: var(--ss-footer-text);
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+  }
+
+  .ss-footer__social a:hover,
+  .ss-footer__social a:focus-visible {
+    opacity: 1;
+  }
+
+  .ss-footer__social svg,
+  .ss-footer__social path {
+    fill: currentColor !important;
+  }
+
+  .ss-footer__social svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Bottom bar */
+  .ss-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    padding: 8px 0 32px;
+    font-size: 12px;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+
+  .ss-footer__copyright {
+    margin: 0;
+    color: var(--ss-footer-muted);
+  }
+
+  .ss-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .ss-footer__payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ss-footer__payment-icon {
+    display: block;
+    width: 38px;
+    height: 24px;
+  }
+
+  /* Language and country: quiet inline text controls using native selects */
+  .ss-footer__localization {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin: 0;
+  }
+
+  .ss-footer__select-wrap {
+    position: relative;
+  }
+
+  .ss-footer__select {
+    max-width: 100%;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 18px 4px 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none' stroke='%235f5d57' stroke-width='1.25'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 2px center;
+    background-repeat: no-repeat;
+    color: var(--ss-footer-muted);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+    text-overflow: ellipsis;
+    cursor: pointer;
+    appearance: none;
+    transition: color 0.2s ease;
+  }
+
+  .ss-footer__select:hover,
+  .ss-footer__select:focus-visible {
+    color: var(--ss-footer-text);
+  }
+
+  .ss-footer__select option {
+    background: var(--ss-footer-bg);
+    color: var(--ss-footer-text);
+  }
+
+  .ss-footer__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ss-footer a:focus-visible,
+  .ss-footer button:focus-visible,
+  .ss-footer select:focus-visible {
+    outline: 2px solid var(--ss-footer-text);
+    outline-offset: 4px;
+  }
+
+  @media (min-width: 750px) {
+    .ss-footer__inner {
+      padding: 0 40px;
+    }
+
+    .ss-footer__band {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: 64px;
+      padding: 88px 0 0;
+    }
+
+    .ss-footer__band-form {
+      justify-self: end;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .ss-footer__main {
+      grid-template-columns: repeat(var(--ss-footer-cols, 4), minmax(0, 1fr)) minmax(0, 0.9fr);
+      gap: 40px;
+      padding: 72px 0 64px;
+    }
+
+    .ss-footer__column--social {
+      grid-column: auto;
+    }
+
+    .ss-footer__bottom {
+      gap: 12px 32px;
+      padding-bottom: 40px;
+    }
+
+    .ss-footer__localization {
+      margin-left: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ss-footer__link,
+    .ss-footer__submit svg,
+    .ss-footer__select,
+    .ss-footer__social a,
+    .ss-footer__field {
+      transition: none;
+    }
+  }
+
+  html[dir='rtl'] .ss-footer * { letter-spacing: 0 !important; }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-ss-footer-select]');
+    if (select && select.form) select.form.submit();
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Footer",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "header", "content": "Style" },
+    { "type": "select", "id": "color_scheme", "label": "Colour scheme", "options": [ { "value": "dark", "label": "Charcoal (dark)" }, { "value": "light", "label": "Sand (light)" } ], "default": "dark" },
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Logo override", "info": "Optional. Defaults to the white Seissense logo." },
+    { "type": "range", "id": "logo_height", "label": "Logo height", "min": 16, "max": 80, "step": 2, "unit": "px", "default": 36 },
+
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
+    { "type": "text", "id": "newsletter_title", "label": "Title", "default": "Stay in the loop", "visible_if": "{{ section.settings.show_newsletter }}" },
+    { "type": "textarea", "id": "newsletter_text", "label": "Text", "default": "New releases and community news, only when there is something worth sharing.", "visible_if": "{{ section.settings.show_newsletter }}" },
+
+    { "type": "header", "content": "Social" },
+    { "type": "checkbox", "id": "show_social", "label": "Show social icons", "info": "Links are set in Theme settings > Social media.", "default": true },
+    { "type": "text", "id": "social_title", "label": "Heading", "default": "Follow", "visible_if": "{{ section.settings.show_social }}" },
+
+    { "type": "header", "content": "Bottom bar" },
+    { "type": "text", "id": "copyright_text", "label": "Extra copyright text" },
+    { "type": "link_list", "id": "legal_menu", "label": "Legal menu", "info": "Privacy, terms, refunds, etc.", "default": "footer" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": true },
+
+    { "type": "header", "content": "Localization" },
+    { "type": "checkbox", "id": "show_locale_selector", "label": "Show language selector", "info": "Only appears when more than one language is published.", "default": true },
+    { "type": "checkbox", "id": "show_country_selector", "label": "Show country / currency selector", "info": "Lists the countries in your Shopify Markets.", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Link column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to use the menu title." },
+        { "type": "link_list", "id": "menu", "label": "Menu" },
+        { "type": "richtext", "id": "text", "label": "Text (optional)" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "menu", "settings": { "menu": "footer" } }
+    ]
+  },
+  "disabled_on": {
+    "groups": ["header", "custom.popups"]
+  }
+}
+{% endschema %}

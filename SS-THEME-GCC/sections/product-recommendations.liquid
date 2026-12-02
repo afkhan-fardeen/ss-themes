@@ -1,0 +1,305 @@
+{%- liquid
+  assign recommend_products = true
+
+  if recommendations.products and recommendations.products_count > 0
+    assign related_collection = recommendations
+  endif
+
+  assign number_of_products = section.settings.related_count
+-%}
+
+<product-recommendations
+  id="Recommendations-{{ section.id }}"
+  style="--rec-per-row: {{ section.settings.products_per_row }};"
+  data-section-id="{{ section.id }}"
+  data-section-type="product-recommendations"
+  data-enable="{{ recommend_products }}"
+  data-product-id="{{ product.id }}"
+  data-intent="related"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ number_of_products }}"
+  data-limit="{{ number_of_products }}">
+
+  <div
+    data-section-id="{{ product.id }}"
+    data-subsection
+    data-section-type="collection-grid"
+    class="index-section">
+
+    <div class="page-width">
+
+      <header class="section-header">
+
+        <h3 class="section-header__title">
+          {%- if section.settings.product_recommendations_heading == 'You may also like' or section.settings.product_recommendations_heading == blank -%}
+            {%- render 'ss-t', key: 'ss.pdp.you_may_like', fallback: 'You may also like' -%}
+          {%- else -%}
+            {{ section.settings.product_recommendations_heading }}
+          {%- endif -%}
+        </h3>
+
+      </header>
+
+    </div>
+
+    <div class="page-width page-width--flush-small">
+
+      <div class="grid-overflow-wrapper">
+
+        {%- if recommend_products -%}
+
+          <div class="product-recommendations-placeholder">
+
+            {% comment %}
+              This content is visually hidden and replaced when recommended products show up
+            {% endcomment %}
+
+            <div class="grid grid--uniform visually-invisible" aria-hidden="true">
+
+              {%- render 'product-grid-item',
+                product: product,
+                quick_shop_enable: settings.quick_shop_enable
+              -%}
+
+            </div>
+
+          </div>
+
+        {%- endif -%}
+
+        {%- if related_collection.products_count > 0 -%}
+
+          <div class="product-recommendations page-width">
+
+            <div class="grid grid--uniform" data-aos="overflow__animation">
+
+              {%- for product in related_collection.products limit: number_of_products -%}
+
+                {% comment %}
+                  On smaller screen sizes, 39vw is used for grid items in the CSS
+                {% endcomment %}
+
+                {%- render 'product-grid-item',
+                  product: product,
+                  per_row: section.settings.products_per_row,
+                  quick_shop_enable: settings.quick_shop_enable,
+                  fallback: '39vw',
+                -%}
+
+              {%- endfor -%}
+
+            </div>
+
+          </div>
+
+        {%- endif -%}
+
+      </div>
+
+    </div>
+
+  </div>
+
+</product-recommendations>
+
+<style>
+/* Brand: edge-to-edge swipe row, Sand image tiles, Acumin type, sharp corners. */
+#Recommendations-{{ section.id }} { display: block; margin-top: 56px; }
+
+/* Heading + arrows */
+#Recommendations-{{ section.id }} .section-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px !important;
+  margin: 0 0 20px !important;
+  text-align: start !important;
+}
+#Recommendations-{{ section.id }} .page-width:not(.product-recommendations) { padding-inline: 0 !important; max-width: none !important; }
+#Recommendations-{{ section.id }} .section-header__title {
+  margin: 0 !important;
+  font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif) !important;
+  font-size: clamp(22px, 2.4vw, 30px) !important;
+  font-weight: 300 !important;
+  line-height: 1.1 !important;
+  letter-spacing: var(--letter-spacing-xxs, -0.04em) !important;
+  text-transform: none !important;
+  text-align: start !important;
+  color: #11110F !important;
+}
+#Recommendations-{{ section.id }} .ssr-arrows { display: none; gap: 8px; }
+#Recommendations-{{ section.id }} .ssr-arrow {
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: #F2F0EB; color: #11110F; transition: background .2s, color .2s, opacity .2s;
+}
+#Recommendations-{{ section.id }} .ssr-arrow:hover:not(:disabled),
+#Recommendations-{{ section.id }} .ssr-arrow:focus-visible { background: #11110F; color: #F2F0EB; }
+#Recommendations-{{ section.id }} .ssr-arrow:disabled { opacity: .35; cursor: default; }
+#Recommendations-{{ section.id }} .ssr-arrow svg { width: 14px; height: 14px; }
+html[dir="rtl"] #Recommendations-{{ section.id }} .ssr-arrow svg { transform: scaleX(-1); }
+@media (min-width: 750px) { #Recommendations-{{ section.id }} .ssr-arrows { display: flex; } }
+
+/* Full width, no wrapper padding */
+#Recommendations-{{ section.id }} .product-recommendations.page-width {
+  width: 100vw !important; max-width: 100vw !important;
+  margin-inline: calc(-50vw + 50%) !important;
+  padding: 0 !important;
+}
+#Recommendations-{{ section.id }} .page-width--flush-small,
+#Recommendations-{{ section.id }} .grid-overflow-wrapper { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+
+/* The row: swipe, snap, no scrollbar, no gaps */
+#Recommendations-{{ section.id }} .grid,
+#Recommendations-{{ section.id }} .grid--uniform {
+  display: flex !important; flex-wrap: nowrap !important; gap: 0 !important;
+  overflow-x: auto !important; overflow-y: hidden !important;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  margin: 0 !important; padding: 0 !important;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+#Recommendations-{{ section.id }} .grid::-webkit-scrollbar,
+#Recommendations-{{ section.id }} .grid--uniform::-webkit-scrollbar { display: none; }
+
+/* Cards: N per row on desktop, two and a bit on phones so it is clear the row swipes */
+#Recommendations-{{ section.id }} .grid__item,
+#Recommendations-{{ section.id }} .grid-product,
+#Recommendations-{{ section.id }} [class*="one-"] {
+  flex: 0 0 calc(100% / var(--rec-per-row, 4)) !important;
+  width: calc(100% / var(--rec-per-row, 4)) !important;
+  max-width: none !important;
+  scroll-snap-align: start;
+  padding: 0 !important; margin: 0 !important; float: none !important;
+}
+@media (max-width: 749px) {
+  #Recommendations-{{ section.id }} .grid__item,
+  #Recommendations-{{ section.id }} .grid-product,
+  #Recommendations-{{ section.id }} [class*="one-"] {
+    flex-basis: 46% !important; width: 46% !important;
+  }
+  #Recommendations-{{ section.id }} .section-header { padding: 0 10px !important; margin-bottom: 16px !important; }
+}
+
+/* Tiles */
+#Recommendations-{{ section.id }} .grid-product__content,
+#Recommendations-{{ section.id }} .grid__item-image-wrapper,
+#Recommendations-{{ section.id }} .grid-product__image-mask { margin: 0 !important; padding: 0 !important; overflow: hidden; }
+#Recommendations-{{ section.id }} .grid__image-ratio,
+#Recommendations-{{ section.id }} .grid-product__image-mask { background: #F2F0EB; border-radius: 0; }
+
+/* Text: same as the collection pages */
+#Recommendations-{{ section.id }} .grid-product__meta {
+  padding: 12px 14px 22px !important; text-align: start !important;
+}
+#Recommendations-{{ section.id }} .grid-product__title {
+  margin: 0 !important;
+  font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif) !important;
+  font-size: 14px !important; font-weight: 400 !important; line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+  text-transform: none !important; text-align: start !important; color: #2B2B2B !important;
+}
+#Recommendations-{{ section.id }} .grid-product__price,
+#Recommendations-{{ section.id }} .grid-product__price--original,
+#Recommendations-{{ section.id }} .grid-product__price--savings {
+  font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif) !important;
+  font-size: 14px !important; font-weight: 400 !important; line-height: 1.35 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+  text-transform: none !important; color: #2B2B2B !important;
+}
+#Recommendations-{{ section.id }} .grid-product__price { margin: 4px 0 0 !important; }
+@media (max-width: 749px) {
+  #Recommendations-{{ section.id }} .grid-product__meta { padding: 10px 10px 18px !important; }
+  #Recommendations-{{ section.id }} .grid-product__title { font-size: 14px !important; }
+  #Recommendations-{{ section.id }} .grid-product__price { font-size: 13px !important; }
+}
+
+/* No colour swatches here */
+#Recommendations-{{ section.id }} .grid-product__colors,
+#Recommendations-{{ section.id }} .grid-product__swatches { display: none !important; }
+
+html[dir="rtl"] #Recommendations-{{ section.id }} * { letter-spacing: 0 !important; }
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById('Recommendations-{{ section.id }}');
+  if (!root) return;
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var PREV = {{ 'ss.pdp.previous' | t | json }};
+  var NEXT = {{ 'ss.pdp.next' | t | json }};
+  if (/ranslation missing/.test(PREV)) PREV = 'Previous';
+  if (/ranslation missing/.test(NEXT)) NEXT = 'Next';
+
+  function build() {
+    var row = root.querySelector('.product-recommendations .grid');
+    var header = root.querySelector('.section-header');
+    if (!row || !header || header.querySelector('.ssr-arrows')) return !!(row && header);
+    var wrap = document.createElement('div');
+    wrap.className = 'ssr-arrows';
+    wrap.innerHTML = '<button type="button" class="ssr-arrow" data-dir="-1" aria-label="' + PREV + '" style="transform:scaleX(-1)">' + ARROW + '</button>' +
+                     '<button type="button" class="ssr-arrow" data-dir="1" aria-label="' + NEXT + '">' + ARROW + '</button>';
+    header.appendChild(wrap);
+    var rtl = document.documentElement.dir === 'rtl';
+    var btns = wrap.querySelectorAll('.ssr-arrow');
+    function update() {
+      var max = row.scrollWidth - row.clientWidth - 2;
+      var pos = Math.abs(row.scrollLeft);
+      btns[0].disabled = pos <= 2;
+      btns[1].disabled = pos >= max;
+    }
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('.ssr-arrow');
+      if (!b) return;
+      var d = parseInt(b.getAttribute('data-dir'), 10) * (rtl ? -1 : 1);
+      row.scrollBy({ left: d * row.clientWidth * 0.8, behavior: 'smooth' });
+    });
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return true;
+  }
+  function wait(n) { if (!build() && n > 0) setTimeout(function () { wait(n - 1); }, 300); }
+  document.addEventListener('DOMContentLoaded', function () { wait(20); });
+  // the products arrive after the page loads: watch for them
+  new MutationObserver(function () { build(); }).observe(root, { childList: true, subtree: true });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.product-recommendations.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.product-recommendations.settings.show_product_recommendations.info"
+    },
+    {
+      "type": "text",
+      "id": "product_recommendations_heading",
+      "label": "t:sections.product-recommendations.settings.product_recommendations_heading.label",
+      "default": "You may also like"
+    },
+    {
+      "type": "range",
+      "id": "related_count",
+      "label": "t:sections.product-recommendations.settings.related_count.label",
+      "default": 6,
+      "min": 2,
+      "max": 6,
+      "step": 1
+    },
+    {
+      "type": "range",
+      "id": "products_per_row",
+      "label": "t:sections.product-recommendations.settings.products_per_row_desktop.label",
+      "default": 3,
+      "min": 2,
+      "max": 5,
+      "step": 1
+    }
+  ],
+  "disabled_on": {
+    "groups": ["footer", "header", "custom.popups"]
+  }
+}
+{% endschema %}

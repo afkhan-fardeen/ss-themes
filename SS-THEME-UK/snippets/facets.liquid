@@ -1,0 +1,778 @@
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  if results.url
+    assign results_url = results.url
+  else
+    assign terms = results.terms | escape
+    assign results_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+  endif
+  assign results_sort_url = results.url | append: '?sort_by=' | append: sort_by
+  assign container_width = container_width | default: false
+  assign products_per_page = products_per_page | default: section.settings.products_per_page | times: 1 | default: 12
+-%}
+
+<style>
+  .fs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(var(--color-border), var(--alpha-border));
+    padding-right:10px;
+    padding-left:10px;
+  }
+
+  .fs-count {
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    color: #11110F;
+    letter-spacing: 0.02em;
+  }
+
+  .fs-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: #11110F;
+    text-transform: uppercase;
+  }
+
+  .fs-btn:hover { opacity: 0.7; }
+
+  .fs-active {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0 2px;
+    min-height: 0;
+  }
+
+  .fs-active:empty { display: none; }
+
+  .fs-active__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid rgba(17,17,15,0.25);
+    border-radius: 999px;
+    font-family: var(--font-body-family);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: #11110F;
+  }
+
+  .fs-active__pill a {
+    display: flex;
+    align-items: center;
+    color: #11110F;
+    text-decoration: none;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .fs-active__pill a:hover { opacity: 1; }
+
+  .fs-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .fs-overlay.is-open { display: block; opacity: 1; }
+
+  .fs-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    z-index: 999;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .fs-drawer.is-open { transform: translateX(0); }
+
+  .fs-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 24px;
+    border-bottom: 1px solid rgba(17,17,15,0.1);
+    flex-shrink: 0;
+  }
+
+  .fs-drawer__title {
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #11110F;
+    margin: 0;
+  }
+
+  .fs-drawer__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #11110F;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .fs-drawer__close:hover { opacity: 1; }
+
+  .fs-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fs-accordion {
+    border-bottom: 1px solid rgba(17,17,15,0.1);
+  }
+
+  .fs-accordion__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-body-family);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #11110F;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .fs-accordion__summary::-webkit-details-marker { display: none; }
+
+  .fs-accordion__icon {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .fs-accordion__icon::before,
+  .fs-accordion__icon::after {
+    content: '';
+    position: absolute;
+    background: #11110F;
+    border-radius: 1px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .fs-accordion__icon::before {
+    width: 12px;
+    height: 1.5px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .fs-accordion__icon::after {
+    width: 1.5px;
+    height: 12px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  details.fs-accordion[open] .fs-accordion__icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    opacity: 0;
+  }
+
+  .fs-accordion__body {
+    padding: 0 24px 20px;
+  }
+
+  .fs-sort-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fs-sort-pill {
+    background: none;
+    border: none;
+    padding: 9px 0;
+    text-align: left;
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    color: #11110F;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fs-sort-pill:hover { opacity: 0.85; }
+
+  .fs-sort-pill.is-active {
+    opacity: 1;
+    font-weight: 500;
+  }
+
+  .fs-sort-pill.is-active::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #11110F;
+    flex-shrink: 0;
+  }
+
+  .fs-sort-pill:not(.is-active)::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .fs-filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fs-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    cursor: pointer;
+  }
+
+  .fs-filter-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid rgba(17,17,15,0.35);
+    border-radius: 3px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .fs-filter-item input[type="checkbox"]:checked {
+    background: #11110F;
+    border-color: #11110F;
+  }
+
+  .fs-filter-item input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1.5px;
+    width: 5px;
+    height: 9px;
+    border: 1.5px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .fs-filter-item label {
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    color: #11110F;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .fs-filter-item label .fs-count-badge {
+    font-size: 11px;
+    opacity: 0.4;
+    margin-left: 4px;
+  }
+
+  .fs-filter-item--disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .fs-swatch-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .fs-swatch-item {
+    position: relative;
+  }
+
+  .fs-swatch-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .fs-swatch-item label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .fs-swatch-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    outline: 1.5px solid rgba(17,17,15,0.15);
+    outline-offset: 0px;
+    transition: outline-color 0.2s, outline-offset 0.2s;
+    box-sizing: border-box;
+  }
+
+  .fs-swatch-item input:checked + label .fs-swatch-circle {
+    outline-color: #11110F;
+    outline-offset: 2px;
+  }
+
+  .fs-swatch-item input:disabled + label {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .fs-swatch-name {
+    font-family: var(--font-body-family);
+    font-size: 10px;
+    color: #11110F;
+    letter-spacing: 0.03em;
+    text-align: center;
+    max-width: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fs-price-inputs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .fs-price-inputs input {
+    flex: 1;
+    border: 1px solid rgba(17,17,15,0.2);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: var(--font-body-family);
+    font-size: 13px;
+    color: #11110F;
+    background: #fff;
+    width: 100%;
+  }
+
+  .fs-price-inputs input:focus {
+    outline: none;
+    border-color: #11110F;
+  }
+
+  .fs-price-sep {
+    font-size: 13px;
+    color: #11110F;
+    opacity: 0.4;
+    flex-shrink: 0;
+  }
+
+  .fs-drawer__footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(17,17,15,0.1);
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .fs-drawer__footer .fs-clear {
+    flex: 1;
+    padding: 13px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(17,17,15,0.3);
+    font-family: var(--font-body-family);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: #11110F;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .fs-drawer__footer .fs-clear:hover { opacity: 1; }
+
+  .fs-drawer__footer .fs-apply {
+    flex: 2;
+    padding: 13px;
+    background: #11110F;
+    border: none;
+    color: #fff;
+    font-family: var(--font-body-family);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.2s;
+  }
+  .fs-drawer__footer .fs-apply:hover { opacity: 0.85; }
+</style>
+
+<facet-filters-form class="collection-facets" data-section-id="{{- section.id -}}">
+  <form id="FacetFiltersForm" class="facets__form">
+    {%- if results.terms -%}
+      <input type="hidden" name="q" value="{{- results.terms | escape -}}">
+      <input name="options[prefix]" type="hidden" value="last">
+    {%- endif -%}
+    {%- if results.current_vendor or results.current_type -%}
+      <input type="hidden" name="q" value="{{- results.current_vendor -}}{{- results.current_type -}}">
+    {%- endif -%}
+    <input type="hidden" name="sort_by" id="SortBy" value="{{- sort_by -}}">
+  </form>
+
+  <div class="container {{ container_width }} collection-facets__container">
+
+    <div class="fs-bar">
+
+      <div class="fs-count" id="FsProductCount" role="status">
+        {%- assign pcount = results.all_products_count -%}
+        {%- if pcount == 1 -%}
+          1 product
+        {%- elsif pcount > 1 -%}
+          {{ pcount }} products
+        {%- endif -%}
+      </div>
+
+      <button class="fs-btn" id="FsDrawerToggle" aria-expanded="false" aria-controls="FsDrawer" type="button">
+        <svg width="20" height="14" viewBox="0 0 20 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="0" y1="1"  x2="20" y2="1"  stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="4" y1="7"  x2="20" y2="7"  stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="13" x2="20" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Filter &amp; Sort
+      </button>
+
+    </div>
+
+    <div class="active-facets fs-active">
+      {%- for filter in results.filters -%}
+        {%- for value in filter.active_values -%}
+          <div class="fs-active__pill">
+            <span>{{ value.label | escape }}</span>
+            <facet-remove>
+              <a href="{{ value.url_to_remove }}" aria-label="Remove {{ value.label | escape }}">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="1" y1="1" x2="7" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="7" y1="1" x2="1" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </a>
+            </facet-remove>
+          </div>
+        {%- endfor -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- assign min = filter.min_value.value -%}
+          {%- assign max = filter.max_value.value -%}
+          {%- if min != null or max != null -%}
+            <div class="fs-active__pill">
+              <span>{{ min | default: 0 | money }} – {{ max | default: filter.range_max | money }}</span>
+              <facet-remove>
+                <a href="{{ filter.url_to_remove }}" aria-label="Remove price filter">
+                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="1" y1="1" x2="7" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="7" y1="1" x2="1" y2="7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </a>
+              </facet-remove>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+  </div>
+</facet-filters-form>
+
+<div class="fs-overlay" id="FsOverlay" aria-hidden="true"></div>
+
+<div class="fs-drawer" id="FsDrawer" role="dialog" aria-modal="true" aria-label="Filter and Sort">
+
+  <div class="fs-drawer__header">
+    <p class="fs-drawer__title">Filter &amp; Sort</p>
+    <button class="fs-drawer__close" id="FsDrawerClose" aria-label="Close filters">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="1" y1="1" x2="13" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="13" y1="1" x2="1" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="fs-drawer__body">
+
+    <facet-filters-form data-section-id="{{- section.id -}}">
+      <form id="FacetFiltersFormDrawer" class="facets__form">
+        {%- if results.terms -%}
+          <input type="hidden" name="q" value="{{- results.terms | escape -}}">
+          <input name="options[prefix]" type="hidden" value="last">
+        {%- endif -%}
+
+        {%- if section.settings.enable_sorting -%}
+          <details class="fs-accordion" open>
+            <summary class="fs-accordion__summary">
+              Sort By
+              <span class="fs-accordion__icon" aria-hidden="true"></span>
+            </summary>
+            <div class="fs-accordion__body">
+              <div class="fs-sort-pills">
+                {%- for option in results.sort_options -%}
+                  <button
+                    type="button"
+                    class="fs-sort-pill{% if option.value == sort_by %} is-active{% endif %}"
+                    data-sort-value="{{ option.value | escape }}"
+                  >
+                    {{ option.name | escape }}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+          </details>
+        {%- endif -%}
+
+        {%- unless filters == 'none' -%}
+          {%- if results.filters != empty -%}
+            {%- for filter in results.filters -%}
+              {%- assign filter_index = forloop.index -%}
+
+              <details class="fs-accordion" id="FsFilter-{{ filter_index }}-{{ section.id }}">
+                <summary class="fs-accordion__summary">
+                  {{ filter.label | escape }}
+                  {%- if filter.active_values.size > 0 -%}
+                    <span style="font-size:10px;opacity:0.5;margin-left:6px;">({{ filter.active_values.size }})</span>
+                  {%- endif -%}
+                  <span class="fs-accordion__icon" aria-hidden="true"></span>
+                </summary>
+
+                <div class="fs-accordion__body">
+                  <div class="js-filter" id="Filter-{{ filter.param_name | escape }}-{{ section.id }}" data-index="{{ filter_index }}">
+
+                    {%- case filter.type -%}
+
+                      {%- when 'list' or 'boolean' -%}
+
+                        {%- assign is_color = false -%}
+                        {%- if filter.presentation == 'swatch' or filter.param_name contains 'color' or filter.param_name contains 'colour' -%}
+                          {%- assign is_color = true -%}
+                        {%- endif -%}
+
+                        {%- if is_color -%}
+                          <ul class="fs-swatch-list" role="list">
+                            {%- for value in filter.values -%}
+                              {%- assign swatch_id = 'FsSwatch-' | append: filter.param_name | escape | append: '-' | append: forloop.index -%}
+                              <li class="fs-swatch-item">
+                                <input
+                                  type="checkbox"
+                                  id="{{ swatch_id }}"
+                                  name="{{ value.param_name }}"
+                                  value="{{ value.value }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                  form="FacetFiltersFormDrawer"
+                                >
+                                <label for="{{ swatch_id }}">
+                                  <span
+                                    class="fs-swatch-circle"
+                                    style="{% if value.swatch.color %}background-color: {{ value.swatch.color }};{% elsif value.swatch.image %}background-image: url({{ value.swatch.image | image_url: width: 64 }});background-size:cover;{% else %}background-color: {{ value.label | downcase | replace: ' ', '' }};{% endif %}"
+                                    title="{{ value.label | escape }}"
+                                  ></span>
+                                  <span class="fs-swatch-name">{{ value.label | escape }}</span>
+                                </label>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+
+                        {%- else -%}
+                          <ul class="fs-filter-list" role="list">
+                            {%- for value in filter.values -%}
+                              {%- assign cb_id = 'FsFilter-' | append: filter.param_name | escape | append: '-' | append: forloop.index -%}
+                              <li class="fs-filter-item{% if value.count == 0 and value.active == false %} fs-filter-item--disabled{% endif %}">
+                                <input
+                                  type="checkbox"
+                                  id="{{ cb_id }}"
+                                  name="{{ value.param_name }}"
+                                  value="{{ value.value }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                  form="FacetFiltersFormDrawer"
+                                >
+                                <label for="{{ cb_id }}">
+                                  {{ value.label | escape }}
+                                  <span class="fs-count-badge">({{ value.count }})</span>
+                                </label>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+
+                      {%- when 'price_range' -%}
+                        <price-range class="facets__price">
+                          <div class="fs-price-inputs">
+                            <input
+                              type="number"
+                              name="{{ filter.min_value.param_name }}"
+                              id="FsFilter-Price-GTE-{{ section.id }}"
+                              placeholder="0"
+                              min="0"
+                              max="{{ filter.range_max | money_without_currency }}"
+                              {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency }}"{% endif %}
+                              form="FacetFiltersFormDrawer"
+                            >
+                            <span class="fs-price-sep">—</span>
+                            <input
+                              type="number"
+                              name="{{ filter.max_value.param_name }}"
+                              id="FsFilter-Price-LTE-{{ section.id }}"
+                              placeholder="{{ filter.range_max | money_without_currency }}"
+                              min="0"
+                              max="{{ filter.range_max | money_without_currency }}"
+                              {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency }}"{% endif %}
+                              form="FacetFiltersFormDrawer"
+                            >
+                          </div>
+                        </price-range>
+
+                    {%- endcase -%}
+                  </div>
+                </div>
+              </details>
+
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endunless -%}
+
+      </form>
+    </facet-filters-form>
+
+  </div>
+
+  <div class="fs-drawer__footer">
+    <facet-remove>
+      <a href="{{ results_sort_url }}" class="fs-clear">Clear All</a>
+    </facet-remove>
+    <button type="button" class="fs-apply" id="FsDrawerApply">View Results</button>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const toggle     = document.getElementById('FsDrawerToggle');
+  const drawer     = document.getElementById('FsDrawer');
+  const overlay    = document.getElementById('FsOverlay');
+  const closeBtn   = document.getElementById('FsDrawerClose');
+  const applyBtn   = document.getElementById('FsDrawerApply');
+  const sortHidden = document.getElementById('SortBy');
+
+  function openDrawer() {
+    drawer.classList.add('is-open');
+    overlay.classList.add('is-open');
+    overlay.removeAttribute('aria-hidden');
+    toggle.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => closeBtn.focus(), 100);
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('is-open');
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    toggle.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    toggle.focus();
+  }
+
+  toggle.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+  applyBtn.addEventListener('click', closeDrawer);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+  });
+
+  document.querySelectorAll('.fs-sort-pill').forEach(function(pill) {
+    pill.addEventListener('click', function() {
+      document.querySelectorAll('.fs-sort-pill').forEach(function(p) { p.classList.remove('is-active'); });
+      pill.classList.add('is-active');
+      var val = pill.dataset.sortValue;
+      if (sortHidden) sortHidden.value = val;
+      var url = new URL(window.location.href);
+      url.searchParams.set('sort_by', val);
+      if (typeof FacetFiltersForm !== 'undefined') {
+        FacetFiltersForm.renderPage(url.searchParams.toString(), null, true);
+      }
+    });
+  });
+
+  document.querySelectorAll('#FacetFiltersFormDrawer input[type="checkbox"]').forEach(function(cb) {
+    cb.addEventListener('change', function() {
+      var form = document.getElementById('FacetFiltersFormDrawer');
+      var params = new URLSearchParams(new FormData(form));
+      var currentSort = sortHidden ? sortHidden.value : null;
+      if (currentSort) params.set('sort_by', currentSort);
+      if (typeof FacetFiltersForm !== 'undefined') {
+        FacetFiltersForm.renderPage(params.toString(), null, true);
+      }
+    });
+  });
+
+})();
+</script>

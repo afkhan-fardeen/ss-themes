@@ -1,0 +1,550 @@
+{%- liquid
+  render 'css', css: 'section-announcement-bar.aio.min.css'
+  assign text_slide_blocks = section.blocks | where: 'type', 'text-slide'
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .zw-announcement-bar {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-announcement-content {
+    display: flex;
+    align-items: center;
+    justify-content: {{ section.settings.text_alignment }};
+    min-height: {{ section.settings.bar_height }}px;
+    padding: {{ section.settings.padding_top }}px {{ section.settings.padding_horizontal }}px {{ section.settings.padding_bottom }}px;
+    text-align: {{ section.settings.text_alignment }};
+  }
+  
+  #shopify-section-{{ section.id }} .zw-announcement-slide {
+    display: none;
+    width: 100%;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-announcement-slide.active {
+    display: flex;
+    align-items: center;
+    justify-content: {{ section.settings.text_alignment }};
+    gap: {{ section.settings.icon_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    z-index: 10;
+    color: inherit;
+    opacity: {{ section.settings.arrow_opacity | divided_by: 100.0 }};
+    transition: opacity 0.3s ease;
+    {%- unless section.settings.show_arrows -%}
+      display: none;
+    {%- endunless -%}
+  }
+  
+  #shopify-section-{{ section.id }} .zw-nav-arrow:hover {
+    opacity: 1;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-nav-arrow.zw-prev {
+    left: {{ section.settings.arrow_position }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-nav-arrow.zw-next {
+    right: {{ section.settings.arrow_position }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-nav-arrow svg {
+    width: {{ section.settings.arrow_size }}px;
+    height: {{ section.settings.arrow_size }}px;
+    fill: currentColor;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-announcement-text {
+    font-weight: {{ section.settings.font_weight }};
+    font-size: {{ section.settings.font_size }}px;
+    letter-spacing: {{ section.settings.letter_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-announcement-text .icon svg {
+    width: {{ section.settings.icon_size }}px;
+    height: {{ section.settings.icon_size }}px;
+  }
+  
+  /* Hide arrows if only one slide */
+  #shopify-section-{{ section.id }}.zw-single-slide .zw-nav-arrow {
+    display: none;
+  }
+  
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .zw-announcement-content {
+      padding: {{ section.settings.padding_top_mobile }}px {{ section.settings.padding_horizontal_mobile }}px {{ section.settings.padding_bottom_mobile }}px;
+      min-height: {{ section.settings.bar_height_mobile }}px;
+    }
+    
+    #shopify-section-{{ section.id }} .zw-announcement-text {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+    
+    #shopify-section-{{ section.id }} .zw-nav-arrow {
+      padding: 8px;
+    }
+    
+    #shopify-section-{{ section.id }} .zw-nav-arrow svg {
+      width: {{ section.settings.arrow_size_mobile }}px;
+      height: {{ section.settings.arrow_size_mobile }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="announcement-bar bar js-announcement-bar zw-announcement-bar" id="zw-announcement-{{ section.id }}">
+    <div class='container {{ section.settings.section_width }}'>
+      <div class='zw-announcement-content'>
+        
+        {%- if text_slide_blocks.size > 1 -%}
+          <button class="zw-nav-arrow zw-prev" onclick="zwNavigateAnnouncement('{{ section.id }}', -1)" aria-label="Previous announcement">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            </svg>
+          </button>
+        {%- endif -%}
+        
+        {%- for block in text_slide_blocks -%}
+          {%- if block.settings.content == blank -%}
+            {%- continue -%}
+          {%- endif -%}
+          
+          <div class="zw-announcement-slide {% if forloop.first %}active{% endif %}" data-slide-index="{{ forloop.index0 }}">
+            <div class="zw-announcement-text icon">
+              {% render 'icon', icon_name: block.settings.icon, custom_icon: block.settings.custom_icon %}
+              {{ block.settings.content }}
+            </div>
+          </div>
+        {%- endfor -%}
+        
+        {%- if text_slide_blocks.size > 1 -%}
+          <button class="zw-nav-arrow zw-next" onclick="zwNavigateAnnouncement('{{ section.id }}', 1)" aria-label="Next announcement">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            </svg>
+          </button>
+        {%- endif -%}
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navigation function for announcement bar
+  function zwNavigateAnnouncement(sectionId, direction) {
+    const container = document.getElementById('zw-announcement-' + sectionId);
+    const slides = container.querySelectorAll('.zw-announcement-slide');
+    let currentIndex = 0;
+    
+    // Find current active slide
+    slides.forEach((slide, index) => {
+      if (slide.classList.contains('active')) {
+        currentIndex = index;
+      }
+    });
+    
+    // Calculate new index
+    let newIndex = currentIndex + direction;
+    
+    // Loop around
+    if (newIndex < 0) {
+      newIndex = slides.length - 1;
+    } else if (newIndex >= slides.length) {
+      newIndex = 0;
+    }
+    
+    // Update active slide
+    slides[currentIndex].classList.remove('active');
+    slides[newIndex].classList.add('active');
+  }
+  
+  // Add class if only one slide
+  document.addEventListener('DOMContentLoaded', function() {
+    const announcementBars = document.querySelectorAll('.zw-announcement-bar');
+    announcementBars.forEach(bar => {
+      const slides = bar.querySelectorAll('.zw-announcement-slide');
+      if (slides.length <= 1) {
+        bar.closest('[id^="shopify-section-"]').classList.add('zw-single-slide');
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "ZW - Announcement Bar",
+  "tag": "section",
+  "class": "section-announcement-bar zw-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Fixed announcement bar with manual navigation. No auto-rotation for better readability. Based on UX audit recommendation."
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Layout & Spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {
+          "value": "max-w-page",
+          "label": "Page Width"
+        },
+        {
+          "value": "max-w-fluid",
+          "label": "Fluid Width"
+        },
+        {
+          "value": "max-w-full",
+          "label": "Full Width"
+        }
+      ],
+      "default": "max-w-fluid"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar Height (Desktop)",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "bar_height_mobile",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar Height (Mobile)",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top (Desktop)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom (Desktop)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Horizontal (Desktop)",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top (Mobile)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom (Mobile)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_mobile",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Horizontal (Mobile)",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "min": -2,
+      "max": 4,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Letter Spacing",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Icons"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Space Between Icon & Text",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Navigation Arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show Navigation Arrows",
+      "default": true,
+      "info": "Arrows allow manual navigation between announcements"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Arrow Size (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "arrow_size_mobile",
+      "min": 14,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Arrow Size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "arrow_position",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Arrow Position from Edge",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "arrow_opacity",
+      "min": 30,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Arrow Default Opacity",
+      "default": 70,
+      "info": "Opacity becomes 100% on hover"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Colors & Style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-2",
+      "info": "Uses your theme's color schemes"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text-slide",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "[ZW] Tip: Add 'Free Shipping' as your first announcement for maximum impact"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Announcement Text",
+          "default": "<p>🚚 Free Shipping on Orders Over $50</p>"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Truck / Delivery"
+            },
+            {
+              "value": "tag",
+              "label": "Tag / Sale"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "check-circle",
+              "label": "Check Circle"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom Icon (optional)",
+          "info": "Use a custom icon instead of the predefined options"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - Announcement Bar",
+      "blocks": [
+        {
+          "type": "text-slide",
+          "settings": {
+            "content": "<p>🚚 Free Shipping on Orders Over $50</p>",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "text-slide",
+          "settings": {
+            "content": "<p>✨ New Arrivals - Shop Now</p>",
+            "icon": "star"
+          }
+        },
+        {
+          "type": "text-slide",
+          "settings": {
+            "content": "<p>💝 Easy Returns Within 14 Days</p>",
+            "icon": "gift"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

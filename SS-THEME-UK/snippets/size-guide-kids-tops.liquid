@@ -1,0 +1,221 @@
+<div class="sg-root">
+
+  <!-- TITLE -->
+  <h1 class="sg-main">Size Guide</h1>
+  <h2 class="sg-sub">Kids Tops</h2>
+
+
+  <!-- TABLE -->
+  <div class="sg-table-wrap">
+
+    <table class="sg-table">
+
+      <thead>
+        <tr class="sg-head">
+          <th class="sg-normal">Size</th>
+          <th class="sg-normal">2T</th>
+          <th class="sg-normal">S</th>
+          <th class="sg-normal">M</th>
+          <th class="sg-normal">L</th>
+          <th class="sg-normal">XL</th>
+          <th class="sg-normal">XXL</th>
+          <th class="sg-normal">13–14Y</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr class="sg-bust">
+          <td class="sg-normal">Chest</td>
+          <td class="sg-normal">56cm (22in)</td>
+          <td class="sg-normal">63cm (24.75in)</td>
+          <td class="sg-normal">70cm (27.5in)</td>
+          <td class="sg-normal">77cm (30.25in)</td>
+          <td class="sg-normal">84cm (33in)</td>
+          <td class="sg-normal">91cm (35.75in)</td>
+          <td class="sg-normal">98cm (38.5in)</td>
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- CONTENT -->
+  <div class="sg-content-wrap">
+
+    <div class="sg-grid">
+
+      <!-- TEXT -->
+      <div class="sg-text">
+
+        <h3 class="sg-title">How to Measure</h3>
+
+        <p class="sg-text-p">
+          To find the right fit, follow the steps below.
+        </p>
+
+        <h4 class="sg-title">Chest</h4>
+
+        <p class="sg-text-p">
+          Measure around the fullest part of the chest, keeping the tape level across the back.
+        </p>
+
+        <p class="sg-text-p">
+          If you are not sure about sizing, you have 14 days to try it at home and decide if it’s right.
+        </p>
+
+      </div>
+
+
+      <!-- IMAGE -->
+      <div class="sg-image">
+        <img src="https://cdn.shopify.com/s/files/1/0893/3435/0164/files/kids_chest.jpg?v=1777267549">
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<style>
+
+/* ROOT */
+.sg-root {
+  max-width:1200px;
+  margin:0 auto;
+  font-family:'Acumin Pro','Helvetica Neue',Arial,sans-serif;
+}
+
+/* TITLES */
+.sg-main { font-size:33px; margin-bottom:6px; }
+.sg-sub  { font-size:24px; margin-bottom:14px; }
+
+/* TABLE TEXT ONLY */
+.sg-normal {
+  text-transform:none !important;
+  font-size:13px;
+}
+
+/* TEXT SYSTEM */
+.sg-title {
+  font-size:24px;
+  font-weight:400;
+  letter-spacing:0.015em;
+  margin-bottom:0;
+}
+
+.sg-text-p {
+  font-size:16px;
+  line-height:1.45;
+  letter-spacing:0.015em;
+  color:#555;
+  margin-top:1.5px;
+}
+
+.sg-text-p:first-of-type {
+  color:#6A6A6A;
+}
+
+/* TEXT LAYOUT */
+.sg-text {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+.sg-text-p:last-of-type {
+  margin-top:auto;
+}
+
+/* TABLE */
+.sg-table-wrap {
+  overflow-x:auto;
+  margin-bottom:22px;
+}
+
+.sg-table {
+  width:100%;
+  min-width:720px;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+.sg-table th,
+.sg-table td {
+  padding:8px 10px;
+  white-space:nowrap;
+}
+
+/* CENTER VALUES */
+.sg-table th:not(:first-child),
+.sg-table td:not(:first-child) {
+  text-align:center;
+}
+
+.sg-head {
+  background:#8C8C8C;
+  color:#fff;
+}
+
+.sg-bust {
+  background:#EDEDED;
+}
+
+/* CONTENT */
+.sg-content-wrap {
+  max-width:900px;
+  margin:0 auto;
+}
+
+.sg-grid {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+}
+
+/* MOBILE */
+.sg-image { order:1; width:100%; }
+.sg-text  { order:2; }
+
+.sg-image img {
+  width:100%;
+  max-width:100%;
+  border-radius:0 !important;
+}
+
+/* DESKTOP */
+@media (min-width:768px) {
+
+  .sg-grid {
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+    align-items:stretch;
+  }
+
+  .sg-text {
+    order:1;
+    max-width:420px;
+  }
+
+  .sg-image {
+    order:2;
+    display:flex;
+    align-items:flex-end;
+  }
+
+  .sg-image img {
+    max-width:280px;
+  }
+
+}
+
+/* MOBILE TYPO */
+@media (max-width:767px) {
+  .sg-main { font-size:24px; }
+  .sg-sub  { font-size:19px; }
+}
+
+</style>

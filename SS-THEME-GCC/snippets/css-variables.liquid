@@ -1,0 +1,176 @@
+{%- style -%}
+    @font-face {
+      font-family: "Acumin Pro";
+      src: url('https://cdn.shopify.com/s/files/1/0788/4469/0661/files/acuminpro-light-webfont.woff2?v=1764600838') format("woff2"),
+           url('https://cdn.shopify.com/s/files/1/0788/4469/0661/files/acuminpro-light-webfont.woff?v=1764600837') format("woff");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Acumin Pro";
+      src: url('https://cdn.shopify.com/s/files/1/0788/4469/0661/files/Acumin-RPro.woff?v=1764600836') format("woff");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+    --typeHeaderPrimary: "Acumin Pro";
+    --typeHeaderFallback: sans-serif;
+    --typeHeaderSize: {{ settings.type_header_base_size | default: '32' | append: 'px' }};
+    --typeHeaderWeight: 300;
+    --typeHeaderLineHeight: {{ settings.type_header_line_height | default: 1.4 }};
+    --typeHeaderSpacing: -0.02em;
+    --letter-spacing-xxs: -0.04em;
+    --letter-spacing-xs: -0.02em;
+    --shopify-accelerated-checkout-button-border-radius: 0px;
+    --menu-font: var(--ss-font, "Acumin Pro"), sans-serif;
+    --menu-weight: 400;
+    --menu-color: #2B2B2B;
+
+    --typeH1Size: {{ settings.type_header_base_size | default: 32 | append: 'px' }};
+    --typeH2Size: {{ settings.type_header_base_size | default: 32 | times: 0.85 | round | append: 'px' }};
+    --typeH3Size: {{ settings.type_header_base_size | default: 32 | times: 0.65 | round | append: 'px' }};
+    --typeH1SizeHero: {{ settings.type_header_base_size | default: 32 | times: 1.45 | round | append: 'px' }};
+
+    --typeH1SizeMobile: {{ settings.type_header_base_size | default: 32 | times: 0.85 | round | at_most: 38 | append: 'px' }};
+    --typeH2SizeMobile: {{ settings.type_header_base_size | default: 32 | times: 0.73 | round | at_most: 32 | append: 'px' }};
+    --typeH3SizeMobile: {{ settings.type_header_base_size | default: 32 | times: 0.62 | round | at_most: 26 | append: 'px' }};
+
+    --typeBasePrimary: "Acumin Pro";
+    --typeBaseFallback: sans-serif;
+    --typeBaseSize: {{ settings.type_base_size | default: 16 | append: 'px' }};
+    --typeBaseWeight: 400;
+    --typeBaseSpacing: 0em;
+    --typeBaseLineHeight: {{ settings.type_base_line_height | default: 1.4 }};
+    --typeBaselineHeightMinus01: {{ settings.type_base_line_height | default: 1.4 | minus: 0.1 }};
+
+    --typeBodySize: {{ settings.type_base_size | default: 16 | append: 'px' }};
+    --typeBodySizeMobile: {{ settings.type_base_size | default: 16 | times: 0.92 | at_least: 12 | round | append: 'px' }};
+    --typeBodySmallSize: {{ settings.type_base_size | default: 16 | times: 0.85 | at_least: 12 | round | append: 'px' }};
+    --typeBodyExtraSmallSize: {{ settings.type_base_size | default: 16 | times: 0.7 | at_least: 12 | round | append: 'px' }};
+    --typeAccentSmallSize: {{ settings.type_base_size | default: 16 | times: 0.8 | at_least: 12 | round | append: 'px' }};
+
+    --typeHeroSubtitleSize: {{ settings.type_base_size | default: 16 | times: 1.1 | round | append: 'px' }};
+    --typeHeroTextSize: {{ settings.type_base_size | default: 16 | times: 1.3 | round | append: 'px' }};
+    --typeEnlargeTextSize: {{ settings.type_base_size | default: 16 | times: 1.3 | round | append: 'px' }};
+
+    --typeCollectionTitle: {{ settings.type_collection_size | append: 'px' }};
+    --typeCollectionTitleMobile: {{ settings.type_collection_size | times: 0.8 | round | append: 'px' }};
+    --typeUppercaseSpacing: 0.2em;
+
+    --iconWeight: {{ settings.icon_weight | default: '5px' }};
+    --iconLinecaps: {{ settings.icon_linecaps | default: 'miter' }};
+
+    {% if settings.button_style == 'round-slight' %}
+        --buttonRadius: 3px;
+    {% elsif settings.button_style == 'round' %}
+        --buttonRadius: 50px;
+    {% else %}
+        --buttonRadius: 0;
+    {% endif %}
+
+    --colorGridOverlayOpacity: {{ settings.collection_grid_opacity | divided_by: 100.0 }};
+    --colorAnnouncement: #11110F;
+    --colorAnnouncementText: #F4F3EE;
+
+    --colorBody: #FFFFFF;
+    --colorBodyAlpha05: {{ settings.color_body_bg | default: "#fff" | color_modify: 'alpha', 0.05 }};
+    --colorBodyDim: {{ settings.color_body_bg | default: "#fff" | color_darken: 5 }};
+    --colorBodyLightDim: {{ settings.color_body_bg | default: '#fff' | color_darken: 2 }};
+    --colorBodyMediumDim: {{ settings.color_body_bg | default: '#fff' | color_darken: 4 }};
+
+    --colorBorder: #BCB8B1;
+
+    --colorBtnPrimary: #11110F;
+    --colorBtnPrimaryLight: {{ "#11110F" | color_lighten: 10 }};
+    --colorBtnPrimaryDim: {{ "#11110F" | color_darken: 5 }};
+    --colorBtnPrimaryText: #F4F3EE;
+
+    --colorCartDot: #49494C;
+
+    --colorDrawers: #FFFFFF;
+    --colorDrawersDim: {{ "#FFFFFF" | color_darken: 3 }};
+    --colorDrawerBorder: #BCB8B1;
+    --colorDrawerText: #49494C;
+    --colorDrawerTextDark: {{ "#49494C" | color_darken: 15 }};
+    --colorDrawerButton: #11110F;
+    --colorDrawerButtonText: #F4F3EE;
+
+    --colorFooter: #11110F;
+    --colorFooterText: #F4F3EE;
+    --colorFooterTextAlpha01: #F4F3EE;
+
+    --colorGridOverlay: #11110F;
+    --colorGridOverlayOpacity: {{ settings.collection_grid_opacity | divided_by: 100.0 }};
+
+    --colorHeaderTextAlpha01: {{ "#49494C" | color_modify: 'alpha', 0.1 }};
+
+    --colorHeroText: #F4F3EE;
+
+    --colorSmallImageBg: #F4F3EE;
+    --colorLargeImageBg: #F4F3EE;
+
+    --colorImageOverlay: #11110F;
+    --colorImageOverlayOpacity: 0.35;
+    --colorImageOverlayTextShadow: 0;
+
+    --colorLink: #49494C;
+
+    --colorModalBg: {{ "#11110F" | color_modify: 'alpha', 0.6 }};
+
+    --colorNav: {{ settings.color_header | default: '#F2F0EB' }};
+    --colorNavDim: {{ settings.color_header | default: '#F2F0EB' | color_darken: 3 }};
+    --colorNavText: #2B2B2B;
+
+    --colorPrice: #11110F;
+
+    --colorSaleTag: #EC0000;
+    --colorSaleTagText: #F4F3EE;
+
+    --colorTextBody: #49494C;
+    --colorTextBodyAlpha015: {{ "#49494C" | color_modify: 'alpha', 0.15 }};
+    --colorTextBodyAlpha005: {{ "#49494C" | color_modify: 'alpha', 0.05 }};
+    --colorTextBodyAlpha008: {{ "#49494C" | color_modify: 'alpha', 0.08 }};
+    --colorTextSavings: #87846D;
+
+    --urlIcoSelect: url({{ 'ico-select.svg' | asset_url | split: '?' | first }});
+    --urlIcoSelectFooter: url({{ 'ico-select-footer.svg' | asset_url | split: '?' | first }});
+    --urlIcoSelectWhite: url({{ 'ico-select-white.svg' | asset_url | split: '?' | first }});
+
+    --grid-gutter: 17px;
+    --drawer-gutter: 20px;
+
+    --sizeChartMargin: 25px 0;
+    --sizeChartIconMargin: 5px;
+
+    --newsletterReminderPadding: 40px;
+
+    /*Shop Pay Installments*/
+    --color-body-text: #49494C;
+    --color-body: #FFFFFF;
+    --color-bg: #FFFFFF;
+    }
+
+    .placeholder-content {
+    background-image: linear-gradient(100deg, #F4F3EE 40%, {{ "#F4F3EE" | color_darken: 3 }} 63%, #F4F3EE 79%);
+    }
+
+  /* Express checkout wallet buttons (Shop Pay, Apple Pay, Google Pay, PayPal): sharp corners.
+     Set on the elements and on theme wrappers that otherwise inject a radius. */
+  shopify-accelerated-checkout,
+  shopify-accelerated-checkout-cart,
+  .element-button--shopify-payment-wrapper,
+  .additional-checkout-buttons,
+  .payment-buttons {
+    --shopify-accelerated-checkout-button-border-radius: 0px;
+    --element-button-radius: 0px;
+  }
+  .shopify-payment-button__button,
+  .shopify-payment-button__button--unbranded,
+  .additional-checkout-buttons [role="button"] {
+    border-radius: 0 !important;
+  }
+{%- endstyle -%}

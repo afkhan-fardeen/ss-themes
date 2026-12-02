@@ -1,0 +1,17 @@
+{%- comment -%}
+  SEO/perf: the two hard-coded homepage image preloads that lived here pointed at an old campaign
+  image (SS_March25_ByTomKahler...) that is no longer the hero, so they only wasted bandwidth and
+  delayed the real LCP image. The current first hero slide is now preloaded from
+  sections/ss-hero-slider.liquid, so it always matches what the homepage actually shows.
+{%- endcomment -%}
+
+<link rel="preload" href="{{ 'base.aio.min.css' | asset_url }}" as="style" onload="this.rel='stylesheet'">
+<link rel="preload" href="{{ 'swiper-bundle.min.css' | asset_url }}" as="style" onload="this.rel='stylesheet'">
+<link rel="preload" href="{{ 'splide.aio.min.css' | asset_url }}" as="style" onload="this.rel='stylesheet'">
+<link rel="preload" href="{{ 'section-marquees.aio.min.css' | asset_url }}" as="style" onload="this.rel='stylesheet'">
+
+<link rel="preload" as="script" href="{{ 'libs.min.js' | asset_url }}">
+
+
+
+<script src="{{ 'libs.min.js' | asset_url }}"></script>

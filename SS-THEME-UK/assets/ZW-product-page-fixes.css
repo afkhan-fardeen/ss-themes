@@ -1,0 +1,343 @@
+/**
+ * [ZW] Product Page UX Fixes
+ * Pages 45-53+ Audit Recommendations
+ */
+
+/* ============================================
+   Page 45: MOBILE - TITLE UNDER GALLERY
+   ============================================ */
+@media screen and (max-width: 749px) {
+  /* [ZW] Fix gallery scroll blocking page scroll */
+  .product__media-wrapper,
+  .main-product__media,
+  .product-grid__item--media {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  
+  /* Allow page to scroll normally */
+  /* body, html {
+    overflow: auto !important;
+    height: auto !important;
+  } */
+  
+  .product,
+  .prd-section-wrap {
+    overflow: visible !important;
+  }
+  
+  /* [ZW] Move mobile title AFTER gallery, BEFORE add to cart */
+  .prd-section-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  
+  /* Break product-grid so its children can be reordered */
+  .product-grid {
+    display: contents !important;
+  }
+  
+  /* Order 1: Gallery first */
+  .product-grid__item--media {
+    order: 1 !important;
+  }
+  
+  /* Order 2: Mobile title after gallery */
+  .mobile-prd-title {
+    display: block !important;
+    order: 2 !important;
+  }
+  
+  /* Order 3: Product info last (add to cart, etc) */
+  .product-grid__item--content {
+    order: 3 !important;
+  }
+}
+
+/* ============================================
+   Page 46: REVIEWS - SHOW PRECISE SCORE
+   ============================================ */
+.product__rating,
+.rating {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 10px 0 !important;
+}
+
+.rating__stars {
+  font-size: 16px !important;
+  color: #FFB800 !important;
+}
+
+/* [ZW] Show precise rating number */
+.rating__text,
+.rating__count {
+  font-size: 14px !important;
+  color: #666 !important;
+  font-weight: 600 !important;
+}
+
+.rating__text::before {
+  content: attr(data-rating) ' ' !important;
+  font-weight: 700 !important;
+  color: #000 !important;
+}
+
+/* ============================================
+   Page 47: PRICE - ALWAYS VISIBLE
+   Show price near Add to Cart button
+   ============================================ */
+.product-form__submit {
+  position: relative !important;
+}
+
+/* [ZW] Price badge in button on mobile */
+@media screen and (max-width: 749px) {
+  .product__info-wrapper .price {
+    position: sticky !important;
+    top: 60px !important;
+    background: white !important;
+    padding: 10px 0 !important;
+    z-index: 5 !important;
+    border-bottom: 2px solid #000 !important;
+    margin-bottom: 15px !important;
+  }
+  
+  .product__info-wrapper .price .price__regular {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+  }
+}
+
+/* Alternative: Show price in button */
+.product-form__submit[data-show-price]::before {
+  content: attr(data-price) ' - ' !important;
+  font-weight: 700 !important;
+  margin-right: 5px !important;
+}
+
+/* ============================================
+   Page 48: QUANTITY - MANUAL INPUT ENABLED
+   Audit only requires enabling manual typing - NO styling changes
+   ============================================ */
+.quantity__input {
+  pointer-events: auto !important;
+  cursor: text !important;
+  user-select: auto !important;
+  -webkit-user-select: auto !important;
+}
+
+/* ============================================
+   Pages 49-51: SIZE GUIDE IMPROVEMENTS
+   ============================================ */
+
+/* [ZW] Single size guide button */
+.product-form__input[type="button"][data-size-guide],
+.size-guide-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  color: #000 !important;
+  font-weight: 600 !important;
+  margin-top: 8px !important;
+}
+
+/* Hide duplicate "Find My Size" if exists */
+.product-form__input[href*="find-my-size"] {
+  display: none !important;
+}
+
+/* [ZW] Size guide in popup, not redirect */
+.size-guide-modal,
+.size-guide-popup {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(0,0,0,0.7) !important;
+  z-index: 9999 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+}
+
+.size-guide-modal.active {
+  display: flex !important;
+}
+
+.size-guide-content {
+  background: white !important;
+  max-width: 800px !important;
+  width: 100% !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  border-radius: 12px !important;
+  padding: 30px !important;
+  position: relative !important;
+}
+
+/* [ZW] Unit toggle (inches/cm) */
+.size-guide-units {
+  display: flex !important;
+  gap: 10px !important;
+  margin-bottom: 20px !important;
+  justify-content: center !important;
+}
+
+.size-guide-units button {
+  padding: 8px 20px !important;
+  border: 2px solid #ddd !important;
+  background: white !important;
+  cursor: pointer !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+}
+
+.size-guide-units button.active {
+  background: #000 !important;
+  color: white !important;
+  border-color: #000 !important;
+}
+
+/* ============================================
+   Page 52: DELIVERY & RETURNS INFO
+   ============================================ */
+.product-delivery-info,
+.product-shipping-info {
+  margin-top: 20px !important;
+  padding: 15px !important;
+  background: #f8f8f8 !important;
+  border-radius: 8px !important;
+}
+
+.delivery-info-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+.delivery-info-item:last-child {
+  margin-bottom: 0 !important;
+}
+
+.delivery-info-icon {
+  font-size: 20px !important;
+  flex-shrink: 0 !important;
+}
+
+.delivery-info-text {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.delivery-info-title {
+  font-weight: 700 !important;
+  margin-bottom: 4px !important;
+}
+
+/* ============================================
+   Page 53: ESTIMATED DELIVERY DATE
+   ============================================ */
+.estimated-delivery {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 15px !important;
+  background: #e8f5e9 !important;
+  border-left: 4px solid #28a745 !important;
+  border-radius: 4px !important;
+  margin-top: 15px !important;
+}
+
+.estimated-delivery__icon {
+  font-size: 24px !important;
+}
+
+.estimated-delivery__text {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #000 !important;
+}
+
+.estimated-delivery__date {
+  font-weight: 700 !important;
+  color: #28a745 !important;
+}
+
+/* ============================================
+   GENERAL PRODUCT PAGE IMPROVEMENTS
+   ============================================ */
+
+/* Better mobile spacing */
+@media screen and (max-width: 749px) {
+  .product__info-wrapper {
+    padding: 15px !important;
+  }
+  
+  .product-form {
+    padding-top: 0 !important;
+  }
+}
+
+/* Sticky Add to Cart on mobile */
+@media screen and (max-width: 749px) {
+  .product-form__submit-wrapper {
+    position: sticky !important;
+    bottom: 0 !important;
+    background: white !important;
+    padding: 15px !important;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1) !important;
+    z-index: 10 !important;
+    margin-left: -15px !important;
+    margin-right: -15px !important;
+  }
+  
+  .product-form__submit {
+    width: 100% !important;
+    min-height: 52px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+  }
+}
+
+/* Better touch targets */
+.product-form__input,
+fieldset label {
+  min-height: 44px !important;
+}
+
+/* Variant selector improvements - ONLY for non-swatch buttons */
+.product-form__input:not(.product-form__input--button-swatch) input[type="radio"] + label {
+  padding: 10px 16px !important;
+  border: 2px solid #ddd !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+}
+
+.product-form__input:not(.product-form__input--button-swatch) input[type="radio"]:checked + label {
+  border-color: #000 !important;
+  background: #000 !important;
+  color: white !important;
+}
+
+/* Remove borders from color swatches specifically */
+.button--swatch .product-option__label,
+.button--swatch label {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Smoother transitions */
+.product,
+.product__media,
+.product__info-wrapper {
+  transition: all 0.3s ease !important;
+}

@@ -1,0 +1,1091 @@
+{% assign sc_tag = '' %}
+{% for tag in product.tags %}
+  {% if tag contains 'sc-' %}
+    {% assign sc_tag = tag %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+
+{% if sc_tag != '' %}
+
+<style>
+/* ── Overlay ── */
+#sc-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17,17,15,0.4);
+  z-index: 9998;
+  pointer-events: none;
+}
+#sc-overlay.on {
+  display: block;
+  pointer-events: auto;
+}
+
+/* ── Drawer ── */
+#sc-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 30%;
+  min-width: 360px;
+  max-width: 480px;
+  height: 100%;
+  background: #F2F0EB;
+  z-index: 9999;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), visibility 0s 0.3s;
+  display: flex;
+  flex-direction: column;
+  box-shadow: none;
+}
+#sc-drawer.on {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), visibility 0s;
+}
+
+/* ── Quick shop z-index management ──
+   When SC drawer is closed: quick shop sits above everything.
+   When SC drawer is open:   drawer + overlay step above quick shop. */
+.modal--quick-shop {
+  z-index: 9999 !important;
+}
+body.sc-drawer-open .modal--quick-shop {
+  z-index: 9997 !important;
+}
+body.sc-drawer-open #sc-drawer {
+  z-index: 10000;
+}
+body.sc-drawer-open #sc-overlay {
+  z-index: 9999;
+}
+
+/* ── Scroll lock via class (avoids inline style conflicts with quick shop) ── */
+body.sc-drawer-open {
+  overflow: hidden;
+}
+
+/* ── Brand: Sand surface, Granite text, Willow for quiet labels, Acumin Pro, sharp corners ── */
+#sc-drawer, #sc-drawer * { font-family: var(--ss-font, 'Acumin Pro'), Helvetica, Arial, sans-serif; border-radius: 0; }
+
+/* ── Header ── */
+#sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  flex-shrink: 0;
+}
+#sc-title {
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: var(--letter-spacing-xxs, -0.04em);
+  line-height: 1.1;
+  text-transform: none;
+  color: #2B2B2B;
+}
+#sc-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #2B2B2B;
+  opacity: .7;
+  line-height: 1;
+  padding: 0;
+  transition: opacity .15s;
+}
+#sc-close:hover, #sc-close:focus-visible { opacity: 1; }
+
+/* ── Body ── */
+#sc-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Unit toggle ── */
+#sc-toggle {
+  display: flex;
+  background: rgba(196, 189, 180, 0.35);
+  width: fit-content;
+  flex-shrink: 0;
+}
+.sc-ubtn {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  color: #2B2B2B;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.sc-ubtn.sc-on { background: #11110F; color: #F2F0EB; }
+
+/* ── Block ── */
+.sc-block { display: flex; flex-direction: column; gap: 14px; }
+.sc-cat {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: #2B2B2B;
+  margin: 0;
+}
+.sc-note {
+  font-size: 13px;
+  font-weight: 400;
+  color: #2B2B2B;
+  line-height: 1.6;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* ── Table ── */
+.sc-tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sc-tbl { border-collapse: collapse; width: 100%; background: #fff; }
+.sc-tbl thead th {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: rgba(43, 43, 43, 0.7);
+  text-align: start;
+  padding: 12px 14px;
+  background: #fff;
+  border-bottom: 1px solid #E4E0D8;
+  white-space: nowrap;
+}
+.sc-tbl tbody tr { border-bottom: 1px solid #EEEBE4; }
+.sc-tbl tbody tr:last-child { border-bottom: none; }
+.sc-tbl tbody tr:nth-child(even) { background: transparent; }
+.sc-tbl tbody td { padding: 13px 14px; text-align: start; white-space: nowrap; }
+.sc-size { font-size: 14px; font-weight: 400; color: #2B2B2B; min-width: 52px; }
+.sc-tbl tbody td:not(.sc-size) { font-size: 14px; font-weight: 300; color: #2B2B2B; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+.sc-cm { display: inline; }
+.sc-in { display: none; }
+
+/* ── How to measure ── */
+.sc-how {
+  background: #fff;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sc-how-t {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: #2B2B2B;
+  margin: 0 0 4px;
+}
+.sc-how-intro { font-size: 13px; font-weight: 400; color: #2B2B2B; line-height: 1.6; margin: 0 0 6px; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+.sc-how-l { font-size: 13px; font-weight: 400; color: #2B2B2B; margin: 6px 0 0; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+.sc-how-d { font-size: 13px; font-weight: 300; color: #2B2B2B; line-height: 1.65; margin: 0; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+
+/* ── Image ── */
+.sc-img-wrap { overflow: hidden; background: #fff; }
+.sc-img { width: 100%; display: block; }
+
+/* ── Bra table ── */
+.sc-tbl-bra { min-width: 480px; }
+.sc-bra-header {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: #F2F0EB !important;
+  background: #11110F !important;
+  text-align: center !important;
+  padding: 10px 12px !important;
+  border-bottom: 0 !important;
+}
+.sc-bra-band-th {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: rgba(43, 43, 43, 0.7) !important;
+  text-align: start !important;
+  padding: 10px 12px !important;
+  background: #F2F0EB !important;
+  white-space: nowrap;
+  min-width: 80px;
+}
+.sc-tbl-bra thead tr:nth-child(2) th {
+  font-size: 12px;
+  font-weight: 400;
+  color: #2B2B2B;
+  text-align: center;
+  padding: 10px 6px;
+  background: #fff;
+  border-bottom: 1px solid #E4E0D8;
+}
+.sc-tbl-bra thead tr:nth-child(2) th .sc-cm { display: inline; }
+.sc-tbl-bra thead tr:nth-child(2) th .sc-in { display: none; }
+.sc-band {
+  font-size: 12px;
+  font-weight: 400;
+  color: #2B2B2B;
+  text-align: start;
+  padding: 11px 12px !important;
+  white-space: nowrap;
+  background: #F2F0EB;
+}
+.sc-band .sc-cm { display: inline; }
+.sc-band .sc-in { display: none; }
+.sc-sz { font-size: 14px; font-weight: 400; color: #2B2B2B; text-align: center !important; padding: 11px 6px !important; }
+.sc-empty { text-align: center !important; color: #C4BDB4; font-size: 12px; padding: 11px 6px !important; }
+
+/* ── Dress tables ── */
+.sc-tbl-dress { min-width: 320px; }
+.sc-dress-label {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: rgba(43, 43, 43, 0.7) !important;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid #E4E0D8;
+  white-space: nowrap;
+  background: #F2F0EB;
+}
+.sc-tbl-dress thead th:not(.sc-dress-label) {
+  font-size: 13px;
+  font-weight: 400;
+  color: #2B2B2B;
+  text-align: center;
+  padding: 12px 10px;
+  border-bottom: 1px solid #E4E0D8;
+}
+.sc-dress-row {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  color: rgba(43, 43, 43, 0.7) !important;
+  white-space: nowrap;
+  background: #F2F0EB;
+  padding: 12px 14px !important;
+  min-width: 120px;
+}
+.sc-tbl-dress tbody td:not(.sc-dress-row) {
+  font-size: 13px;
+  font-weight: 300;
+  color: #2B2B2B;
+  text-align: center;
+  padding: 12px 10px !important;
+}
+.sc-tbl-dress tbody tr:nth-child(even) { background: transparent; }
+
+.sc-note { font-size: 14px; color: #2B2B2B; }
+
+html[dir="rtl"] #sc-drawer * { letter-spacing: 0 !important; }
+
+/* ── Mobile ── */
+@media (max-width: 749px) {
+  #sc-drawer { width: 100vw; min-width: unset; max-width: none; }
+  #sc-head { padding: 16px 20px; }
+  #sc-body { padding: 4px 20px 28px; }
+  .sc-img { width: 55%; margin: 0 auto; display: block; }
+}
+</style>
+
+<div id="sc-overlay"></div>
+
+<div id="sc-drawer">
+  <div id="sc-head">
+    <span id="sc-title">{{ 'ss.size_chart.title' | t }}</span>
+    <button id="sc-close" type="button" aria-label="{{ 'ss.size_chart.close' | t }}">&#x2715;</button>
+  </div>
+  <div id="sc-body">
+
+    <div id="sc-toggle">
+      <button class="sc-ubtn sc-on" data-unit="cm">{{ 'ss.size_chart.unit_cm_btn' | t }}</button>
+      <button class="sc-ubtn" data-unit="in">{{ 'ss.size_chart.unit_in_btn' | t }}</button>
+    </div>
+
+    {% if sc_tag == 'sc-mens-tops' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.mens_tops' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_relaxed' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.chest' | t }}</th></tr></thead>
+          <tbody>
+            <tr><td class="sc-size">XS</td><td><span class="sc-cm">85–91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">34–36 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">S</td><td><span class="sc-cm">91–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">36–38 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">M</td><td><span class="sc-cm">97–102 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">38–40 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">L</td><td><span class="sc-cm">102–107 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40–42 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XL</td><td><span class="sc-cm">107–112 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42–44 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXL</td><td><span class="sc-cm">112–117 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44–46 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXXL</td><td><span class="sc-cm">117–122 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">46–48 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_men' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/mens_chest-gcc.webp?v=1781162915" alt="How to measure chest" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-mens-bottoms' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.mens_bottoms' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_relaxed' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.waist' | t }}</th></tr></thead>
+          <tbody>
+            <tr><td class="sc-size">XS</td><td><span class="sc-cm">65–71 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26–28 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">S</td><td><span class="sc-cm">71–76 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">28–30 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">M</td><td><span class="sc-cm">76–81 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">30–32 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">L</td><td><span class="sc-cm">81–86 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">32–34 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XL</td><td><span class="sc-cm">86–91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">34–36 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXL</td><td><span class="sc-cm">91–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">36–38 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXXL</td><td><span class="sc-cm">97–102 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">38–40 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.waist' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_waist_snug' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/mens_waist.jpg?v=1781680994" alt="How to measure waist" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-tops' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.womens_tops' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_athletic' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.bust' | t }}</th></tr></thead>
+          <tbody>
+            <tr><td class="sc-size">XS</td><td><span class="sc-cm">81–86 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">32–34 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">S</td><td><span class="sc-cm">86–91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">34–36 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">M</td><td><span class="sc-cm">91–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">36–38 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">L</td><td><span class="sc-cm">97–102 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">38–40 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XL</td><td><span class="sc-cm">102–107 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40–42 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXL</td><td><span class="sc-cm">107–112 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42–44 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXXL</td><td><span class="sc-cm">112–117 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44–46 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.bust_chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_women' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/womens_chest.webp?v=1781673070" alt="How to measure bust" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-bra' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.womens_bras' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_bra' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-bra">
+          <thead>
+            <tr>
+              <th colspan="7" class="sc-bra-header">{{ 'ss.size_chart.bra_header' | t }}</th>
+            </tr>
+            <tr>
+              <th class="sc-bra-band-th">{{ 'ss.size_chart.bra_band' | t }}</th>
+              <th><span class="sc-cm">79–82 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">31–32 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+              <th><span class="sc-cm">84–87 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">33–34 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+              <th><span class="sc-cm">89–92 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">35–36 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+              <th><span class="sc-cm">94–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">37–38 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+              <th><span class="sc-cm">99–102 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">39–40 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+              <th><span class="sc-cm">104–107 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">41–42 {{ 'ss.size_chart.unit_in' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">63–67 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25–26 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-empty">—</td><td class="sc-sz">XS</td><td class="sc-sz">S</td>
+              <td class="sc-sz">M</td><td class="sc-sz">L</td><td class="sc-sz">XL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">68–72 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27–28 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-empty">—</td><td class="sc-sz">XS</td><td class="sc-sz">S</td>
+              <td class="sc-sz">M</td><td class="sc-sz">L</td><td class="sc-sz">XL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">73–77 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">29–30 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-sz">XS</td><td class="sc-sz">XS</td><td class="sc-sz">S</td>
+              <td class="sc-sz">M</td><td class="sc-sz">L</td><td class="sc-sz">XL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">78–82 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">31–32 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-sz">XS</td><td class="sc-sz">S</td><td class="sc-sz">S</td>
+              <td class="sc-sz">M</td><td class="sc-sz">L</td><td class="sc-sz">XL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">83–87 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">33–34 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-sz">XS</td><td class="sc-sz">S</td><td class="sc-sz">M</td>
+              <td class="sc-sz">M</td><td class="sc-sz">L</td><td class="sc-sz">XL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">88–92 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">35–36 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-empty">—</td><td class="sc-sz">M</td><td class="sc-sz">L</td>
+              <td class="sc-sz">L</td><td class="sc-sz">XL</td><td class="sc-sz">XXL</td>
+            </tr>
+            <tr>
+              <td class="sc-band"><span class="sc-cm">93–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">37–38 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td class="sc-empty">—</td><td class="sc-empty">—</td><td class="sc-empty">—</td>
+              <td class="sc-sz">XL</td><td class="sc-sz">XL</td><td class="sc-sz">XXL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.underbust' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_underbust' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.bust_chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_women' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/bra_top.webp?v=1781673164" alt="How to measure bust" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-bottoms' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.womens_bottoms' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_athletic' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.waist' | t }}</th><th>{{ 'ss.size_chart.hip' | t }}</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="sc-size">XS</td>
+              <td><span class="sc-cm">64–69 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25–27 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">86–91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">34–36 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">S</td>
+              <td><span class="sc-cm">69–71 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27–28 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">91–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">36–38 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">M</td>
+              <td><span class="sc-cm">71–76 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">28–30 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">97–102 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">38–40 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">L</td>
+              <td><span class="sc-cm">76–81 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">30–32 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">102–107 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40–42 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">XL</td>
+              <td><span class="sc-cm">81–86 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">32–34 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">107–112 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42–44 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">XXL</td>
+              <td><span class="sc-cm">86–91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">34–36 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">112–117 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44–46 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-size">XXXL</td>
+              <td><span class="sc-cm">91–97 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">36–38 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">117–122 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">46–48 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.waist' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_waist_narrow' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hip' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hip' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/womens_hips.jpg?v=1781679841" alt="How to measure waist and hip" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-kids-tops' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.kids_tops' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_kids' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.chest' | t }}</th></tr></thead>
+          <tbody>
+            <tr><td class="sc-size">2T</td><td><span class="sc-cm">56 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">S</td><td><span class="sc-cm">63 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">M</td><td><span class="sc-cm">70 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">L</td><td><span class="sc-cm">77 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">30 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XL</td><td><span class="sc-cm">84 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">33 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXL</td><td><span class="sc-cm">91 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">35 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">13–14Y</td><td><span class="sc-cm">98 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">38 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro_2' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_women' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/kids_chest.webp?v=1781687535" alt="How to measure kids chest" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-kids-bottoms' %}
+    <div class="sc-block">
+      <p class="sc-cat">{{ 'ss.size_chart.kids_bottoms' | t }}</p>
+      <p class="sc-note">{{ 'ss.size_chart.note_kids' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl">
+          <thead><tr><th>{{ 'ss.size_chart.size' | t }}</th><th>{{ 'ss.size_chart.waist' | t }}</th></tr></thead>
+          <tbody>
+            <tr><td class="sc-size">XS</td><td><span class="sc-cm">41 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">16 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">S</td><td><span class="sc-cm">48 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">18 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">M</td><td><span class="sc-cm">55 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">21 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">L</td><td><span class="sc-cm">62 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XL</td><td><span class="sc-cm">69 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">XXL</td><td><span class="sc-cm">76 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">29 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+            <tr><td class="sc-size">13–14Y</td><td><span class="sc-cm">83 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">32 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.how_intro_2' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.waist' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_waist_snug_2' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/kids_waist.webp?v=1781687573" alt="How to measure kids waist" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-oxbow' %}
+    <div class="sc-block">
+      <p class="sc-cat">Oxbow Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS/S</th><th>M/L</th><th>XL/XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">19 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">7 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">19.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">7 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">20.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">53 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">20 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">57 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">61 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">75 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">29 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">79 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">31 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">83 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">32 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_length' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/oxbow.png?v=1781685969" alt="Oxbow Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-cult-maxi' %}
+    <div class="sc-block">
+      <p class="sc-cat">The Cult Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.center_front_length' | t }}</td>
+              <td><span class="sc-cm">137.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">54 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">147.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">58 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">150.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">59 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">34.9 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">13 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">35.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">14 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">36.1 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">14 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">36.7 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">14 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">37.3 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">14 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">37.9 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">14 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">49 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">19 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">51.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">20 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">54 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">21 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">56.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">59 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">61.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">124.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">49 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">127 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">50 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">129.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">51 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">132 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">52 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">134.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">53 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">137 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">53 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.center_front_length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_center_front' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/cult-maxi.png?v=1781686382" alt="The Cult Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-kiss-maxi' %}
+    <div class="sc-block">
+      <p class="sc-cat">Kiss Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td>
+              <td><span class="sc-cm">137.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">54 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">147.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">58 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">150.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">59 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">58.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">60 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">61.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">62.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">63.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">64.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">57 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">59.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">62 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">64.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">67 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">69.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">103.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">106 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">41 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">108.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">111 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">43 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">113.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">116 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">45 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_length' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/kiss-maxi.png?v=1781687082" alt="Kiss Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-elizabeth' %}
+    <div class="sc-block">
+      <p class="sc-cat">Elizabeth Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td>
+              <td><span class="sc-cm">137.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">54 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">147.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">58 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">150.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">59 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">64.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">66 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">67.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">68.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">69.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">70.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">57.1 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">59.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">61.9 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">64.3 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 3/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">66.7 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">69.1 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">103.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">106 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">41 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">108.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">110.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">43 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">113.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">115.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">45 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_length' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/elizabeth.png?v=1781687460" alt="Elizabeth Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-ivy-maxi' %}
+    <div class="sc-block">
+      <p class="sc-cat">Ivy Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td><td colspan="6" style="text-align:center;font-size:11px;color: rgba(43, 43, 43, 0.7);">{{ 'ss.size_chart.see_image' | t }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/ivy-maxi.png?v=1781682371" alt="Ivy Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-sloane-maxi' %}
+    <div class="sc-block">
+      <p class="sc-cat">Sloane Maxi Dress</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td>
+              <td><span class="sc-cm">137.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">54 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">147.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">58 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">150.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">59 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">21.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">8 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">22 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">8 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">22.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">8 7/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">23 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">9 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">23.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">9 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">24 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">9 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">49 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">19 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">51.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">20 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">53.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">21 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">56.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">22 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">58.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">23 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">61 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">24 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">103.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">105.9 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">41 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">108.3 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42 5/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">110.7 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">43 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">113.1 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">115.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">45 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_length' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/sloane-maxi.png?v=1781695728" alt="Sloane Maxi Dress measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+    {% if sc_tag == 'sc-womens-sloane-34' %}
+    <div class="sc-block">
+      <p class="sc-cat">Sloane Three Quarter Sleeve Maxi</p>
+      <p class="sc-note">{{ 'ss.size_chart.garment_note' | t }}</p>
+      <div class="sc-tscroll">
+        <table class="sc-tbl sc-tbl-dress">
+          <thead>
+            <tr>
+              <th class="sc-dress-label">{{ 'ss.size_chart.size' | t }}</th>
+              <th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.length' | t }}</td>
+              <td><span class="sc-cm">137.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">54 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">140 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">55 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">142.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">56 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">145.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">57 1/8 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">147.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">58 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">150.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">59 1/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.shoulder_sleeve' | t }}</td>
+              <td><span class="sc-cm">29 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">11 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">29.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">11 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">30 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">12 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">30.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">12 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">31 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">12 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">31.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">12 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.chest' | t }}</td>
+              <td><span class="sc-cm">64.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">25 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">67 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">26 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">69.4 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">27 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">71.8 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">28 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">74.2 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">29 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">76.6 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">30 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+            <tr>
+              <td class="sc-dress-row">{{ 'ss.size_chart.hem' | t }}</td>
+              <td><span class="sc-cm">103.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">40 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">105.9 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">41 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">108.3 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">42 3/4 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">110.7 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">43 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">113.1 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">44 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+              <td><span class="sc-cm">115.5 {{ 'ss.size_chart.unit_cm' | t }}</span><span class="sc-in">45 1/2 {{ 'ss.size_chart.unit_in' | t }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sc-how">
+        <p class="sc-how-t">{{ 'ss.size_chart.how_to' | t }}</p>
+        <p class="sc-how-intro">{{ 'ss.size_chart.garment_note_flat' | t }}</p>
+        <p class="sc-how-l">{{ 'ss.size_chart.length' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_length' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.shoulder_sleeve' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_sleeve' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.chest' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_chest_across' | t }}</p>
+        <p class="sc-how-l" style="margin-top:8px">{{ 'ss.size_chart.hem' | t }}</p>
+        <p class="sc-how-d">{{ 'ss.size_chart.how_hem' | t }}</p>
+      </div>
+      <div class="sc-img-wrap">
+        <img src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/sloane-3-4.png?v=1781695494" alt="Sloane Three Quarter Sleeve Maxi measurements" class="sc-img" loading="lazy">
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<button id="sc-trigger" type="button" style="display:none" aria-hidden="true"></button>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var trigger = document.getElementById('sc-trigger');
+  var drawer  = document.getElementById('sc-drawer');
+  var overlay = document.getElementById('sc-overlay');
+  var closeBtn = document.getElementById('sc-close');
+  if (!drawer) return;
+
+  function openD() {
+    drawer.classList.add('on');
+    overlay.classList.add('on');
+    document.body.classList.add('sc-drawer-open');
+  }
+  function closeD() {
+    drawer.classList.remove('on');
+    overlay.classList.remove('on');
+    document.body.classList.remove('sc-drawer-open');
+  }
+  if (trigger)  trigger.addEventListener('click', openD);
+  if (closeBtn) closeBtn.addEventListener('click', closeD);
+  if (overlay)  overlay.addEventListener('click', closeD);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeD(); });
+
+  /* ── Units: remember the choice ── */
+  function setUnit(unit) {
+    document.querySelectorAll('.sc-ubtn').forEach(function(b) {
+      b.classList.toggle('sc-on', b.getAttribute('data-unit') === unit);
+    });
+    document.querySelectorAll('.sc-cm').forEach(function(el) { el.style.display = unit === 'cm' ? 'inline' : 'none'; });
+    document.querySelectorAll('.sc-in').forEach(function(el) { el.style.display = unit === 'in' ? 'inline' : 'none'; });
+  }
+  document.querySelectorAll('.sc-ubtn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var unit = this.getAttribute('data-unit');
+      setUnit(unit);
+      try { localStorage.setItem('ssSizeUnit', unit); } catch (e) {}
+    });
+  });
+  var saved = 'cm';
+  try { saved = localStorage.getItem('ssSizeUnit') === 'in' ? 'in' : 'cm'; } catch (e) {}
+  setUnit(saved);
+});
+</script>
+
+{% endif %}

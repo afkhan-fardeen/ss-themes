@@ -1,0 +1,134 @@
+{%- comment -%}
+  render 'newsletter-form',
+    namespace: 'Newsletter',
+    class: 'newsletter-form',
+    js_class: 'js-newsletter-form',
+    submit_button_text: 'theme.newsletter.submit',
+    submit_button_style: 'text'
+  ###
+  Accepts:
+  - namespace {String} - an unique id for the form fields.
+  - js_class? {String} - JS selector class
+  - submit_button_text {String} - Submit button text
+  Usage:
+  {% render 'newsletter-form' %}
+{%- endcomment -%}
+{%- liquid
+  assign class = 'newsletter-form ' | append: js_class
+  assign namespace = namespace | default: 'Newsletter'
+  assign submit_button_text_default = 'theme.newsletter.button_label' | t
+  assign submit_button_text = submit_button_text | default: submit_button_text_default
+-%}
+{%- form 'customer', id: namespace, class: class -%}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+  <input type="hidden" name="contact[accepts_marketing]" value="1">
+  <div class="newsletter__controls">
+    
+    {%- comment -%} Name fields row {%- endcomment -%}
+    {% comment %} <div class="newsletter__name-fields">
+      {%-
+        liquid
+        assign first_name_label = 'Enter your first name'
+        assign first_name_placeholder = 'Enter your first name'
+        capture first_name_attr
+          echo 'autocapitalize="words" '
+          echo 'autocomplete="given-name" '
+        endcapture
+        if form.errors
+          assign first_name_message = form.errors.translated_fields.first_name | capitalize | append: ' ' | append: form.errors.messages.first_name
+          assign first_name_has_error = true
+        endif
+        assign first_name_id = 'NewsletterFirstName--' | append: section.id
+        render 'text-input', id: first_name_id, label: first_name_label, type: 'text', name: 'contact[first_name]', placeholder: first_name_placeholder, attr: first_name_attr, message: first_name_message, has_error: first_name_has_error, value: form.first_name, hide_label: true, class: 'newsletter__field newsletter__field--first-name', required: false
+      -%}
+      
+      {%-
+        liquid
+        assign last_name_label = 'Enter your last name'
+        assign last_name_placeholder = 'Enter your last name'
+        capture last_name_attr
+          echo 'autocapitalize="words" '
+          echo 'autocomplete="family-name" '
+        endcapture
+        if form.errors
+          assign last_name_message = form.errors.translated_fields.last_name | capitalize | append: ' ' | append: form.errors.messages.last_name
+          assign last_name_has_error = true
+        endif
+        assign last_name_id = 'NewsletterLastName--' | append: section.id
+        render 'text-input', id: last_name_id, label: last_name_label, type: 'text', name: 'contact[last_name]', placeholder: last_name_placeholder, attr: last_name_attr, message: last_name_message, has_error: last_name_has_error, value: form.last_name, hide_label: true, class: 'newsletter__field newsletter__field--last-name', required: false
+      -%}
+    </div> {% endcomment %}
+
+    {%- comment -%} Email field {%- endcomment -%}
+    <div class="newsletter__email-field">
+      {%-
+        liquid
+        assign email_label = 'Your email address'
+        assign email_placeholder = 'Your email address*'
+        capture email_attr
+          echo 'aria-required="true" '
+          echo 'autocapitalize="off" '
+          echo 'autocomplete="email" '
+          if form.errors
+            echo 'autofocus '
+          endif
+        endcapture
+        if form.errors
+          assign email_message = form.errors.translated_fields.email | capitalize | append: ' ' | append: form.errors.messages.email
+          assign email_has_error = true
+        elsif form.posted_successfully?
+          assign email_message = 'theme.newsletter.success' | t
+        endif
+        assign email_id = 'NewsletterForm--' | append: section.id
+        render 'text-input', id: email_id, label: email_label, type: 'email', name: 'contact[email]', placeholder: email_placeholder, attr: email_attr, message: email_message, has_error: email_has_error, required: true, value: form.email, hide_label: true, class: 'newsletter__field newsletter__field--email'
+      -%}
+    </div>
+
+    {%- comment -%} Terms and Subscribe button row {%- endcomment -%}
+    <div class="newsletter__bottom-row">
+      {% if settings.show_newsletter_form_terms %}
+        {%- assign terms_text = settings.newsletter_form_terms | replace: '<p>', '' | replace: '</p>', '' -%}
+        <div class="newsletter__terms">
+          <div class="checkbox checkbox--plain">
+            <input type="checkbox" name="terms" required id="Terms-Conditions-{{- section.id -}}">
+            <label for="Terms-Conditions-{{- section.id -}}">
+              I consent to receive digital communication in accordance with the <a href="/pages/privacy-policy" class="newsletter__privacy-link">privacy policy</a>
+            </label>
+          </div>
+        </div>
+      {% else %}
+        <div class="newsletter__terms">
+          <div class="checkbox checkbox--plain">
+            <input type="checkbox" name="terms" required id="Terms-Conditions-{{- section.id -}}">
+            <label for="Terms-Conditions-{{- section.id -}}">
+              I consent to receive digital communication in accordance with the <a href="/pages/privacy-policy" class="newsletter__privacy-link">privacy policy</a>
+            </label>
+          </div>
+        </div>
+      {% endif %}
+      
+      <button type="submit" class="button-reset newsletter__button" id="Subscribe-{{- section.id -}}" name="commit" aria-label="{{- submit_button_text -}}">
+        {{- submit_button_text -}}
+      </button>
+    </div>
+    {% style %}
+    .footer_mobile_cta{
+      display:none;
+    }
+    @media screen and (max-width:750px){
+          .footer_mobile_cta{
+      display:block !important;
+      padding-top: 13px;
+    }
+    span.botomsdr {
+    font-size: 9px;
+}
+.cta_img_set {
+    display: none;
+}
+    }
+    {% endstyle %}
+    <span class="botomsdr">By submitting your email address, you agree to receive emails from seissense, to seissense processing your personal data for marketing purposes</span>
+     <img  loading="lazy"  class="footer_mobile_cta" class="payment-custom-icons" src="https://cdn.shopify.com/s/files/1/0893/3435/0164/files/Group_240670.svg?v=1774691413">
+  </div>
+{%- endform -%}

@@ -1,0 +1,62 @@
+{%- comment -%}
+  SEO: Organization (every page) + WebSite/SearchAction (homepage) structured data for gcc.seissense.com.
+  Mirrors the block in the UK theme's sections/header.liquid so both stores describe the same brand.
+  Only filled-in social profiles are output. The sibling store is listed in sameAs.
+{%- endcomment -%}
+{%- comment -%}
+  The brand profiles are fixed here on purpose: on the live Arabic pages the theme's social settings
+  returned other accounts' links (a different Facebook/Instagram/TikTok/YouTube), so settings are not used.
+  Edit this list if a profile changes.
+{%- endcomment -%}
+{%- assign same_as_raw = 'https://www.facebook.com/profile.php?id=61575972722132|https://www.instagram.com/weareseissense/|https://www.tiktok.com/@weareseissense|https://www.youtube.com/@weareseissense' -%}
+{%- assign same_as_list = same_as_raw | split: '|' -%}
+{%- assign same_as_first = true -%}
+{%- assign org_logo_url = '' -%}
+{%- if shop.brand.logo -%}
+  {%- assign org_logo_url = shop.brand.logo | image_url: width: 600 -%}
+  {%- assign org_logo_prefix = org_logo_url | slice: 0, 2 -%}
+  {%- if org_logo_prefix == '//' -%}
+    {%- assign org_logo_url = 'https:' | append: org_logo_url -%}
+  {%- endif -%}
+{%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": {{ request.origin | append: '/#organization' | json }},
+  "name": {{ shop.name | json }},
+  "url": {{ request.origin | json }},
+  {%- if org_logo_url != blank -%}
+  "logo": {{ org_logo_url | json }},
+  {%- endif -%}
+  "sameAs": [
+    {%- for same_as_link in same_as_list -%}
+      {%- if same_as_link != blank -%}
+        {%- unless same_as_first -%},{%- endunless -%}
+        {{ same_as_link | json }}
+        {%- assign same_as_first = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- unless same_as_first -%},{%- endunless -%}
+    "https://seissense.com"
+  ]
+}
+</script>
+{%- if request.page_type == 'index' -%}
+  {%- assign search_target = request.origin | append: routes.search_url | append: '?q={search_term_string}' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": {{ request.origin | append: '/#website' | json }},
+    "name": {{ shop.name | json }},
+    "url": {{ request.origin | json }},
+    "publisher": { "@id": {{ request.origin | append: '/#organization' | json }} },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {{ search_target | json }},
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+{%- endif -%}

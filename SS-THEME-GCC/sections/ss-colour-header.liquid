@@ -1,0 +1,458 @@
+{%- liquid
+  # The six colour links (brand palette swatches)
+  assign colour_handles = 'sand,granite,willow,driftwood,glacier,charcoal' | split: ','
+  assign colour_hexes = '#F2F0EB,#2B2B2B,#87846D,#C4BDB4,#E1E8EC,#11110F' | split: ','
+
+  # Current colour: the collection itself, else Shopify's active colour filter
+  assign current_colour = ''
+  if colour_handles contains collection.handle
+    assign current_colour = collection.handle
+  else
+    for f in collection.filters
+      if f.param_name contains 'option.colo'
+        for v in f.active_values
+          if current_colour == ''
+            assign current_colour = v.value | downcase
+          endif
+        endfor
+      endif
+    endfor
+  endif
+
+  # Current gender: the active Product type filter (Women or Men); empty means All
+  assign current_gender = ''
+  for f in collection.filters
+    if f.param_name == 'filter.p.product_type'
+      for v in f.active_values
+        if v.value == 'Women' or v.value == 'Men'
+          assign current_gender = v.value
+        endif
+      endfor
+    endif
+  endfor
+  assign colour_param = current_colour | capitalize
+
+  assign lbl_all = 'ss.colour_section.all' | t
+  if lbl_all contains 'ranslation missing'
+    assign lbl_all = 'All'
+  endif
+  assign lbl_women = 'ss.colour_section.women' | t
+  if lbl_women contains 'ranslation missing'
+    assign lbl_women = 'Women'
+  endif
+  assign lbl_men = 'ss.colour_section.men' | t
+  if lbl_men contains 'ranslation missing'
+    assign lbl_men = 'Men'
+  endif
+
+  # Plain-English fallback so a missing locale never shows "Translation missing"
+  assign lbl_title = 'ss.colour_page.title' | t
+  if lbl_title contains 'ranslation missing'
+    assign lbl_title = 'Shop by Color'
+  endif
+  assign lbl_more = 'ss.colour_page.learn_more' | t
+  if lbl_more contains 'ranslation missing'
+    assign lbl_more = 'Learn more about our core six colours'
+  endif
+  assign lbl_desc = 'ss.colour_page.description' | t
+  if lbl_desc contains 'ranslation missing'
+    assign lbl_desc = 'Our core six colours are made to work together, season after season. Choose a shade and see every style in it.'
+  endif
+-%}
+
+<style>
+  /* Colour pages: products show image, title and price only; no filter / sort bar */
+  .collection-filter { display: none !important; }
+  .collection-grid__wrapper .grid-product__colors,
+  .collection-grid__wrapper .grid-product__vendor,
+  .collection-grid__wrapper .grid-product__tag,
+  .collection-grid__wrapper .quick-product__btn,
+  .collection-grid__wrapper .grid-product__price--original,
+  .collection-grid__wrapper .grid-product__price--savings,
+  .collection-grid__wrapper .grid-product__colour-count {
+    display: none !important;
+  }
+  /* Globo Color Swatch app: swatch list, dropdowns and its quick-add button on each card */
+  .collection-grid__wrapper .swatches-globo,
+  .collection-grid__wrapper .swatches-globo--list,
+  .collection-grid__wrapper [class*="swatches-globo"],
+  .collection-grid__wrapper [class*="globo-swatch-list"],
+  .collection-grid__wrapper .swatch--gl,
+  .collection-grid__wrapper .ul-swatches-list,
+  .collection-grid__wrapper .globo-collection-swatch-price,
+  .collection-grid__wrapper button.quick-add__button-new-gcs,
+  .grid-product [class*="gcw-"],
+  .grid-product [class*="globocolorswatch"] {
+    display: none !important;
+  }
+
+  #ss-colour-header-{{ section.id }} {
+    background: #FFFFFF;
+    color: #2B2B2B;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  }
+  #ss-colour-header-{{ section.id }} .ss-ch__inner {
+    padding-inline: clamp(20px, 5vw, 60px);
+  }
+  #ss-colour-header-{{ section.id }} .ss-ch__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(32px, 4.4vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-xxs);
+    text-transform: none;
+    color: inherit;
+  }
+
+  /* Description under the title */
+  #ss-colour-header-{{ section.id }} .ss-ch__text {
+    max-width: 520px;
+    margin: 14px 0 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+  }
+
+  #ss-colour-header-{{ section.id }} .ss-ch__more {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-xs);
+    color: #2B2B2B;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  #ss-colour-header-{{ section.id }} .ss-ch__more:hover { text-decoration-thickness: 2px; }
+
+  /* Women / Men / All: flat options, the chosen one in Charcoal (same as the Shop by colour switcher) */
+  #ss-colour-header-{{ section.id }} .ss-ch__gender { display: flex; margin-top: 22px; }
+  #ss-colour-header-{{ section.id }} .ss-ch__gbtn {
+    display: flex; align-items: center; justify-content: center; min-width: 92px; height: 40px; padding: 0 20px;
+    border: 1px solid #C4BDB4; border-radius: 0; background: transparent; color: #2B2B2B; text-decoration: none;
+    font-size: 14px; font-weight: 400; letter-spacing: var(--letter-spacing-xs, -0.02em);
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  #ss-colour-header-{{ section.id }} .ss-ch__gbtn + .ss-ch__gbtn { margin-inline-start: -1px; }
+  #ss-colour-header-{{ section.id }} .ss-ch__gbtn:hover { border-color: #2B2B2B; position: relative; }
+  #ss-colour-header-{{ section.id }} .ss-ch__gbtn[aria-current="true"] { background: #11110F; border-color: #11110F; color: #F2F0EB; position: relative; }
+  #ss-colour-header-{{ section.id }} .ss-ch__gbtn:focus-visible { outline: 1px solid #11110F; outline-offset: 3px; }
+  html[dir="rtl"] #ss-colour-header-{{ section.id }} .ss-ch__gbtn { letter-spacing: 0; }
+  @media (max-width: 749px) {
+    #ss-colour-header-{{ section.id }} .ss-ch__gender { width: 100%; }
+    #ss-colour-header-{{ section.id }} .ss-ch__gbtn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  }
+
+  /* Hide the WhatsApp chat button on these pages so it never covers the colour bar */
+  #carthike-chat-wrapper { display: none !important; }
+
+  /* No scroll-in animation: products and images are visible straight away.
+     (The hover image is left alone, it must stay hidden until hover.) */
+  .collection-grid__wrapper [data-aos],
+  .collection-grid__wrapper .grid-product,
+  .collection-grid__wrapper .image-wrap .animate-me,
+  .collection-grid__wrapper .image-wrap svg {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .collection-grid__wrapper .grid-product { transform: none !important; }
+
+  /* Product grid: full width, no gaps, brand card type. The grid and card rules live in
+     collection-filter-brand.liquid; here we only clear the page margins and the sidebar column. */
+  #CollectionAjaxContent .page-width {
+    max-width: none;
+    padding-inline: 0;
+  }
+  #CollectionAjaxContent .grid__item--sidebar { width: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+  #CollectionAjaxContent .grid__item--content {
+    width: 100% !important;
+    float: none !important;
+    padding-inline: 0 !important;
+  }
+  #CollectionAjaxContent > .page-width > .grid { margin: 0 !important; }
+  .collection-grid__wrapper .grid-product__content { margin: 0; }
+
+  /* Colour switcher: always visible at the bottom. Small squares on desktop, a tab bar on phones. */
+  .ss-ch-float {
+    position: fixed;
+    top: 50%;
+    inset-inline-end: max(12px, 1.2vw);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    background: #FFFFFF;
+    box-shadow: 0 6px 24px rgba(17, 17, 15, 0.18);
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .ss-ch-float.is-on {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.25s ease, visibility 0s;
+  }
+  .ss-ch-float li { margin: 0; }
+  .ss-ch-float__sq {
+    position: relative;
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 0;
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.3);
+    transition: transform 0.15s ease;
+  }
+  .ss-ch-float__sq:hover { transform: scale(1.08); }
+  .ss-ch-float__sq:focus-visible { outline: 2px solid #11110F; outline-offset: 2px; }
+  .ss-ch-float__sq[aria-current="true"] {
+    box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.3), 0 0 0 2px #FFFFFF, 0 0 0 3px #11110F;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-ch-float, .ss-ch-float.is-on, .ss-ch-float__sq { transition: none; }
+  }
+  /* Desktop: the colour name appears beside the square on hover or focus */
+  .ss-ch-float__label {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: calc(100% + 14px);
+    transform: translateY(-50%);
+    padding: 7px 10px;
+    background: #11110F;
+    color: #F2F0EB;
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: var(--letter-spacing-xs);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .ss-ch-float__sq:hover .ss-ch-float__label,
+  .ss-ch-float__sq:focus-visible .ss-ch-float__label { opacity: 1; }
+
+  /* Phones: a full-width bottom bar with the six colours, like a tab bar */
+  @media (max-width: 749px) {
+    .ss-ch-float {
+      top: auto;
+      left: 0;
+      right: 0;
+      inset-inline-end: 0;
+      bottom: 0;
+      width: 100%;
+      flex-direction: row;
+      gap: 0;
+      justify-content: center;
+      padding: 8px calc(clamp(12px, 6vw, 40px)) calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(17, 17, 15, 0.12);
+      transform: translateY(100%);
+    }
+    .ss-ch-float.is-on { transform: none; }
+    .ss-ch-float li { flex: 1 1 0; min-width: 0; max-width: 84px; }
+    .ss-ch-float__sq {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: auto;
+      height: auto;
+      padding: 4px 0;
+      background: none;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .ss-ch-float__sq::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      background: var(--chip);
+      box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.3);
+    }
+    .ss-ch-float__sq[aria-current="true"]::before {
+      box-shadow: inset 0 0 0 1px rgba(43, 43, 43, 0.3), 0 0 0 2px #FFFFFF, 0 0 0 3px #11110F;
+    }
+    .ss-ch-float__label {
+      position: static;
+      inset-inline-end: auto;
+      transform: none;
+      padding: 0;
+      background: none;
+      pointer-events: auto;
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: var(--letter-spacing-xs);
+      color: #2B2B2B;
+      opacity: 0.6;
+    }
+    .ss-ch-float__sq:hover .ss-ch-float__label { opacity: 0.6; }
+    .ss-ch-float__sq[aria-current="true"] .ss-ch-float__label { opacity: 1; }
+  }
+
+  @media (max-width: 749px) {
+    #ss-colour-header-{{ section.id }} {
+      padding: {{ section.settings.padding_top | times: 0.6 | round }}px 0 {{ section.settings.padding_bottom | times: 0.6 | round }}px;
+    }
+  }
+</style>
+
+<section id="ss-colour-header-{{ section.id }}" class="ss-ch" data-section-id="{{ section.id }}" data-section-type="ss-colour-header">
+  <div class="ss-ch__inner">
+    <h1 class="ss-ch__title">{{ lbl_title }}</h1>
+
+    <p class="ss-ch__text">{{ lbl_desc }}</p>
+    <a class="ss-ch__more" href="{{ routes.root_url | append: '/' | replace: '//', '/' }}pages/our-core-six-colours">{{ lbl_more }}</a>
+
+    {%- if section.settings.show_gender -%}
+      {%- assign gender_base = collection.url | append: '?filter.v.option.color=' | append: colour_param -%}
+      <div class="ss-ch__gender" role="group" aria-label="{{ lbl_women }} / {{ lbl_men }}" data-ss-ch-gender-group>
+        <a href="{{ gender_base }}" class="ss-ch__gbtn" data-ss-ch-gender="" {% if current_gender == '' %}aria-current="true"{% endif %}>{{ lbl_all }}</a>
+        <a href="{{ gender_base }}&filter.p.product_type=Women" class="ss-ch__gbtn" data-ss-ch-gender="Women" {% if current_gender == 'Women' %}aria-current="true"{% endif %}>{{ lbl_women }}</a>
+        <a href="{{ gender_base }}&filter.p.product_type=Men" class="ss-ch__gbtn" data-ss-ch-gender="Men" {% if current_gender == 'Men' %}aria-current="true"{% endif %}>{{ lbl_men }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if section.settings.show_pills -%}
+  <ul class="ss-ch-float" aria-label="{{ lbl_title }}" data-ss-ch-float>
+    {%- for h in colour_handles -%}
+      {%- assign pill_collection = collections[h] -%}
+      {%- if pill_collection != blank -%}
+        <li>
+          <a
+            href="{{ pill_collection.url }}?filter.v.option.color={{ h | capitalize }}"
+            class="ss-ch-float__sq"
+            data-ss-ch-link
+            style="--chip: {{ colour_hexes[forloop.index0] }};"
+            aria-label="{{ pill_collection.title | escape }}"
+            title="{{ pill_collection.title | escape }}"
+            {% if h == current_colour %}aria-current="true"{% endif %}><span class="ss-ch-float__label" aria-hidden="true">{{ pill_collection.title }}</span></a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+
+<script>
+  (function () {
+    var floating = document.querySelector('[data-ss-ch-float]');
+    if (floating) {
+      // Move to <body> so position:fixed is never trapped by a transformed ancestor, then show it
+      if (floating.parentElement !== document.body) document.body.appendChild(floating);
+      floating.classList.add('is-on');
+    }
+
+    // Switch colour without a page reload: swap the product grid and keep the scroll position
+    if (window.__ssChBound) return;
+    window.__ssChBound = true;
+
+    function gridSectionId() {
+      var el = document.querySelector('[data-section-type="collection-grid"]');
+      return el && el.getAttribute('data-section-id');
+    }
+    var GENDER = 'filter.p.product_type';
+    function currentGender() {
+      var g = new URLSearchParams(location.search).get(GENDER);
+      return (g === 'Women' || g === 'Men') ? g : '';
+    }
+    function withGender(href, gender) {
+      var u = new URL(href, location.origin);
+      if (gender) u.searchParams.set(GENDER, gender); else u.searchParams.delete(GENDER);
+      return u.pathname + u.search;
+    }
+    function markActive() {
+      var g = currentGender();
+      document.querySelectorAll('[data-ss-ch-link]').forEach(function (a) {
+        var on = new URL(a.href, location.origin).pathname === location.pathname;
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        // keep the chosen gender on the colour links (also for open-in-new-tab)
+        if (!a.__ssBase) a.__ssBase = a.getAttribute('href');
+        a.setAttribute('href', withGender(a.__ssBase, g));
+      });
+      document.querySelectorAll('[data-ss-ch-gender]').forEach(function (b) {
+        if (!b.__ssBase) b.__ssBase = b.getAttribute('href');
+        // a gender link always points at the colour that is open right now
+        var u = new URL(location.href); var want = b.getAttribute('data-ss-ch-gender');
+        if (want) u.searchParams.set(GENDER, want); else u.searchParams.delete(GENDER);
+        b.setAttribute('href', u.pathname + u.search);
+        if (want === g) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      });
+    }
+    function load(url, push) {
+      var id = gridSectionId();
+      var target = document.getElementById('CollectionAjaxContent');
+      if (!id || !target) { window.location.href = url; return; }
+      var u = new URL(url, location.origin);
+      var params = new URLSearchParams(u.search);
+      params.set('section_id', id);
+      target.style.transition = 'opacity 0.2s ease';
+      target.style.opacity = '0.45';
+      fetch(u.pathname + '?' + params.toString())
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.text(); })
+        .then(function (html) {
+          var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('CollectionAjaxContent');
+          if (!fresh) throw new Error('missing');
+          target.innerHTML = fresh.innerHTML;
+          if (push) history.pushState({ ssCh: 1 }, '', u.pathname + u.search);
+          markActive();
+          try {
+            if (window.theme && theme.sections && theme.sections.reinit) theme.sections.reinit('collection-grid');
+            if (window.theme && theme.reinitProductGridItem) theme.reinitProductGridItem();
+          } catch (e) {}
+          document.dispatchEvent(new CustomEvent('collection:reloaded'));
+          target.style.opacity = '';
+        })
+        .catch(function () { window.location.href = url; });
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-ss-ch-link]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (new URL(a.href, location.origin).pathname === location.pathname) return;
+      load(withGender(a.__ssBase || a.getAttribute('href'), currentGender()), true);
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-ss-ch-gender]');
+      if (!b || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var want = b.getAttribute('data-ss-ch-gender');
+      if (want === currentGender()) return;
+      load(withGender(location.pathname + location.search, want), true);
+    });
+    window.addEventListener('popstate', function () {
+      if (document.querySelector('[data-ss-ch-link]')) { load(location.href, false); }
+    });
+    markActive();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "SS Colour header",
+  "settings": [
+    { "type": "paragraph", "content": "Title and a short description, with the six colours as a bar at the bottom of the page. Assign this template to the six colour collections (sand, granite, willow, driftwood, glacier, charcoal). The filter and sort bar is hidden on these pages and products show only image, title and price." },
+    { "type": "checkbox", "id": "show_pills", "label": "Show colour bar at the bottom", "default": true },
+    { "type": "checkbox", "id": "show_gender", "label": "Show Women / Men / All switch", "default": true, "info": "Filters the colour page by Product type (Women or Men). All shows everything in that colour." },
+    { "type": "range", "id": "padding_top", "min": 16, "max": 160, "step": 4, "unit": "px", "label": "Space above", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "min": 16, "max": 160, "step": 4, "unit": "px", "label": "Space below", "default": 40 }
+  ]
+}
+{% endschema %}

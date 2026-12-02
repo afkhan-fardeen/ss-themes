@@ -1,0 +1,148 @@
+{% doc %}
+  @prompt
+    generate a section with option for image, max-image height, section BG color, top bottom padding, image will be center align this section will be full width  and name of section will be center logo
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-center-logo-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: {{ block.settings.section_bg_color }};
+    padding-top: {{ block.settings.padding_top }}px;
+    padding-bottom: {{ block.settings.padding_bottom }}px;
+  }
+
+  .ai-center-logo-container-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .ai-center-logo-image-wrapper-{{ ai_gen_id }} {
+    max-height: {{ block.settings.max_image_height }}px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ai-center-logo-image-{{ ai_gen_id }} {
+    max-height: {{ block.settings.max_image_height }}px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ai-center-logo-placeholder-{{ ai_gen_id }} {
+    max-height: {{ block.settings.max_image_height }}px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .ai-center-logo-placeholder-{{ ai_gen_id }} svg {
+    max-height: {{ block.settings.max_image_height }}px;
+    width: auto;
+    height: auto;
+  }
+
+  .ai-center-logo-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+{% endstyle %}
+
+<div class="ai-center-logo-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-center-logo-container-{{ ai_gen_id }}">
+    {% if block.settings.logo_image %}
+      <div class="ai-center-logo-image-wrapper-{{ ai_gen_id }}">
+        <img
+          src="{{ block.settings.logo_image | image_url: width: 2000 }}"
+          alt="{{ block.settings.logo_image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.logo_image.width }}"
+          height="{{ block.settings.logo_image.height }}"
+          class="ai-center-logo-image-{{ ai_gen_id }}"
+        >
+      </div>
+    {% else %}
+      <div class="ai-center-logo-placeholder-{{ ai_gen_id }}">
+        {{ 'image' | placeholder_svg_tag }}
+        <div class="ai-center-logo-empty-state-{{ ai_gen_id }}">
+          Add your logo image
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Center logo",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "max_image_height",
+      "min": 50,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "label": "Maximum image height",
+      "default": 150
+    },
+    {
+      "type": "header",
+      "content": "Section style"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "Center logo"
+    }
+  ]
+}
+{% endschema %}

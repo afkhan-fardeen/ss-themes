@@ -1,0 +1,373 @@
+{% comment %}
+Order Status Checker Section
+{% endcomment %}
+
+
+
+<div class="t-{{section.id}}-order-status-section">
+  <div class="t-{{section.id}}-container">
+
+    <div class="order-status-heading">
+
+        <h2 class="t-{{section.id}}-order-status-title">{{ section.settings.title | default: 'Check Order Status' }}</h2>
+      
+      {% if section.settings.description != blank %}
+        <p class="t-{{section.id}}-order-status-description">{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+
+
+
+    <div class="t-{{section.id}}-order-status-wrapper">
+      
+
+      <form id="order-status-form" class="t-{{section.id}}-order-status-form" onsubmit="return handleOrderStatusSubmit(event)">
+        <div class="t-{{section.id}}-form-group">
+          <label for="order-number" class="field__label">Order Number</label>
+          <input 
+            type="text" 
+            id="order-number" 
+            name="order-number" 
+            class="t-{{section.id}}-form-input field__input" 
+            placeholder="Enter your order number"
+            required
+          >
+        </div>
+
+        <div class="t-{{section.id}}-form-group">
+          <label for="email" class="field__label">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            class="t-{{section.id}}-form-input field__input" 
+            placeholder="Enter your email address"
+            required
+          >
+        </div>
+
+        {% if section.settings.show_account_link %}
+        <p class="t-{{section.id}}-account-link">
+          Don't know your order number? 
+          <a href="/account/login">{{ section.settings.account_link_text | default: 'SIGN IN TO YOUR ACCOUNT' }}</a>
+        </p>
+      {% endif %}
+
+        <button type="submit" class="button button--filled uppercase">
+          {{ section.settings.button_text | default: 'Submit' }}
+        </button>
+      </form>
+
+      
+    </div>
+    <div></div>
+  </div>
+</div>
+
+<script>
+function handleOrderStatusSubmit(event) {
+  event.preventDefault();
+  
+  const orderNumber = document.getElementById('order-number').value.trim();
+  const email = document.getElementById('email').value.trim();
+  
+  if (!orderNumber || !email) {
+    alert('Please fill in all required fields.');
+    return false;
+  }
+  
+  // Convert email to token format (reverse with @ replaced by _-_)
+  const token = email.split('').reverse().join('').replace('@', '_-_');
+  
+  // Construct the redirect URL
+  const redirectUrl = `https://seissense.com//apps/trackingmore?token=${encodeURIComponent(token)}&order=${encodeURIComponent(orderNumber)}`;
+  
+  // Redirect to the tracking page
+  window.location.href = redirectUrl;
+  
+  return false;
+}
+</script>
+
+<style>
+.t-{{section.id}}-order-status-section {
+  padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  background-color: {{ section.settings.background_color }};
+}
+
+@media screen and (min-width: 700px){
+.t-{{section.id}}-container {
+          display: grid;
+        grid-template-columns: 280px 1fr 280px;
+        gap: 3rem;
+        align-items: start;
+}
+.t-{{section.id}}-order-status-title {
+padding: 1.5rem;
+}
+}
+
+.t-{{section.id}}-container {
+        margin: 0 auto;
+        padding: 0 var(--page-gutter);
+max-width: var(--page-width);
+}
+
+.t-{{section.id}}-order-status-wrapper {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.t-{{section.id}}-order-status-title {
+  font-size: 3.1rem !important;
+    margin-bottom: 2rem;
+}
+
+.t-{{section.id}}-order-status-description {
+  color: {{ section.settings.text_color }};
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.t-{{section.id}}-order-status-form {
+  text-align: left;
+}
+
+.t-{{section.id}}-form-group {
+  margin-bottom: 20px;
+}
+
+.t-{{section.id}}-form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: {{ section.settings.label_color }};
+}
+
+.t-{{section.id}}-form-input {
+  width: 100%;
+    background-color: #d9d9d9;
+}
+
+
+.t-{{section.id}}-form-input::placeholder {
+  color: {{ section.settings.placeholder_color }};
+}
+
+.field__label {
+    width: 100%;
+    font-size: 1.6rem;
+    letter-spacing: 0;
+    text-transform: capitalize;
+}
+
+.t-{{section.id}}-submit-button {
+  width: 100%;
+  padding: 12px 24px;
+  background-color: {{ section.settings.button_bg_color }};
+  color: {{ section.settings.button_text_color }};
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.t-{{section.id}}-submit-button:hover {
+  background-color: {{ section.settings.button_hover_color }};
+}
+
+.t-{{section.id}}-account-link {
+  margin-top: 20px;
+  color: #11110f;
+ 
+}
+
+.t-{{section.id}}-account-link a {
+  color: #11110f;
+  text-decoration: underline;
+}
+
+.t-{{section.id}}-account-link a:hover {
+  color: {{ section.settings.link_hover_color }};
+}
+
+@media screen and (max-width: 768px) {
+  .t-{{section.id}}-container {
+    padding: 0 15px;
+  }
+  
+  .t-{{section.id}}-order-status-wrapper {
+    max-width: 100%;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Order Status Checker",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Check Order Status"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Submit"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_link",
+      "label": "Show Account Link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "account_link_text",
+      "label": "Account Link Text",
+      "default": "SIGN IN TO YOUR ACCOUNT"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "input_background",
+      "label": "Input Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Input Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input Border Color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_color",
+      "label": "Input Focus Color",
+      "default": "#007cba"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_color",
+      "label": "Placeholder Color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button Hover Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link Color",
+      "default": "#007cba"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link Hover Color",
+      "default": "#005a87"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Order Status Checker"
+    }
+  ]
+}
+{% endschema %}

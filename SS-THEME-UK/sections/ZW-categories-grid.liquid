@@ -1,0 +1,368 @@
+{{- 'section-featured-collections.aio.min.css' | asset_url | stylesheet_tag -}}
+{{- 'component-card-collection.aio.min.css' | asset_url | stylesheet_tag -}}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} > div {
+    padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+    padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+  }
+  
+  #shopify-section-{{ section.id }} .section__head {
+    text-align: {{ section.settings.heading_alignment }};
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .section__heading {
+    color: {{ section.settings.heading_color }};
+  }
+  
+  #shopify-section-{{ section.id }} .zw-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: {{ section.settings.grid_gap_mobile }}px;
+  }
+  
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .zw-categories-grid {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: {{ section.settings.grid_gap_desktop }}px;
+    }
+  }
+  
+  #shopify-section-{{ section.id }} .zw-category-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: {{ section.settings.card_radius }}px;
+    aspect-ratio: {{ section.settings.image_aspect_ratio }};
+  }
+  
+  #shopify-section-{{ section.id }} .zw-category-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-category-card:hover .zw-category-card__image {
+    transform: scale(1.05);
+  }
+  
+  #shopify-section-{{ section.id }} .zw-category-card__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: {{ section.settings.content_padding }}px;
+    background: linear-gradient(to top, rgba(0,0,0,{{ section.settings.overlay_opacity | divided_by: 100.0 }}), transparent);
+    color: white;
+  }
+  
+  #shopify-section-{{ section.id }} .zw-category-card__title {
+    font-size: {{ section.settings.title_size_mobile }}px;
+    font-weight: {{ section.settings.title_weight }};
+    color: {{ section.settings.title_color }};
+    margin: 0;
+  }
+  
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .zw-category-card__title {
+      font-size: {{ section.settings.title_size_desktop }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="section container {{ section.settings.section_width }}">
+    {%- if section.settings.heading != blank -%}
+      <div class="section__head">
+        <h2 class="section__heading {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+    
+    <div class="zw-categories-grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign collection = block.settings.collection
+          assign image = block.settings.image | default: collection.featured_image
+          assign title = block.settings.title | default: collection.title
+          assign url = block.settings.url | default: collection.url
+        -%}
+        
+        <a href="{{ url }}" class="zw-category-card" {{ block.shopify_attributes }}>
+          {%- if image != blank -%}
+            <img  loading="lazy" 
+              src="{{ image | image_url: width: 800 }}"
+              alt="{{ title }}"
+              class="zw-category-card__image"
+             
+            >
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg zw-category-card__image' }}
+          {%- endif -%}
+          
+          <div class="zw-category-card__content">
+            <h3 class="zw-category-card__title">{{ title }}</h3>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ZW - Categories Grid",
+  "tag": "section",
+  "class": "section-zw-categories",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Fixed grid layout showing all categories at once. No carousel arrows needed - improves mobile browsing. Page 8 UX fix."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        {"value": "h3", "label": "Small"},
+        {"value": "h2", "label": "Medium"},
+        {"value": "h1", "label": "Large"}
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Grid Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "label": "Columns (Desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_desktop",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Mobile)",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Card Styling"
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image Aspect Ratio",
+      "options": [
+        {"value": "1/1", "label": "Square (1:1)"},
+        {"value": "4/3", "label": "Landscape (4:3)"},
+        {"value": "3/4", "label": "Portrait (3:4)"},
+        {"value": "16/9", "label": "Wide (16:9)"}
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 10,
+      "unit": "%",
+      "label": "Overlay Opacity",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Typography"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Category Title Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 14,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Title Size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "title_weight",
+      "min": 400,
+      "max": 700,
+      "step": 100,
+      "label": "Title Font Weight",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Content Padding",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Section Settings"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {"value": "max-w-page", "label": "Page Width"},
+        {"value": "max-w-fluid", "label": "Fluid Width"},
+        {"value": "max-w-full", "label": "Full Width"}
+      ],
+      "default": "max-w-page"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Top",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Bottom",
+      "default": 8
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Image (optional)",
+          "info": "Overrides collection image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom Title (optional)",
+          "info": "Overrides collection title"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Custom URL (optional)",
+          "info": "Overrides collection URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - Categories Grid",
+      "blocks": [
+        {"type": "category"},
+        {"type": "category"},
+        {"type": "category"},
+        {"type": "category"}
+      ]
+    }
+  ]
+}
+{% endschema %}

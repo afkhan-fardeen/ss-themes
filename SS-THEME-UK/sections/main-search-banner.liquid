@@ -1,0 +1,268 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} > div {
+    padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+    padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="ss-sh">
+    <div class="container {{ section.settings.section_width }}">
+      <p class="ss-sh__eyebrow">{{ 'search.heading' | t }}</p>
+
+      <h1 class="ss-sh__title">
+        {%- if search.performed and search.terms != blank -%}
+          {%- if search.results_count > 0 -%}
+            {{ 'search.results_count_for_terms' | t: count: search.results_count, terms: search.terms }}
+          {%- else -%}
+            {{ 'search.no_results_with_terms' | t: terms: search.terms }}
+          {%- endif -%}
+        {%- else -%}
+          {{ 'search.heading' | t }}
+        {%- endif -%}
+      </h1>
+
+      <form class="ss-sh__form" action="{{ routes.search_url }}" method="get" role="search">
+        <div class="ss-sh__field">
+          <label class="ss-sh__sr" for="SSResultsSearchInput">{{ 'search.heading' | t }}</label>
+          <input
+            class="ss-sh__input"
+            id="SSResultsSearchInput"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'search.placeholder' | t }}"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+          <button class="ss-sh__submit" type="submit" aria-label="{{ 'search.submit' | t }}">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  /* Search results header: same look as the search drawer (tinted field, Acumin, light heading) */
+  .ss-sh {
+    padding: 8px 0 0;
+    font-family: var(--ss-font, 'Acumin Pro'), 'Helvetica Neue', Arial, sans-serif;
+    color: #2b2b2b;
+  }
+
+  .ss-sh .ss-sh__eyebrow {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: #5f5d57;
+  }
+
+  .ss-sh .ss-sh__title {
+    margin: 0 0 24px;
+    font-family: 'acumin_prolight', var(--ss-font, 'Acumin Pro'), sans-serif;
+    font-size: clamp(26px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-transform: none;
+    color: #2b2b2b;
+    overflow-wrap: anywhere;
+  }
+
+  .ss-sh__form {
+    margin: 0;
+    max-width: 640px;
+  }
+
+  .ss-sh__field {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    background: rgba(196, 189, 180, 0.28);
+    transition: background-color 0.2s ease;
+  }
+
+  .ss-sh__field:focus-within {
+    background: rgba(196, 189, 180, 0.4);
+  }
+
+  .ss-sh .ss-sh__input,
+  .ss-sh .ss-sh__input:hover,
+  .ss-sh .ss-sh__input:focus,
+  .ss-sh .ss-sh__input:focus-visible {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #2b2b2b !important;
+    font-family: inherit;
+    font-size: 16px !important;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .ss-sh .ss-sh__input::placeholder {
+    color: #5f5d57;
+    opacity: 1;
+  }
+
+  .ss-sh .ss-sh__input::-webkit-search-cancel-button,
+  .ss-sh .ss-sh__input::-webkit-search-decoration {
+    display: none;
+    -webkit-appearance: none;
+  }
+
+  .ss-sh .ss-sh__submit {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #2b2b2b;
+    cursor: pointer;
+  }
+
+  .ss-sh .ss-sh__submit:hover {
+    background: rgb(43 43 43 / 0.07);
+  }
+
+  .ss-sh__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html[dir='rtl'] .ss-sh * {
+    letter-spacing: 0 !important;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main-search-banner.name",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.global.header.settings.content",
+      "info": "t:sections.global.header.settings.info"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "max-w-page",
+          "label": "t:sections.global.settings.section_width.options__1.label"
+        },
+        {
+          "value": "max-w-fluid",
+          "label": "t:sections.global.settings.section_width.options__2.label"
+        }
+      ],
+      "default": "max-w-page",
+      "label": "t:sections.global.settings.section_width.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "t:sections.global.color_scheme.label"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:sections.global.settings.spacing.settings.spacing_top.label",
+      "options": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "S"
+        },
+        {
+          "value": "2",
+          "label": "M"
+        },
+        {
+          "value": "4",
+          "label": "L"
+        },
+        {
+          "value": "6",
+          "label": "XL"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:sections.global.settings.spacing.settings.spacing_bottom.label",
+      "options": [
+        {
+          "value": "0",
+          "label": "No"
+        },
+        {
+          "value": "1",
+          "label": "S"
+        },
+        {
+          "value": "2",
+          "label": "M"
+        },
+        {
+          "value": "4",
+          "label": "L"
+        },
+        {
+          "value": "6",
+          "label": "XL"
+        }
+      ],
+      "default": "2"
+    }
+  ]
+}
+{% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "{%- render 'search', with input_id: 'desktop', input_class: ' js-drawer-focus-element',
+    value: search.terms, clear_button_visible: true -%}"
+  to: "{%- render 'search', input_id: 'desktop', input_class: ' js-drawer-focus-element',
+    value: search.terms, clear_button_visible: true -%}"
+  position: 962..1096
+{% endcomment %}

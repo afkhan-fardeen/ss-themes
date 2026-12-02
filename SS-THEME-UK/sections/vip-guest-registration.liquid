@@ -1,0 +1,317 @@
+{% comment %}
+  Section: sections/vip-guest-registration.liquid
+  Friends & Family / Guest Registration Card with URL Token Capture & Policy Modals
+{% endcomment %}
+
+<section class="ff-portal-wrapper" data-section-id="{{ section.id }}">
+  <div class="ff-portal-card">
+    <!-- Header with Branding -->
+    <header class="ff-portal-header">
+      {% if section.settings.logo != blank %}
+        <img src="{{ section.settings.logo | image_url: width: 300 }}" 
+             alt="{{ shop.name }}" 
+             class="ff-brand-logo"
+             loading="eager">
+      {% else %}
+        <span class="ff-brand-text">{{ shop.name | upcase }}</span>
+      {% endif %}
+      
+      <span class="ff-badge">Exclusive Access</span>
+      <h1 class="ff-title">{{ section.settings.heading | default: "Friends & Family Registration" }}</h1>
+      <p class="ff-subtitle">
+        {{ section.settings.subheading | default: "Please enter your personal details below to register your exclusive guest pass." }}
+      </p>
+    </header>
+
+    <!-- Token Tracker Banner -->
+    <div id="tokenBadge" class="ff-token-banner" style="display: none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>Access Pass Verified: <strong id="tokenValueDisplay"></strong></span>
+    </div>
+
+    <!-- Main Form Block Area -->
+    <div class="ff-form-container">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when '@app' %}
+            {% render block %}
+          {% when 'custom_liquid' %}
+            {{ block.settings.custom_liquid }}
+        {% endcase %}
+      {% endfor %}
+    </div>
+
+    <!-- Legal & Terms Footer -->
+    <footer class="ff-portal-footer">
+      <p class="ff-legal-text">
+        By registering, you agree to our 
+        <button type="button" class="ff-link-btn" id="openTerms">Terms &amp; Conditions</button> 
+        and 
+        <button type="button" class="ff-link-btn" id="openPrivacy">Privacy Policy</button>.
+      </p>
+      <small class="ff-copyright">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</small>
+    </footer>
+  </div>
+
+  <!-- Reusable Modal (T&C and Privacy) -->
+  <dialog class="ff-modal" id="policyModal">
+    <div class="ff-modal-box">
+      <header class="ff-modal-header">
+        <h3 id="modalTitle">Terms &amp; Conditions</h3>
+        <button type="button" class="ff-modal-close" id="closeModal">&times;</button>
+      </header>
+      <div class="ff-modal-body" id="modalBody">
+        <!-- Content injected dynamically via JS -->
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .ff-portal-wrapper {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    background-color: #f7f7f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .ff-portal-card {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  }
+  .ff-portal-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .ff-brand-logo {
+    max-height: 42px;
+    width: auto;
+    margin-bottom: 1.25rem;
+  }
+  .ff-brand-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .ff-badge {
+    display: inline-block;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    background: #000000;
+    color: #ffffff;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+  }
+  .ff-title {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #111111;
+    margin: 0.25rem 0 0.5rem;
+  }
+  .ff-subtitle {
+    font-size: 0.875rem;
+    color: #666666;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .ff-token-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f0f9f5;
+    border: 1px solid #c2e7d5;
+    color: #0d6832;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .ff-form-container {
+    margin-bottom: 1.5rem;
+  }
+  .ff-portal-footer {
+    text-align: center;
+    border-top: 1px solid #eeeeee;
+    padding-top: 1.25rem;
+  }
+  .ff-legal-text {
+    font-size: 0.75rem;
+    color: #777777;
+    margin-bottom: 0.5rem;
+  }
+  .ff-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #111111;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .ff-copyright {
+    font-size: 0.6875rem;
+    color: #aaaaaa;
+    display: block;
+  }
+  /* Native Dialog Styling */
+  .ff-modal {
+    border: none;
+    border-radius: 6px;
+    padding: 0;
+    max-width: 520px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  }
+  .ff-modal::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .ff-modal-box {
+    padding: 1.5rem;
+    background: #fff;
+  }
+  .ff-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 0.75rem;
+  }
+  .ff-modal-header h3 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+  .ff-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ff-modal-body {
+    padding-top: 1rem;
+    font-size: 0.8125rem;
+    color: #444;
+    max-height: 350px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Read token or UUID from URL (e.g. ?pass=XYZ or /guest-registration/UUID)
+    const urlParams = new URLSearchParams(window.location.search);
+    const pathToken = window.location.pathname.split('/').filter(Boolean).pop();
+    const token = urlParams.get('token') || urlParams.get('pass') || (pathToken.length > 20 ? pathToken : null);
+
+    if (token) {
+      const banner = document.getElementById('tokenBadge');
+      const valDisplay = document.getElementById('tokenValueDisplay');
+      if (banner && valDisplay) {
+        valDisplay.textContent = token.substring(0, 8) + '...';
+        banner.style.display = 'flex';
+      }
+      
+      // Look for custom hidden inputs injected in the form to persist the token
+      setTimeout(() => {
+        const hiddenPassField = document.querySelector('input[name*="note"], input[name*="pass"]');
+        if (hiddenPassField) hiddenPassField.value = token;
+      }, 500);
+    }
+
+    // 2. Modals logic
+    const modal = document.getElementById('policyModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeBtn = document.getElementById('closeModal');
+
+    const termsContent = `
+      <p>1. Friends &amp; Family access passes are non-transferable and strictly intended for the authorized recipient.</p>
+      <p>2. Products purchased under this program are for personal use or gifting only. Resale is strictly prohibited.</p>
+      <p>3. Orders are subject to inventory availability and company verification.</p>
+    `;
+    const privacyContent = `
+      <p>We respect your privacy. Personal contact details submitted through this portal are exclusively used to authenticate access and distribute your VIP guest invitations and status updates.</p>
+    `;
+
+    document.getElementById('openTerms')?.addEventListener('click', () => {
+      modalTitle.textContent = "Terms & Conditions";
+      modalBody.innerHTML = termsContent;
+      modal.showModal();
+    });
+
+    document.getElementById('openPrivacy')?.addEventListener('click', () => {
+      modalTitle.textContent = "Privacy Policy";
+      modalBody.innerHTML = privacyContent;
+      modal.showModal();
+    });
+
+    closeBtn?.addEventListener('click', () => modal.close());
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "VIP Guest Registration",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Custom Logo"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Friends & Family Registration"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Register below to unlock your guest allocation."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "VIP Guest Registration"
+    }
+  ]
+}
+{% endschema %}

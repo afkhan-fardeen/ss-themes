@@ -1,0 +1,86 @@
+{% doc %}
+  Estimated delivery dates for the product page. The window comes from Theme settings > Delivery estimate,
+  by the shopper's selected country, so it can match the shipping rates shown at checkout.
+{% enddoc %}
+{%- liquid
+  assign country = localization.country.iso_code
+  assign from_days = 0
+  assign to_days = 0
+  assign count_mode = 'business'
+  assign processing = 2
+  assign weekend = 'fri_sat'
+  case country
+    when 'BH'
+      assign from_days = settings.delivery_bahrain_transit_from | default: 1
+      assign to_days = settings.delivery_bahrain_transit_to | default: 2
+      assign count_mode = settings.delivery_bahrain_count | default: 'every'
+      assign processing = settings.delivery_bahrain_processing_days | default: 2
+      assign weekend = settings.delivery_bahrain_weekend | default: 'fri_sat'
+    else
+      assign from_days = settings.delivery_gcc_transit_from | default: 1
+      assign to_days = settings.delivery_gcc_transit_to | default: 3
+      assign count_mode = settings.delivery_gcc_count | default: 'business'
+      assign processing = settings.delivery_processing_days | default: 2
+      assign weekend = settings.delivery_weekend | default: 'fri_sat'
+  endcase
+  if to_days < from_days
+    assign to_days = from_days
+  endif
+-%}
+
+<!-- delivery-estimate: country={{ country }} processing={{ processing }} transit={{ from_days }}-{{ to_days }} count={{ count_mode }} -->
+{%- if to_days > 0 -%}
+  <p class="delivery-estimate" data-delivery-estimate data-processing="{{ processing }}" data-from="{{ from_days }}" data-to="{{ to_days }}" data-count="{{ count_mode }}" data-weekend="{{ weekend }}" data-lang="{{ request.locale.iso_code }}" hidden>
+    {%- render 'ss-t', key: 'ss.delivery.estimated', fallback: 'Estimated delivery:' %} <span data-delivery-range></span>
+  </p>
+{%- endif -%}
+
+{% stylesheet %}
+  .delivery-estimate { margin: 10px 0; font-size: 13px; line-height: 1.4; letter-spacing: var(--letter-spacing-xs, -0.02em); color: #2B2B2B; font-family: var(--ss-font, 'Acumin Pro'), Helvetica, Arial, sans-serif; }
+  .delivery-estimate[hidden] { display: none; }
+  .delivery-estimate span { color: #2B2B2B; }
+  html[dir="rtl"] .delivery-estimate { letter-spacing: 0; }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var WEEKENDS = { fri_sat: [5, 6], sat_sun: [0, 6], fri: [5], none: [] };
+
+    function addDays(start, n, off) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      var added = 0;
+      while (added < n) {
+        d.setDate(d.getDate() + 1);
+        if (off.indexOf(d.getDay()) === -1) added++;
+      }
+      return d;
+    }
+    function addEvery(start, n) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      d.setDate(d.getDate() + n);
+      return d;
+    }
+
+    function init() {
+      document.querySelectorAll('[data-delivery-estimate]').forEach(function (el) {
+        var processing = parseInt(el.getAttribute('data-processing'), 10) || 0;
+        var from = parseInt(el.getAttribute('data-from'), 10) || 0;
+        var to = parseInt(el.getAttribute('data-to'), 10) || 0;
+        var every = el.getAttribute('data-count') === 'every';
+        var off = WEEKENDS[el.getAttribute('data-weekend')] || WEEKENDS.fri_sat;
+        var lang = (el.getAttribute('data-lang') || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar-u-nu-latn' : 'en-US';
+        var out = el.querySelector('[data-delivery-range]');
+        if (!out || !to) return;
+        // order -> processing (business days) -> carrier transit
+        var dispatch = addDays(new Date(), processing, off);
+        var step = function (n) { return every ? addEvery(dispatch, n) : addDays(dispatch, n, off); };
+        var fmt = function (d) { return d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' }); };
+        // same format as checkout: "Thu, Oct 15–Mon, Oct 19"
+        out.textContent = fmt(step(from)) + '\u2013' + fmt(step(to));
+        el.hidden = false;
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    document.addEventListener('shopify:section:load', init);
+  })();
+{% endjavascript %}

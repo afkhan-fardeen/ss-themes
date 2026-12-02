@@ -1,0 +1,290 @@
+{%- liquid
+  assign iso_code = localization.country.iso_code
+  assign test_mode = section.settings.test_mode
+  assign gcc_countries = 'AE,QA,KW,BH,OM' | split: ','
+
+  assign active_banner = 'none'
+
+  if test_mode == 'force_sa'
+    assign active_banner = 'sa'
+  elsif test_mode == 'force_gcc'
+    assign active_banner = 'gcc'
+  elsif iso_code == 'SA'
+    assign active_banner = 'sa'
+  elsif gcc_countries contains iso_code or section.settings.show_global
+    assign active_banner = 'gcc'
+  endif
+-%}
+
+{%- if active_banner != 'none' -%}
+  {%- liquid
+    if active_banner == 'sa'
+      assign bg_color = section.settings.sa_bg_color
+      assign text_color = section.settings.sa_text_color
+      assign banner_link = section.settings.sa_link
+    else
+      assign bg_color = section.settings.gcc_bg_color
+      assign text_color = section.settings.gcc_text_color
+      assign banner_link = section.settings.gcc_link
+    endif
+  -%}
+
+  <a href="{{ banner_link | default: '#' }}" class="promo-ticker-link">
+    <div class="promo-ticker" role="marquee" style="background: {{ bg_color }}; border-color: rgba(255,255,255,0.15);">
+      <div class="promo-ticker-track" style="animation-duration: {{ section.settings.scroll_speed }}s;">
+        {%- for i in (1..6) -%}
+          {%- if active_banner == 'sa' -%}
+            <span class="promo-ticker-item" style="color: {{ text_color }};">{{ section.settings.sa_message_1 }}</span>
+            <span class="promo-ticker-sep" style="color: {{ text_color }};" aria-hidden="true">•</span>
+            <span class="promo-ticker-item" style="color: {{ text_color }};">{{ 'ss.promo.code' | t }} <strong>{{ section.settings.sa_promo_code }}</strong></span>
+            <span class="promo-ticker-sep" style="color: {{ text_color }};" aria-hidden="true">•</span>
+            <span class="promo-ticker-item" style="color: {{ text_color }};">{{ section.settings.sa_message_2 }}</span>
+            <span class="promo-ticker-sep" style="color: {{ text_color }};" aria-hidden="true">•</span>
+          {%- else -%}
+            <span class="promo-ticker-item" style="color: {{ text_color }};">{{ section.settings.gcc_message_1 }}</span>
+            <span class="promo-ticker-sep" style="color: {{ text_color }};" aria-hidden="true">•</span>
+            <span class="promo-ticker-item" style="color: {{ text_color }};">{{ section.settings.gcc_message_2 }}</span>
+            <span class="promo-ticker-sep" style="color: {{ text_color }};" aria-hidden="true">•</span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </a>
+
+  <style>
+  .promo-ticker-link {
+    text-decoration: none;
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1;
+  }
+  .promo-ticker {
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
+    max-width: 100vw;
+    padding: 10px 0;
+    margin: 0 !important;
+    font-family: 'Outfit', sans-serif;
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+  }
+  .promo-ticker-track {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    animation-name: promo-scroll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+  .promo-ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(10px, 2.6vw, 12px);
+    font-weight: {{ section.settings.font_weight }};
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .promo-ticker-item strong {
+    font-weight: {{ section.settings.font_weight | plus: 300 | at_most: 900 }};
+  }
+  .promo-ticker-sep {
+    opacity: .6;
+    font-size: 9px;
+    flex: 0 0 auto;
+  }
+  @keyframes promo-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .promo-ticker:hover .promo-ticker-track,
+  .promo-ticker:focus-within .promo-ticker-track {
+    animation-play-state: paused;
+  }
+
+  /* Tighten spacing progressively on smaller viewports so the
+     ticker never feels cramped or overflows its container */
+  @media screen and (max-width: 749px) {
+    .promo-ticker {
+      padding: 8px 0;
+    }
+    .promo-ticker-item {
+      gap: 5px;
+      padding: 0 8px;
+      letter-spacing: .02em;
+    }
+    .promo-ticker-sep {
+      font-size: 8px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .promo-ticker {
+      padding: 7px 0;
+    }
+    .promo-ticker-item {
+      font-size: clamp(9px, 3.2vw, 11px);
+      gap: 4px;
+      padding: 0 6px;
+    }
+  }
+
+  /* Respect the merchant's site-wide reduced-motion preference:
+     stop the marquee and wrap the messages into a tidy, centered,
+     multi-line block instead of a single unreadable line */
+  @media (prefers-reduced-motion: reduce) {
+    .promo-ticker {
+      overflow: visible;
+      text-align: center;
+    }
+    .promo-ticker-track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 4px;
+    }
+    .promo-ticker-item {
+      white-space: normal;
+    }
+  }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Regional Promo Ticker",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Display Logic & Testing"
+    },
+    {
+      "type": "select",
+      "id": "test_mode",
+      "label": "Test Mode (Overrides Location)",
+      "options": [
+        { "value": "disabled", "label": "Disabled (Use Real Location)" },
+        { "value": "force_sa", "label": "Force Saudi Banner" },
+        { "value": "force_gcc", "label": "Force GCC Banner" }
+      ],
+      "default": "disabled",
+      "info": "Use this to preview what different customers see while editing your theme."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_global",
+      "label": "Show GCC Banner globally to ALL non-Saudi visitors",
+      "default": true,
+      "info": "If unchecked, the black GCC banner will ONLY show in AE, QA, KW, BH, OM."
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "unit": "sec",
+      "label": "Scroll Speed",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Font Thickness (Weight)",
+      "default": 300,
+      "info": "100 is thinnest, 400 is normal, 900 is boldest."
+    },
+    {
+      "type": "header",
+      "content": "🇸🇦 Saudi Arabia Banner"
+    },
+    {
+      "type": "color",
+      "id": "sa_bg_color",
+      "label": "Background Color",
+      "default": "#04894a"
+    },
+    {
+      "type": "color",
+      "id": "sa_text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "sa_message_1",
+      "label": "First Message",
+      "default": "SAUDI NATIONAL DAY: 20% OFF"
+    },
+    {
+      "type": "text",
+      "id": "sa_promo_code",
+      "label": "Promo Code",
+      "default": "KSA20"
+    },
+    {
+      "type": "text",
+      "id": "sa_message_2",
+      "label": "Second Message",
+      "default": "ENDS 27 SEPT"
+    },
+    {
+      "type": "url",
+      "id": "sa_link",
+      "label": "Banner Link (SA)"
+    },
+    {
+      "type": "header",
+      "content": "🌍 GCC Banner"
+    },
+    {
+      "type": "color",
+      "id": "gcc_bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "gcc_text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "gcc_message_1",
+      "label": "First Message",
+      "default": "Buy 2 Get 1 Free On Selected Styles"
+    },
+    {
+      "type": "text",
+      "id": "gcc_message_2",
+      "label": "Second Message",
+      "default": "Delivery across the GCC"
+    },
+    {
+      "type": "url",
+      "id": "gcc_link",
+      "label": "Banner Link (GCC)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Regional Promo Ticker"
+    }
+  ]
+}
+{% endschema %}

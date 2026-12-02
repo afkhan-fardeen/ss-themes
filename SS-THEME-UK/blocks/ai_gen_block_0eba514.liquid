@@ -1,0 +1,597 @@
+{% doc %}
+  @prompt
+    Create a hero banner slide block with the following features:
+    
+    TEXT FIELDS (separate for desktop and mobile):
+    - Desktop heading field and Mobile heading field
+    - Desktop subheading field and Mobile subheading field
+    - Desktop button text fields (2 buttons) and Mobile button text fields (2 buttons)
+    
+    VIDEO SUPPORT:
+    - Desktop video upload field (Shopify file picker)
+    - Mobile video upload field (Shopify file picker)
+    - Videos should autoplay, loop, and be muted by default
+    
+    BUTTONS:
+    - 2 buttons displayed side-by-side under the subheading
+    - Separate button text and link fields for desktop (2 buttons)
+    - Separate button text and link fields for mobile (2 buttons)
+    - Button links for both desktop and mobile versions
+    
+    FULL SLIDE LINKS:
+    - Desktop full slide link field (makes entire slide clickable on desktop)
+    - Mobile full slide link field (makes entire slide clickable on mobile)
+    - These work even without buttons being added
+    
+    RESPONSIVE BEHAVIOR:
+    - Use CSS media queries to show desktop fields on desktop screens (typically >768px)
+    - Show mobile fields on mobile screens (typically ≤768px)
+    - Mobile height should be 800px
+    - Desktop and mobile content should be completely separate
+    
+    The block should allow merchants to customize all text, videos, buttons, and links independently for desktop and mobile experiences., add pictures for desktop & MOBILE , ADD A FULL SLIDE LINK FOR BOTH 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-hero-slide-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    overflow: hidden;
+    display: block;
+  }
+
+  .ai-hero-slide-content-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-hero-slide-media-container-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .ai-hero-slide-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-hero-slide-video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-hero-slide-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, {{ block.settings.overlay_opacity }});
+    z-index: 1;
+  }
+
+  .ai-hero-slide-content-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+    z-index: 2;
+  }
+
+  .ai-hero-slide-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.desktop_heading_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 20px;
+    max-width: 800px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ai-hero-slide-subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.desktop_subheading_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 30px;
+    max-width: 600px;
+    line-height: 1.5;
+  }
+
+  .ai-hero-slide-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ai-hero-slide-button-{{ ai_gen_id }} {
+    padding: 15px 30px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+    border: 2px solid {{ block.settings.button_bg_color }};
+  }
+
+  .ai-hero-slide-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    border-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+  }
+
+  .ai-hero-slide-button-secondary-{{ ai_gen_id }} {
+    background-color: transparent;
+    border: 2px solid {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_bg_color }};
+  }
+
+  .ai-hero-slide-button-secondary-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+  }
+
+  .ai-hero-slide-full-link-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    text-indent: -9999px;
+  }
+
+  .ai-hero-slide-content-{{ ai_gen_id }} > * {
+    position: relative;
+    z-index: 4;
+  }
+
+  .ai-hero-slide-mobile-content-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-slide-{{ ai_gen_id }} {
+      height: 800px;
+      min-height: 800px;
+    }
+
+    .ai-hero-slide-desktop-content-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-hero-slide-mobile-content-{{ ai_gen_id }} {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ai-hero-slide-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_heading_size }}px;
+    }
+
+    .ai-hero-slide-subheading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_subheading_size }}px;
+    }
+
+    .ai-hero-slide-desktop-media-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-hero-slide-mobile-media-{{ ai_gen_id }} {
+      display: block;
+    }
+  }
+
+  @media screen and (min-width: 769px) {
+    .ai-hero-slide-mobile-media-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+<ai-hero-slide-{{ ai_gen_id }} class="ai-hero-slide-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-hero-slide-content-wrapper-{{ ai_gen_id }}">
+    <div class="ai-hero-slide-media-container-{{ ai_gen_id }}">
+      {% if block.settings.desktop_video %}
+        <video
+          class="ai-hero-slide-video-{{ ai_gen_id }} ai-hero-slide-desktop-media-{{ ai_gen_id }}"
+          autoplay
+          loop
+          muted
+          playsinline
+        >
+          <source src="{{ block.settings.desktop_video }}" type="video/mp4">
+        </video>
+      {% elsif block.settings.desktop_image %}
+        <img
+          src="{{ block.settings.desktop_image | image_url: width: 2000 }}"
+          alt="{{ block.settings.desktop_image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.desktop_image.width }}"
+          height="{{ block.settings.desktop_image.height }}"
+          class="ai-hero-slide-image-{{ ai_gen_id }} ai-hero-slide-desktop-media-{{ ai_gen_id }}"
+        >
+      {% endif %}
+
+      {% if block.settings.mobile_video %}
+        <video
+          class="ai-hero-slide-video-{{ ai_gen_id }} ai-hero-slide-mobile-media-{{ ai_gen_id }}"
+          autoplay
+          loop
+          muted
+          playsinline
+        >
+          <source src="{{ block.settings.mobile_video }}" type="video/mp4">
+        </video>
+      {% elsif block.settings.mobile_image %}
+        <img
+          src="{{ block.settings.mobile_image | image_url: width: 1000 }}"
+          alt="{{ block.settings.mobile_image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.mobile_image.width }}"
+          height="{{ block.settings.mobile_image.height }}"
+          class="ai-hero-slide-image-{{ ai_gen_id }} ai-hero-slide-mobile-media-{{ ai_gen_id }}"
+        >
+      {% endif %}
+    </div>
+
+    <div class="ai-hero-slide-overlay-{{ ai_gen_id }}"></div>
+
+    <div class="ai-hero-slide-content-{{ ai_gen_id }}">
+      <div class="ai-hero-slide-desktop-content-{{ ai_gen_id }}">
+        {% if block.settings.desktop_heading != blank %}
+          <h2 class="ai-hero-slide-heading-{{ ai_gen_id }}">{{ block.settings.desktop_heading }}</h2>
+        {% endif %}
+
+        {% if block.settings.desktop_subheading != blank %}
+          <p class="ai-hero-slide-subheading-{{ ai_gen_id }}">{{ block.settings.desktop_subheading }}</p>
+        {% endif %}
+
+        {% if block.settings.desktop_button_1_text != blank or block.settings.desktop_button_2_text != blank %}
+          <div class="ai-hero-slide-buttons-{{ ai_gen_id }}">
+            {% if block.settings.desktop_button_1_text != blank %}
+              <a
+                href="{{ block.settings.desktop_button_1_link | default: '#' }}"
+                class="ai-hero-slide-button-{{ ai_gen_id }}"
+              >
+                {{ block.settings.desktop_button_1_text }}
+              </a>
+            {% endif %}
+
+            {% if block.settings.desktop_button_2_text != blank %}
+              <a
+                href="{{ block.settings.desktop_button_2_link | default: '#' }}"
+                class="ai-hero-slide-button-{{ ai_gen_id }} ai-hero-slide-button-secondary-{{ ai_gen_id }}"
+              >
+                {{ block.settings.desktop_button_2_text }}
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="ai-hero-slide-mobile-content-{{ ai_gen_id }}">
+        {% if block.settings.mobile_heading != blank %}
+          <h2 class="ai-hero-slide-heading-{{ ai_gen_id }}">{{ block.settings.mobile_heading }}</h2>
+        {% endif %}
+
+        {% if block.settings.mobile_subheading != blank %}
+          <p class="ai-hero-slide-subheading-{{ ai_gen_id }}">{{ block.settings.mobile_subheading }}</p>
+        {% endif %}
+
+        {% if block.settings.mobile_button_1_text != blank or block.settings.mobile_button_2_text != blank %}
+          <div class="ai-hero-slide-buttons-{{ ai_gen_id }}">
+            {% if block.settings.mobile_button_1_text != blank %}
+              <a
+                href="{{ block.settings.mobile_button_1_link | default: '#' }}"
+                class="ai-hero-slide-button-{{ ai_gen_id }}"
+              >
+                {{ block.settings.mobile_button_1_text }}
+              </a>
+            {% endif %}
+
+            {% if block.settings.mobile_button_2_text != blank %}
+              <a
+                href="{{ block.settings.mobile_button_2_link | default: '#' }}"
+                class="ai-hero-slide-button-{{ ai_gen_id }} ai-hero-slide-button-secondary-{{ ai_gen_id }}"
+              >
+                {{ block.settings.mobile_button_2_text }}
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if block.settings.desktop_full_slide_link != blank %}
+      <a
+        href="{{ block.settings.desktop_full_slide_link }}"
+        class="ai-hero-slide-full-link-{{ ai_gen_id }} ai-hero-slide-desktop-content-{{ ai_gen_id }}"
+        aria-label="View more"
+      >
+        View more
+      </a>
+    {% endif %}
+
+    {% if block.settings.mobile_full_slide_link != blank %}
+      <a
+        href="{{ block.settings.mobile_full_slide_link }}"
+        class="ai-hero-slide-full-link-{{ ai_gen_id }} ai-hero-slide-mobile-content-{{ ai_gen_id }}"
+        aria-label="View more"
+      >
+        View more
+      </a>
+    {% endif %}
+  </div>
+</ai-hero-slide-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AiHeroSlide{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.videos = this.querySelectorAll('.ai-hero-slide-video-{{ ai_gen_id }}');
+        this.initVideos();
+      }
+
+      initVideos() {
+        this.videos.forEach((video) => {
+          video.muted = true;
+          video.playsInline = true;
+          
+          video.addEventListener('loadedmetadata', () => {
+            video.play().catch((error) => {
+              console.log('Video autoplay prevented:', error);
+            });
+          });
+        });
+      }
+    }
+
+    customElements.define('ai-hero-slide-{{ ai_gen_id }}', AiHeroSlide{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero banner slide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Desktop content"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "video",
+      "id": "desktop_video",
+      "label": "Desktop video"
+    },
+    {
+      "type": "paragraph",
+      "content": "Video will take priority over image if both are added"
+    },
+    {
+      "type": "text",
+      "id": "desktop_heading",
+      "label": "Desktop heading",
+      "default": "Welcome to Our Store"
+    },
+    {
+      "type": "range",
+      "id": "desktop_heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "textarea",
+      "id": "desktop_subheading",
+      "label": "Desktop subheading",
+      "default": "Discover our latest collection"
+    },
+    {
+      "type": "range",
+      "id": "desktop_subheading_size",
+      "label": "Desktop subheading size",
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "desktop_button_1_text",
+      "label": "Desktop button 1 text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "desktop_button_1_link",
+      "label": "Desktop button 1 link"
+    },
+    {
+      "type": "text",
+      "id": "desktop_button_2_text",
+      "label": "Desktop button 2 text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "desktop_button_2_link",
+      "label": "Desktop button 2 link"
+    },
+    {
+      "type": "url",
+      "id": "desktop_full_slide_link",
+      "label": "Desktop full slide link"
+    },
+    {
+      "type": "header",
+      "content": "Mobile content"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Mobile video"
+    },
+    {
+      "type": "paragraph",
+      "content": "Video will take priority over image if both are added"
+    },
+    {
+      "type": "text",
+      "id": "mobile_heading",
+      "label": "Mobile heading",
+      "default": "Welcome"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "textarea",
+      "id": "mobile_subheading",
+      "label": "Mobile subheading",
+      "default": "Shop our collection"
+    },
+    {
+      "type": "range",
+      "id": "mobile_subheading_size",
+      "label": "Mobile subheading size",
+      "min": 12,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_1_text",
+      "label": "Mobile button 1 text",
+      "default": "Shop"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_1_link",
+      "label": "Mobile button 1 link"
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_2_text",
+      "label": "Mobile button 2 text",
+      "default": "More"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_2_link",
+      "label": "Mobile button 2 link"
+    },
+    {
+      "type": "url",
+      "id": "mobile_full_slide_link",
+      "label": "Mobile full slide link"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.3
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Button hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner slide"
+    }
+  ]
+}
+{% endschema %}

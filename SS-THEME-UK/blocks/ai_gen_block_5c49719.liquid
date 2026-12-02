@@ -1,0 +1,562 @@
+{% doc %}
+  @prompt
+    Create a full-width hero banner section with a background image and an overlaid live countdown timer in the style of a fitness/athletictracker. The right side of the banner should display large bold white text stats on a dark semi-transparent overlay, including: a main countdown timer (days, hours, minutes, seconds) in large digits, a secondary label (e.g. "SALE ENDS IN" or custom text), and optional stat rows below (e.g. pace, distance). All text should be white on a dark gradient overlay on the right side of the image. The banner should be fully customizable via theme editor settings: background image, countdown end date/time, headline text, subtext, overlay opacity, and text color. When the timer expires it should show a custom expired message. The design should feel premium and athletic — inspired by fitness app UI with large numeric displays.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-hero-countdown-{{ ai_gen_id }} {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-height: 500px;
+    overflow: hidden;
+  }
+
+  .ai-hero-countdown__image-wrapper-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-hero-countdown__image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-hero-countdown__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-hero-countdown__placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 600px;
+    max-height: 600px;
+    opacity: 0.3;
+  }
+
+  .ai-hero-countdown__content-{{ ai_gen_id }} {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 500px;
+    padding: 60px 40px;
+    z-index: 2;
+  }
+
+  .ai-hero-countdown__overlay-{{ ai_gen_id }} {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, {{ block.settings.overlay_opacity }}) 40%, rgba(0, 0, 0, {{ block.settings.overlay_opacity }}) 100%);
+    padding: 60px 50px;
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .ai-hero-countdown__label-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: {{ block.settings.label_size }}px;
+    color: {{ block.settings.text_color }};
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 20px 0;
+    opacity: 0.9;
+  }
+
+  .ai-hero-countdown__timer-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .ai-hero-countdown__timer-unit-{{ ai_gen_id }} {
+    text-align: center;
+  }
+
+  .ai-hero-countdown__timer-value-{{ ai_gen_id }} {
+    font-family: {{ block.settings.timer_font.family }}, {{ block.settings.timer_font.fallback_families }};
+    font-weight: {{ block.settings.timer_font.weight }};
+    font-size: {{ block.settings.timer_size }}px;
+    color: {{ block.settings.text_color }};
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ai-hero-countdown__timer-label-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: {{ block.settings.unit_label_size }}px;
+    color: {{ block.settings.text_color }};
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+  }
+
+  .ai-hero-countdown__headline-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: {{ block.settings.headline_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 15px 0;
+    line-height: 1.2;
+  }
+
+  .ai-hero-countdown__subtext-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: {{ block.settings.subtext_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0;
+    opacity: 0.9;
+    line-height: 1.5;
+  }
+
+  .ai-hero-countdown__stats-{{ ai_gen_id }} {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .ai-hero-countdown__stat-row-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .ai-hero-countdown__stat-row-{{ ai_gen_id }}:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-hero-countdown__stat-label-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+  }
+
+  .ai-hero-countdown__stat-value-{{ ai_gen_id }} {
+    font-family: {{ block.settings.timer_font.family }}, {{ block.settings.timer_font.fallback_families }};
+    font-weight: {{ block.settings.timer_font.weight }};
+    font-size: 24px;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-hero-countdown__expired-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font.weight }};
+    font-size: {{ block.settings.headline_size }}px;
+    color: {{ block.settings.text_color }};
+    text-align: center;
+    margin: 0;
+  }
+
+  .ai-hero-countdown__hidden-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-hero-countdown__content-{{ ai_gen_id }} {
+      min-height: 400px;
+      padding: 40px 20px;
+      justify-content: center;
+    }
+
+    .ai-hero-countdown__overlay-{{ ai_gen_id }} {
+      background: rgba(0, 0, 0, {{ block.settings.overlay_opacity }});
+      padding: 40px 30px;
+      max-width: 100%;
+    }
+
+    .ai-hero-countdown__label-{{ ai_gen_id }} {
+      font-size: {{ block.settings.label_size | times: 0.8 }}px;
+    }
+
+    .ai-hero-countdown__timer-{{ ai_gen_id }} {
+      gap: 15px;
+    }
+
+    .ai-hero-countdown__timer-value-{{ ai_gen_id }} {
+      font-size: {{ block.settings.timer_size | times: 0.6 }}px;
+    }
+
+    .ai-hero-countdown__timer-label-{{ ai_gen_id }} {
+      font-size: {{ block.settings.unit_label_size | times: 0.8 }}px;
+    }
+
+    .ai-hero-countdown__headline-{{ ai_gen_id }} {
+      font-size: {{ block.settings.headline_size | times: 0.7 }}px;
+    }
+
+    .ai-hero-countdown__subtext-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subtext_size | times: 0.9 }}px;
+    }
+
+    .ai-hero-countdown__expired-{{ ai_gen_id }} {
+      font-size: {{ block.settings.headline_size | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<fitness-countdown-hero-{{ ai_gen_id }}
+  class="ai-hero-countdown-{{ ai_gen_id }}"
+  data-end-date="{{ block.settings.countdown_end_date }}"
+  data-end-time="{{ block.settings.countdown_end_time }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-hero-countdown__image-wrapper-{{ ai_gen_id }}">
+    {% if block.settings.background_image %}
+      <img
+        src="{{ block.settings.background_image | image_url: width: 2000 }}"
+        alt="{{ block.settings.background_image.alt | escape }}"
+        loading="lazy"
+        width="{{ block.settings.background_image.width }}"
+        height="{{ block.settings.background_image.height }}"
+        class="ai-hero-countdown__image-{{ ai_gen_id }}"
+      >
+    {% else %}
+      <div class="ai-hero-countdown__placeholder-{{ ai_gen_id }}">
+        {{ 'hero-apparel-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="ai-hero-countdown__content-{{ ai_gen_id }}">
+    <div class="ai-hero-countdown__overlay-{{ ai_gen_id }}">
+      <div class="ai-hero-countdown__timer-container-{{ ai_gen_id }}">
+        {% if block.settings.countdown_label != blank %}
+          <div class="ai-hero-countdown__label-{{ ai_gen_id }}">{{ block.settings.countdown_label }}</div>
+        {% endif %}
+
+        <div class="ai-hero-countdown__timer-{{ ai_gen_id }}">
+          <div class="ai-hero-countdown__timer-unit-{{ ai_gen_id }}">
+            <span class="ai-hero-countdown__timer-value-{{ ai_gen_id }}" data-days>00</span>
+            <span class="ai-hero-countdown__timer-label-{{ ai_gen_id }}">Days</span>
+          </div>
+          <div class="ai-hero-countdown__timer-unit-{{ ai_gen_id }}">
+            <span class="ai-hero-countdown__timer-value-{{ ai_gen_id }}" data-hours>00</span>
+            <span class="ai-hero-countdown__timer-label-{{ ai_gen_id }}">Hours</span>
+          </div>
+          <div class="ai-hero-countdown__timer-unit-{{ ai_gen_id }}">
+            <span class="ai-hero-countdown__timer-value-{{ ai_gen_id }}" data-minutes>00</span>
+            <span class="ai-hero-countdown__timer-label-{{ ai_gen_id }}">Mins</span>
+          </div>
+          <div class="ai-hero-countdown__timer-unit-{{ ai_gen_id }}">
+            <span class="ai-hero-countdown__timer-value-{{ ai_gen_id }}" data-seconds>00</span>
+            <span class="ai-hero-countdown__timer-label-{{ ai_gen_id }}">Secs</span>
+          </div>
+        </div>
+
+        {% if block.settings.headline != blank %}
+          <h2 class="ai-hero-countdown__headline-{{ ai_gen_id }}">{{ block.settings.headline }}</h2>
+        {% endif %}
+
+        {% if block.settings.subtext != blank %}
+          <p class="ai-hero-countdown__subtext-{{ ai_gen_id }}">{{ block.settings.subtext }}</p>
+        {% endif %}
+
+        {% if block.settings.show_stats %}
+          <div class="ai-hero-countdown__stats-{{ ai_gen_id }}">
+            {% if block.settings.stat_1_label != blank and block.settings.stat_1_value != blank %}
+              <div class="ai-hero-countdown__stat-row-{{ ai_gen_id }}">
+                <span class="ai-hero-countdown__stat-label-{{ ai_gen_id }}">{{ block.settings.stat_1_label }}</span>
+                <span class="ai-hero-countdown__stat-value-{{ ai_gen_id }}">{{ block.settings.stat_1_value }}</span>
+              </div>
+            {% endif %}
+            {% if block.settings.stat_2_label != blank and block.settings.stat_2_value != blank %}
+              <div class="ai-hero-countdown__stat-row-{{ ai_gen_id }}">
+                <span class="ai-hero-countdown__stat-label-{{ ai_gen_id }}">{{ block.settings.stat_2_label }}</span>
+                <span class="ai-hero-countdown__stat-value-{{ ai_gen_id }}">{{ block.settings.stat_2_value }}</span>
+              </div>
+            {% endif %}
+            {% if block.settings.stat_3_label != blank and block.settings.stat_3_value != blank %}
+              <div class="ai-hero-countdown__stat-row-{{ ai_gen_id }}">
+                <span class="ai-hero-countdown__stat-label-{{ ai_gen_id }}">{{ block.settings.stat_3_label }}</span>
+                <span class="ai-hero-countdown__stat-value-{{ ai_gen_id }}">{{ block.settings.stat_3_value }}</span>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="ai-hero-countdown__expired-{{ ai_gen_id }} ai-hero-countdown__hidden-{{ ai_gen_id }}" data-expired>
+        {{ block.settings.expired_message }}
+      </div>
+    </div>
+  </div>
+</fitness-countdown-hero-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class FitnessCountdownHero{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.endDate = this.dataset.endDate;
+        this.endTime = this.dataset.endTime;
+        this.timerInterval = null;
+      }
+
+      connectedCallback() {
+        this.daysEl = this.querySelector('[data-days]');
+        this.hoursEl = this.querySelector('[data-hours]');
+        this.minutesEl = this.querySelector('[data-minutes]');
+        this.secondsEl = this.querySelector('[data-seconds]');
+        this.timerContainer = this.querySelector('.ai-hero-countdown__timer-container-{{ ai_gen_id }}');
+        this.expiredEl = this.querySelector('[data-expired]');
+
+        if (this.endDate && this.endTime) {
+          this.startCountdown();
+        }
+      }
+
+      disconnectedCallback() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+        }
+      }
+
+      startCountdown() {
+        const endDateTime = new Date(this.endDate + 'T' + this.endTime).getTime();
+
+        this.timerInterval = setInterval(() => {
+          const now = new Date().getTime();
+          const distance = endDateTime - now;
+
+          if (distance < 0) {
+            clearInterval(this.timerInterval);
+            this.showExpired();
+            return;
+          }
+
+          const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+          this.daysEl.textContent = String(days).padStart(2, '0');
+          this.hoursEl.textContent = String(hours).padStart(2, '0');
+          this.minutesEl.textContent = String(minutes).padStart(2, '0');
+          this.secondsEl.textContent = String(seconds).padStart(2, '0');
+        }, 1000);
+      }
+
+      showExpired() {
+        this.timerContainer.classList.add('ai-hero-countdown__hidden-{{ ai_gen_id }}');
+        this.expiredEl.classList.remove('ai-hero-countdown__hidden-{{ ai_gen_id }}');
+      }
+    }
+
+    customElements.define('fitness-countdown-hero-{{ ai_gen_id }}', FitnessCountdownHero{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Fitness hero countdown",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.8
+    },
+    {
+      "type": "header",
+      "content": "Countdown timer"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end_date",
+      "label": "End date",
+      "default": "2026-12-31",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end_time",
+      "label": "End time",
+      "default": "23:59:59",
+      "info": "Format: HH:MM:SS (24-hour)"
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Countdown label",
+      "default": "Sale ends in"
+    },
+    {
+      "type": "text",
+      "id": "expired_message",
+      "label": "Expired message",
+      "default": "This offer has ended"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Summer Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Limited time offer on premium athletic wear"
+    },
+    {
+      "type": "header",
+      "content": "Optional stats"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stats",
+      "label": "Show stats",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "stat_1_label",
+      "label": "Stat 1 label",
+      "default": "Pace"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_value",
+      "label": "Stat 1 value",
+      "default": "5:30/km"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_label",
+      "label": "Stat 2 label",
+      "default": "Distance"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_value",
+      "label": "Stat 2 value",
+      "default": "10.5 km"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_label",
+      "label": "Stat 3 label",
+      "default": "Calories"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_value",
+      "label": "Stat 3 value",
+      "default": "450 kcal"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "timer_font",
+      "label": "Timer font",
+      "default": "poppins_n7"
+    },
+    {
+      "type": "font_picker",
+      "id": "text_font",
+      "label": "Text font",
+      "default": "poppins_n4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "timer_size",
+      "label": "Timer size",
+      "min": 40,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "label": "Label size",
+      "min": 10,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "unit_label_size",
+      "label": "Unit label size",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "headline_size",
+      "label": "Headline size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subtext_size",
+      "label": "Subtext size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fitness hero countdown"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+{% doc %}
+  One line of text with the free shipping amount for the shopper's market, for example
+  "Free shipping on orders over AED 250". Prints nothing when the market has no amount set
+  (Theme settings, Free shipping). Capture the output first if a fallback is needed.
+{% enddoc %}
+{%- capture ssl_raw -%}{%- render 'ss-shipping-threshold' -%}{%- endcapture -%}
+{%- assign ssl_amount = ssl_raw | strip | plus: 0 -%}
+{%- if ssl_amount > 0 -%}
+  {%- assign ssl_cents = ssl_amount | times: 100 -%}
+  {%- capture ssl_t -%}{%- render 'ss-t', key: 'ss.shipping.over', fallback: 'Free shipping on orders over [amount]' -%}{%- endcapture -%}
+  {%- assign ssl_money = ssl_cents | money -%}
+  {{- ssl_t | replace: '[amount]', ssl_money -}}
+{%- endif -%}

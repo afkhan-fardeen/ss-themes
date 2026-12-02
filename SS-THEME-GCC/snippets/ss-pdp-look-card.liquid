@@ -1,0 +1,48 @@
+{% doc %}
+  One card in the Complete the look row.
+  @param {product} p
+  @param {string} [force_colour] - a colour name the card always shows, instead of following the main product's colour
+  @param {variant} [pin] - a specific variant: its photo, link and colour are used and the card does not follow the main product's colour
+{% enddoc %}
+{%- assign c_idx = -1 -%}
+{%- for o in p.options_with_values -%}
+  {%- assign oname = o.name | downcase -%}
+  {%- if oname == 'color' or oname == 'colour' or oname == 'اللون' -%}{%- assign c_idx = forloop.index0 -%}{%- endif -%}
+{%- endfor -%}
+{%- assign card_url = p.url -%}
+{%- assign card_img = p.featured_image -%}
+{%- assign card_price = p.price -%}
+{%- assign pin_colour = '' -%}
+{%- if pin -%}
+  {%- assign card_url = pin.url -%}
+  {%- assign card_img = pin.featured_image | default: p.featured_image -%}
+  {%- assign card_price = pin.price -%}
+  {%- if c_idx == 0 -%}{%- assign pin_colour = pin.option1 -%}{%- elsif c_idx == 1 -%}{%- assign pin_colour = pin.option2 -%}{%- elsif c_idx == 2 -%}{%- assign pin_colour = pin.option3 -%}{%- endif -%}
+{%- endif -%}
+{%- capture colour_map -%}
+  {%- if c_idx >= 0 and pin == nil -%}
+    [
+    {%- assign seen = '|' -%}
+    {%- assign first_entry = true -%}
+    {%- for v in p.variants -%}
+      {%- if c_idx == 0 -%}{%- assign vc = v.option1 -%}{%- elsif c_idx == 1 -%}{%- assign vc = v.option2 -%}{%- else -%}{%- assign vc = v.option3 -%}{%- endif -%}
+      {%- assign vkey = vc | downcase | prepend: '|' | append: '|' -%}
+      {%- unless seen contains vkey -%}
+        {%- if v.available -%}
+          {%- assign seen = seen | append: vc | downcase | append: '|' -%}
+          {%- assign v_img = v.featured_image | default: p.featured_image -%}
+          {%- unless first_entry %},{% endunless -%}{%- assign first_entry = false -%}
+          [{{ vc | downcase | json }},{{ vc | json }},{{ v.url | json }},{{ v_img | image_url: width: 420 | json }}]
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endfor -%}
+    ]
+  {%- endif -%}
+{%- endcapture -%}
+<div class="ss-look__card"{% if pin == nil %} data-pid="{{ p.id }}"{% endif %}{% if colour_map != blank %} data-colours="{{ colour_map | strip | escape }}"{% endif %}{% if force_colour != blank %} data-force-colour="{{ force_colour | downcase | escape }}"{% endif %}>
+  <div class="ss-look__media">
+    <a class="ss-look__link" href="{{ card_url }}" tabindex="-1" aria-hidden="true"><span class="ss-look__img">{%- if card_img -%}<img src="{{ card_img | image_url: width: 420 }}" alt="" loading="lazy" decoding="async">{%- endif -%}</span></a>
+    <button type="button" class="ss-look__plus" data-quick-add="{{ p.handle }}"{% if pin_colour != blank %} data-colour="{{ pin_colour | escape }}"{% endif %} aria-label="{{ p.title | escape }}"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <a class="ss-look__link" href="{{ card_url }}"><span class="ss-look__name">{{ p.title }}</span><span class="ss-look__price">{{ card_price | money }}</span></a>
+</div>

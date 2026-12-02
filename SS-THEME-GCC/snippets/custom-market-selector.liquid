@@ -1,0 +1,77 @@
+{% form 'localization', id: 'HeaderCountrySelector' %}
+  <div class="header-country-selector site-nav__link site-nav__link--icon">
+
+    <select
+      name="country_code"
+      onchange="this.form.submit()"
+      aria-label="Select country"
+    >
+
+      <option value="BH" {% if localization.country.iso_code == 'BH' %}selected{% endif %}>
+        🇧🇭 Bahrain (BHD)
+      </option>
+
+      <option value="SA" {% if localization.country.iso_code == 'SA' %}selected{% endif %}>
+        🇸🇦 Saudi Arabia (SAR)
+      </option>
+
+      <option value="AE" {% if localization.country.iso_code == 'AE' %}selected{% endif %}>
+        🇦🇪 UAE (AED)
+      </option>
+
+      <option value="KW" {% if localization.country.iso_code == 'KW' %}selected{% endif %}>
+        🇰🇼 Kuwait (KWD)
+      </option>
+
+      <option value="QA" {% if localization.country.iso_code == 'QA' %}selected{% endif %}>
+        🇶🇦 Qatar (QAR)
+      </option>
+
+      <option value="OM" {% if localization.country.iso_code == 'OM' %}selected{% endif %}>
+        🇴🇲 Oman (OMR)
+      </option>
+
+    </select>
+
+  </div>
+{% endform %}
+
+
+<style>
+  .site-nav__icons {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-country-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .header-country-selector select {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    color: transparent;
+  }
+
+  .header-country-selector select option {
+    color: #000;
+    font-size: 14px;
+  }
+
+  .header-country-selector select:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,694 @@
+{% comment %}
+  FAQ Section with Sticky Sidebar Navigation
+  - Questions Categories appear in left sidebar as navigation links
+  - Accordion-style questions with only one open at a time
+  - Smooth scrolling to categories
+  - Sticky sidebar navigation
+{% endcomment %}
+
+<div class="q-{{ section.id }}-faq-container">
+  <div class="q-{{ section.id }}-faq-wrapper">
+    
+    <!-- Left Sidebar Navigation -->
+    <div class="q-{{ section.id }}-sidebar">
+      <div class="q-{{ section.id }}-sidebar-content">
+        <h3 class="q-{{ section.id }}-sidebar-title">{{ section.settings.sidebar_title | default: "FAQ Topics" }}</h3>
+        <nav class="q-{{ section.id }}-sidebar-nav">
+          {% for block in section.blocks %}
+            {% if block.type == 'category' %}
+                {% assign category_index = category_index | plus: 1 %}
+              <a href="#q-{{ section.id }}-category-{{ category_index }}" 
+                 class="q-{{ section.id }}-sidebar-link"
+                 data-category="q-{{ section.id }}-category-{{ category_index }}">
+                {{ block.settings.category_title }}
+              </a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main FAQ Content -->
+    <div class="q-{{ section.id }}-main-content">
+        {% if section.settings.main_title != blank or section.settings.subtitle !=blank %}
+      <div class="q-{{ section.id }}-header">
+        <h1 class="q-{{ section.id }}-main-title">{{ section.settings.main_title  }}</h1>
+        {% if section.settings.subtitle %}
+          <p class="q-{{ section.id }}-subtitle">{{ section.settings.subtitle }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+      <!-- FAQ Categories and Questions -->
+      {% assign category_index = 0 %}
+      {% assign question_index = 0 %}
+      {% assign current_category_id = '' %}
+      
+      {% for block in section.blocks %}
+        {% if block.type == 'category' %}
+          {% assign category_index = category_index | plus: 1 %}
+          {% assign current_category_id = category_index %}
+          
+          <div class="q-{{ section.id }}-category" 
+               id="q-{{ section.id }}-category-{{ category_index }}"
+               {{ block.shopify_attributes }}>
+            <h2 class="q-{{ section.id }}-category-title">{{ block.settings.category_title }}</h2>
+            <div class="category-subtext" style="padding-inline: 1.5rem; color:#11110F;">{{ block.settings.subtext }}</div>
+            <div class="q-{{ section.id }}-questions-wrapper">
+        {% elsif block.type == 'question' %}
+          {% assign question_index = question_index | plus: 1 %}
+          
+          <div class="q-{{ section.id }}-question-item" {{ block.shopify_attributes }}>
+            <button class="q-{{ section.id }}-question-trigger" 
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="q-{{ section.id }}-answer-{{ question_index }}"
+                    data-question-id="q-{{ section.id }}-answer-{{ question_index }}">
+              <span class="q-{{ section.id }}-question-text">{{ block.settings.question }}</span>
+              <span class="q-{{ section.id }}-question-icon">
+                <svg class="q-{{ section.id }}-plus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <svg class="q-{{ section.id }}-minus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+            </button>
+            
+            <div class="q-{{ section.id }}-answer-wrapper" 
+                 id="q-{{ section.id }}-answer-{{ question_index }}"
+                 aria-hidden="true">
+              <div class="q-{{ section.id }}-answer-content">
+                {{ block.settings.answer }}
+                {{ block.settings.page.content }}
+              </div>
+            </div>
+          </div>
+        {% elsif block.type == 'page_block' %}  
+          <div class="pg-content" style="padding: 1.5rem;">
+          {{ block.settings.page.content }}
+          </div>
+        {% elsif block.type == 'simpletext_block' %}      
+          <div class="simpletext_block" style="color: #49494C; padding: 1.5rem;">{{ block.settings.simple_text }}</div>
+        {% endif %}
+        
+        {% comment %} Close category wrapper if next block is category or if it's the last block {% endcomment %}
+        {% assign next_block = section.blocks[forloop.index] %}
+        {% if next_block.type == 'category' or forloop.last %}
+          {% if block.type == 'question' or current_category_id != '' %}
+            </div>
+          </div>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .q-{{ section.id }}-faq-container {
+    padding: 0 var(--page-gutter);
+max-width: var(--page-width);
+    margin: 0 auto;
+    
+  }
+  .category-subtext{
+  font-size: 1.6rem;
+  }
+
+  .q-{{ section.id }}-faq-wrapper {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  /* Sidebar Styles */
+  .q-{{ section.id }}-sidebar {
+    position: relative;
+    height: -webkit-fill-available;
+  }
+
+  .q-{{ section.id }}-sidebar-content {
+    position: sticky;
+    top: 8rem;
+    padding: 1.5rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
+
+  .q-{{ section.id }}-sidebar-title {
+    font-size: 3.3rem;
+    font-weight: 400;
+    margin: 0 0 1rem 0;
+    color: #000000;
+  }
+
+  .q-{{ section.id }}-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .q-{{ section.id }}-sidebar-link {
+    display: block;
+    padding: 0.75rem 0rem;
+    text-decoration: none;
+    color: #6c757d;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+        text-transform: uppercase;
+            font-size: 1.6rem;
+  }
+
+  .q-{{ section.id }}-sidebar-link:hover,
+  .q-{{ section.id }}-sidebar-link.active {
+    color: #000000;
+  }
+
+  /* Main Content Styles */
+  .q-{{ section.id }}-main-content {
+    min-height: 100vh;
+  }
+
+  .q-{{ section.id }}-header {
+    margin-bottom: 3rem;
+  }
+
+  .q-{{ section.id }}-main-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+    color: #11110F;
+  }
+
+  .q-{{ section.id }}-subtitle {
+    font-size: 1.2rem;
+    color: #6c757d;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .q-{{ section.id }}-category {
+    margin-bottom: 3rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .q-{{ section.id }}-category-title {
+    font-size: 2rem;
+    margin: 0 0 1rem 0;
+    color: #000;
+    padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .q-{{ section.id }}-questions-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* Question Item Styles */
+  .q-{{ section.id }}-question-item {
+    border-bottom: 1px solid #e9ecef;
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+
+  
+
+  .q-{{ section.id }}-question-trigger {
+    width: 100%;
+    padding: 1.5rem;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .q-{{ section.id }}-question-trigger:hover {
+    
+  }
+
+  .q-{{ section.id }}-question-trigger[aria-expanded="true"] {
+    
+    
+  }
+
+  .q-{{ section.id }}-question-text {
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: #212529;
+    line-height: 1.5;
+  }
+
+  .q-{{ section.id }}-question-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: #000;
+    transition: transform 0.2s ease;
+  }
+
+  .q-{{ section.id }}-question-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .q-{{ section.id }}-minus-icon {
+    display: none;
+  }
+
+  .q-{{ section.id }}-question-trigger[aria-expanded="true"] .q-{{ section.id }}-plus-icon {
+    display: none;
+  }
+
+  .q-{{ section.id }}-question-trigger[aria-expanded="true"] .q-{{ section.id }}-minus-icon {
+    display: block;
+  }
+
+  /* Answer Styles */
+  .q-{{ section.id }}-answer-wrapper {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .q-{{ section.id }}-answer-wrapper.open {
+    max-height: 500px;
+  }
+
+  .q-{{ section.id }}-answer-content {
+    padding: 0 1.5rem 1.5rem;
+    color: #6c757d;
+    font-size: 1.6rem;
+    line-height: 1.3;
+  }
+
+  .q-{{ section.id }}-answer-content p {
+    margin: 0 0 1rem 0;
+  }
+
+  .q-{{ section.id }}-answer-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .q-{{ section.id }}-faq-wrapper {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .q-{{ section.id }}-sidebar-content {
+      position: static;
+      margin-bottom: 2rem;
+    }
+
+    .q-{{ section.id }}-sidebar-nav {
+      gap: 0.5rem;
+    }
+
+    .q-{{ section.id }}-sidebar-link {
+      padding: 0.5rem 0rem;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      flex: 1;
+      min-width: calc(50% - 0.25rem);
+    }
+
+    .q-{{ section.id }}-sidebar-link:hover,
+    .q-{{ section.id }}-sidebar-link.active {
+      border-left: none;
+      border-bottom-color: #000;
+    }
+
+    .q-{{ section.id }}-main-title {
+      font-size: 2rem;
+    }
+
+    .q-{{ section.id }}-category-title {
+      font-size: 1.5rem;
+    }
+
+    .q-{{ section.id }}-question-trigger {
+      padding: 1rem;
+    }
+
+    .q-{{ section.id }}-answer-content {
+      padding: 0 1rem 1rem;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const sectionId = '{{ section.id }}';
+  const questionTriggers = document.querySelectorAll(`.q-${sectionId}-question-trigger`);
+  const sidebarLinks = document.querySelectorAll(`.q-${sectionId}-sidebar-link`);
+  const categories = document.querySelectorAll(`.q-${sectionId}-category`);
+
+  // Store original scroll position to prevent jumps
+  let isAnimating = false;
+
+  // Get actual content height for smooth animation
+  function getContentHeight(element) {
+    const clone = element.cloneNode(true);
+    clone.style.position = 'absolute';
+    clone.style.visibility = 'hidden';
+    clone.style.height = 'auto';
+    clone.style.maxHeight = 'none';
+    element.parentNode.appendChild(clone);
+    const height = clone.offsetHeight;
+    clone.remove();
+    return height;
+  }
+
+  // Smooth accordion animation
+  function animateAccordion(element, isOpening, duration = 300) {
+    return new Promise((resolve) => {
+      if (isOpening) {
+        const targetHeight = getContentHeight(element);
+        element.style.maxHeight = '0px';
+        element.style.overflow = 'hidden';
+        element.classList.add('open');
+        
+        // Force reflow
+        element.offsetHeight;
+        
+        element.style.transition = `max-height ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+        element.style.maxHeight = targetHeight + 'px';
+        
+        setTimeout(() => {
+          element.style.maxHeight = 'none';
+          element.style.transition = '';
+          resolve();
+        }, duration);
+      } else {
+        const currentHeight = element.scrollHeight;
+        element.style.maxHeight = currentHeight + 'px';
+        element.style.overflow = 'hidden';
+        
+        // Force reflow
+        element.offsetHeight;
+        
+        element.style.transition = `max-height ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+        element.style.maxHeight = '0px';
+        
+        setTimeout(() => {
+          element.classList.remove('open');
+          element.style.transition = '';
+          element.style.maxHeight = '';
+          element.style.overflow = '';
+          resolve();
+        }, duration);
+      }
+    });
+  }
+
+  // FAQ Accordion Functionality
+  questionTriggers.forEach(trigger => {
+    trigger.addEventListener('click', async function() {
+      if (isAnimating) return;
+      
+      const targetId = this.getAttribute('data-question-id');
+      const targetAnswer = document.getElementById(targetId);
+      const isCurrentlyOpen = this.getAttribute('aria-expanded') === 'true';
+      
+      // Store current scroll position
+      const scrollPosition = window.pageYOffset;
+      
+      isAnimating = true;
+
+      // If clicking on already open accordion, just close it
+      if (isCurrentlyOpen) {
+        this.setAttribute('aria-expanded', 'false');
+        targetAnswer.setAttribute('aria-hidden', 'true');
+        await animateAccordion(targetAnswer, false);
+        isAnimating = false;
+        return;
+      }
+
+      // Find currently open accordion
+      const currentlyOpenTrigger = document.querySelector(`.q-${sectionId}-question-trigger[aria-expanded="true"]`);
+      let currentlyOpenAnswer = null;
+      
+      if (currentlyOpenTrigger) {
+        const currentlyOpenId = currentlyOpenTrigger.getAttribute('data-question-id');
+        currentlyOpenAnswer = document.getElementById(currentlyOpenId);
+      }
+
+      // Update ARIA attributes immediately
+      this.setAttribute('aria-expanded', 'true');
+      targetAnswer.setAttribute('aria-hidden', 'false');
+      
+      if (currentlyOpenTrigger) {
+        currentlyOpenTrigger.setAttribute('aria-expanded', 'false');
+        currentlyOpenAnswer.setAttribute('aria-hidden', 'true');
+      }
+
+      // Animate simultaneously
+      const animations = [];
+      
+      // Open new accordion
+      animations.push(animateAccordion(targetAnswer, true));
+      
+      // Close currently open accordion if exists
+      if (currentlyOpenAnswer) {
+        animations.push(animateAccordion(currentlyOpenAnswer, false));
+      }
+
+      // Wait for all animations to complete
+      await Promise.all(animations);
+      
+      // Maintain scroll position to prevent jumping
+      window.scrollTo(0, scrollPosition);
+      
+      isAnimating = false;
+    });
+  });
+
+  // Sidebar Navigation
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      const targetId = this.getAttribute('data-category');
+      const targetElement = document.getElementById(targetId);
+      
+      if (targetElement) {
+        // Remove active class from all links
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        
+        // Add active class to clicked link
+        this.classList.add('active');
+        
+        // Smooth scroll to target
+        targetElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+
+  // Update active sidebar link on scroll
+  function updateActiveSidebarLink() {
+    let current = '';
+    
+    categories.forEach(category => {
+      const categoryTop = category.offsetTop;
+      
+      if (window.scrollY >= categoryTop - 100) {
+        current = category.getAttribute('id');
+      }
+    });
+
+    sidebarLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('data-category') === current) {
+        link.classList.add('active');
+      }
+    });
+  }
+
+  // Throttled scroll event listener
+  let ticking = false;
+  function onScroll() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        updateActiveSidebarLink();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  window.addEventListener('scroll', onScroll);
+  
+  // Set initial active state
+  if (sidebarLinks.length > 0) {
+    sidebarLinks[0].classList.add('active');
+  }
+});
+</script>
+
+<script>
+const faq_map = {
+  {% for block in section.blocks %}
+    {% if block.type == 'question' %}
+      "faq-{{ forloop.index }}": {
+        "question": "{{ block.settings.question | escape }}",
+        "answer": "{{ block.settings.answer | strip_newlines }}"
+      }{% unless forloop.last %},{% endunless %}
+    {% endif %}
+  {% endfor %}
+};
+
+
+
+</script>
+
+{% schema %}
+{
+  "name": "FAQ Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "main_title",
+      "label": "Main Title",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "info": "Optional subtitle text"
+    },
+    {
+      "type": "text",
+      "id": "sidebar_title",
+      "label": "Sidebar Title",
+      "default": "FAQ Topics"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Question Category",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category_title",
+          "label": "Category Title",
+          "default": "General Questions"
+        },
+        {
+          "type": "richtext",
+          "id": "subtext",
+          "label": "Subtext"
+        },
+      ]
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How do I place an order?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>You can place your order directly on our website. Just browse, add your favorites to your cart, and head to checkout when you're ready.</p>"
+        },
+        {
+          "type": "liquid",
+          "id": "block_liquid",
+          "label": "Liquid"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Page"
+        }
+
+      ]
+    },
+    {
+      "type": "page_block",
+      "name": "Page Block",
+      "settings": [
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Page"
+        }
+      ]
+    },
+    {
+      "type": "simpletext_block",
+      "name": "Simple Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "simple_text",
+          "label": "Text",
+          "default": "<p>You can place your order directly on our website. Just browse, add your favorites to your cart, and head to checkout when you're ready.</p>"
+        }
+      ]
+    },
+  ],
+  "presets": [
+    {
+      "name": "FAQ Section",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "category_title": "ORDERING"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I place an order?",
+            "answer": "<p>You can place your order directly on our website. Just browse, add your favorites to your cart, and head to checkout when you're ready.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I schedule my order for later?",
+            "answer": "<p>Currently, we process orders immediately upon checkout. However, you can save items to your wishlist and purchase them when you're ready.</p>"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "category_title": "RETURNS AND REFUNDS"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I return an item?",
+            "answer": "<p>Yes, we accept returns within 30 days of purchase. Items must be in original condition with tags attached.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

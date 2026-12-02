@@ -1,0 +1,214 @@
+{% doc %}
+  "Complete the look" on the product page. Shows the products picked in the product's
+  "Pairs with" metafields (custom.pairs_with) and nothing else: the product's own list, plus the
+  list on the selected variant (so a colour can have its own pairings). When both are empty the block hides itself.
+  When the shopper changes colour on the main product, each card switches to the same colour
+  (photo, link and quick add) if that product has it. The + on each card opens the same size/colour
+  sheet as the cart and collection quick add.
+  @param {product} product
+  @param {string} [heading]
+  @param {number} [limit]
+
+  Colour override: a variant text field custom.pairs_with_colour (for example "Willow") makes every card in that
+  variant's set show that colour instead of following the main product's colour. If the variant has no list of its own,
+  it uses the product's list. Variants without the field keep the normal colour matching.
+{% enddoc %}
+{%- capture look_heading -%}
+  {%- if heading != blank -%}{{ heading }}{%- else -%}{%- render 'ss-t', key: 'ss.pdp.complete_look', fallback: 'Complete the look' -%}{%- endif -%}
+{%- endcapture -%}
+{%- assign pairs = product.metafields.custom.pairs_with.value -%}
+{%- assign main_colour_idx = -1 -%}
+{%- for o in product.options_with_values -%}
+  {%- assign oname = o.name | downcase -%}
+  {%- if oname == 'color' or oname == 'colour' or oname == 'اللون' -%}{%- assign main_colour_idx = forloop.index0 -%}{%- endif -%}
+{%- endfor -%}
+{%- assign main_colour = '' -%}
+{%- if main_colour_idx >= 0 -%}
+  {%- assign sel = product.selected_or_first_available_variant -%}
+  {%- if main_colour_idx == 0 -%}{%- assign main_colour = sel.option1 -%}{%- elsif main_colour_idx == 1 -%}{%- assign main_colour = sel.option2 -%}{%- else -%}{%- assign main_colour = sel.option3 -%}{%- endif -%}
+{%- endif -%}
+{%- assign max_cards = limit | default: 6 -%}
+{%- assign sel_variant = product.selected_or_first_available_variant -%}
+
+{%- comment -%} Product-level picks: shown for every variant {%- endcomment -%}
+{%- assign all_ids = '|' -%}
+{%- assign all_shown = 0 -%}
+{%- assign pinned = product.metafields.custom.pairs_with_variants.value -%}
+{%- capture all_cards -%}
+  {%- comment -%} Specific colours first: each links to that colour of the product {%- endcomment -%}
+  {%- for pv in pinned -%}
+    {%- assign pp = pv.product -%}
+    {%- if pv.available and pp.id != product.id and all_shown < max_cards -%}
+      {%- assign all_shown = all_shown | plus: 1 -%}
+      {%- assign all_ids = all_ids | append: pp.id | append: '|' -%}
+      {%- render 'ss-pdp-look-card', p: pp, pin: pv -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for p in pairs -%}
+    {%- assign p_key0 = '|' | append: p.id | append: '|' -%}
+    {%- assign already = false -%}
+    {%- if all_ids contains p_key0 -%}{%- assign already = true -%}{%- endif -%}
+    {%- if p.available and p.id != product.id and all_shown < max_cards and already == false -%}
+      {%- assign all_shown = all_shown | plus: 1 -%}
+      {%- assign all_ids = all_ids | append: p.id | append: '|' -%}
+      {%- render 'ss-pdp-look-card', p: p -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%} Variant picks (the variant's own "Pairs with"): one set per distinct list, shared by every size of that colour {%- endcomment -%}
+{%- assign var_map = '' -%}
+{%- for v in product.variants -%}
+  {%- assign vp = v.metafields.custom.pairs_with.value -%}
+  {%- assign force = v.metafields.custom.pairs_with_colour.value | default: '' | strip -%}
+  {%- assign vlist = vp -%}
+  {%- if vp == blank and force != blank -%}{%- assign vlist = pairs -%}{%- endif -%}
+  {%- if vlist != blank -%}
+    {%- assign sig = '' -%}
+    {%- for x in vlist -%}{%- assign sig = sig | append: x.id | append: '-' -%}{%- endfor -%}
+    {%- assign sig = sig | append: '~' | append: force -%}
+    {%- assign var_map = var_map | append: v.id | append: ':' | append: sig | append: ';' -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign var_entries = var_map | split: ';' -%}
+{%- assign done_sigs = '|' -%}
+{%- assign var_shown = 0 -%}
+{%- capture var_sets -%}
+  {%- for v in product.variants -%}
+    {%- assign vp = v.metafields.custom.pairs_with.value -%}
+    {%- assign force = v.metafields.custom.pairs_with_colour.value | default: '' | strip -%}
+    {%- assign vlist = vp -%}
+    {%- if vp == blank and force != blank -%}{%- assign vlist = pairs -%}{%- endif -%}
+    {%- if vlist != blank -%}
+      {%- assign sig = '' -%}
+      {%- for x in vlist -%}{%- assign sig = sig | append: x.id | append: '-' -%}{%- endfor -%}
+      {%- assign sig = sig | append: '~' | append: force -%}
+      {%- assign sig_key = '|' | append: sig | append: '|' -%}
+      {%- unless done_sigs contains sig_key -%}
+        {%- assign done_sigs = done_sigs | append: sig | append: '|' -%}
+        {%- assign ids = '' -%}
+        {%- for entry in var_entries -%}
+          {%- assign parts = entry | split: ':' -%}
+          {%- if parts[1] == sig -%}{%- assign ids = ids | append: parts[0] | append: ',' -%}{%- endif -%}
+        {%- endfor -%}
+        {%- assign set_shown = 0 -%}
+        {%- capture set_cards -%}
+          {%- for p in vlist -%}
+            {%- assign p_key = '|' | append: p.id | append: '|' -%}
+            {%- assign skip = false -%}
+            {%- if force == blank -%}{%- if all_ids contains p_key -%}{%- assign skip = true -%}{%- endif -%}{%- endif -%}
+            {%- if skip == false and p.available and p.id != product.id and set_shown < max_cards -%}
+              {%- assign set_shown = set_shown | plus: 1 -%}
+              {%- render 'ss-pdp-look-card', p: p, force_colour: force -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if set_shown > 0 -%}
+          {%- assign var_shown = var_shown | plus: set_shown -%}
+          <div class="ss-look__set" data-variants=",{{ ids }}" hidden>{{ set_cards }}</div>
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if all_shown > 0 or var_shown > 0 -%}
+<div class="ss-look" data-ss-look data-limit="{{ max_cards }}" data-variant-id="{{ sel_variant.id }}" data-colour-index="{{ main_colour_idx }}" data-colour="{{ main_colour | escape }}">
+  <h4 class="ss-look__title">{{ look_heading | strip }}</h4>
+  <div class="ss-look__row">{{ var_sets }}<div class="ss-look__set" data-always>{{ all_cards }}</div></div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .ss-look { margin-top: 28px; font-family: var(--typeBasePrimary), 'Acumin Pro', Helvetica, Arial, sans-serif; color: #2B2B2B; }
+  .ss-look[hidden], .ss-look__set[hidden] { display: none; }
+  .ss-look__set { display: contents; }
+  .ss-look__title { margin: 0 0 12px; font-size: 15px; font-weight: 400; letter-spacing: var(--letter-spacing-xs); line-height: 1.3; text-transform: none; color: #2B2B2B; }
+  .ss-look__row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  .ss-look__row::-webkit-scrollbar { display: none; }
+  .ss-look__card[hidden] { display: none; }
+  .ss-look__card { position: relative; flex: 0 0 44%; max-width: 190px; scroll-snap-align: start; min-width: 0; }
+  .ss-look__media { position: relative; }
+  .ss-look__link { display: block; color: inherit; text-decoration: none; }
+  .ss-look__link:focus-visible { outline: 2px solid #11110F; outline-offset: 2px; }
+  .ss-look__img { position: relative; display: block; background: #F2F0EB; aspect-ratio: 2 / 3; overflow: hidden; }
+  .ss-look__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ss-look__plus {
+    padding: 0; border: 0; border-radius: 0; cursor: pointer;
+    position: absolute; z-index: 2; inset-inline-end: 6px; bottom: 6px;
+    display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    background: rgba(255, 255, 255, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #2B2B2B;
+  }
+  .ss-look__plus:hover, .ss-look__plus:focus-visible { background: #11110F; color: #F2F0EB; }
+  .ss-look__name {
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-top: 8px; font-size: 13px; line-height: 1.3; letter-spacing: var(--letter-spacing-xs); color: #2B2B2B;
+  }
+  .ss-look__price { display: block; margin-top: 2px; font-size: 13px; letter-spacing: var(--letter-spacing-xs); color: rgba(43, 43, 43, 0.8); }
+  @media (min-width: 750px) { .ss-look__card { flex-basis: 170px; } }
+  html[dir="rtl"] .ss-look * { letter-spacing: 0 !important; }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    // Keep the "Pairs with" cards in step with the colour chosen on the main product
+    function apply(host, colour) {
+      host.querySelectorAll('.ss-look__card[data-colours]').forEach(function (card) {
+        var forced = card.getAttribute('data-force-colour');
+        var key = forced ? forced : String(colour || '').toLowerCase();
+        var list;
+        try { list = JSON.parse(card.getAttribute('data-colours')); } catch (e) { return; }
+        var hit = null;
+        for (var i = 0; i < list.length; i++) { if (list[i][0] === key) { hit = { n: list[i][1], u: list[i][2], i: list[i][3] }; break; } }
+        var img = card.querySelector('.ss-look__img img');
+        var links = card.querySelectorAll('a.ss-look__link');
+        var quick = card.querySelector('[data-quick-add]');
+        if (card.__def === undefined) {
+          card.__def = { src: img ? img.getAttribute('src') : '', hrefs: [].map.call(links, function (a) { return a.getAttribute('href'); }) };
+        }
+        if (img) img.src = hit ? hit.i : card.__def.src;
+        links.forEach(function (a, i) { a.setAttribute('href', hit ? hit.u : card.__def.hrefs[i]); });
+        if (quick) { if (hit) quick.setAttribute('data-colour', hit.n); else quick.removeAttribute('data-colour'); }
+      });
+    }
+    function hostEl() { return document.querySelector('[data-ss-look]'); }
+    // Show the picks that belong to the selected variant, plus the product-level ones
+    function showSet(host, variantId) {
+      host.querySelectorAll('.ss-look__set[data-variants]').forEach(function (set) {
+        set.hidden = set.getAttribute('data-variants').indexOf(',' + variantId + ',') === -1;
+      });
+      var limit = parseInt(host.getAttribute('data-limit'), 10) || 6;
+      // A variant set that re-lists a product (for example in a forced colour) replaces that product's plain card
+      var replaced = {};
+      host.querySelectorAll('.ss-look__set[data-variants]:not([hidden]) .ss-look__card[data-pid]').forEach(function (c) {
+        replaced[c.getAttribute('data-pid')] = true;
+      });
+      var n = 0;
+      host.querySelectorAll('.ss-look__set:not([hidden]) .ss-look__card').forEach(function (card) {
+        var pid = card.getAttribute('data-pid');
+        if (pid && replaced[pid] && card.closest('[data-always]')) { card.hidden = true; return; }
+        n++;
+        card.hidden = n > limit;
+      });
+      host.hidden = n === 0;
+    }
+    document.addEventListener('variant:change', function (e) {
+      var host = hostEl();
+      if (!host) return;
+      var idx = parseInt(host.getAttribute('data-colour-index'), 10);
+      var d = e.detail || {};
+      if (d.variant && d.variant.id) showSet(host, d.variant.id);
+      if (isNaN(idx) || idx < 0) return;
+      var colour = d.variant && d.variant.options ? d.variant.options[idx] : (d.currentlySelectedValues || [])[idx];
+      if (colour) apply(host, colour);
+    });
+    function init() {
+      var host = hostEl();
+      if (!host) return;
+      showSet(host, host.getAttribute('data-variant-id'));
+      if (host.getAttribute('data-colour')) apply(host, host.getAttribute('data-colour'));
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    document.addEventListener('shopify:section:load', init);
+  })();
+{% endjavascript %}

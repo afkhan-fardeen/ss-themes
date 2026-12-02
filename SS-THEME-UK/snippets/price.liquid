@@ -1,0 +1,284 @@
+{% comment %}
+    Renders a list of product's price (regular, sale)
+    Accepts:
+    - product: {Object} Product Liquid object
+    - use_variant: {Boolean} Renders selected or first variant price instead of overall product pricing (optional)
+    - price_class: {String} Adds a price class to the price element (optional)
+    Usage:
+    {% render 'price', product: product %}
+{% endcomment %}
+
+{%- liquid
+  if use_variant
+    assign target = product.selected_or_first_available_variant
+  else
+    assign target = product
+  endif
+
+  assign variant = product.selected_or_first_available_variant
+
+  assign compare_at_price = target.compare_at_price
+  assign price = target.price | default: 1999
+  assign available = target.available | default: false
+
+  assign compare_at_price = target.compare_at_price
+  assign compare_at_price_max = target.compare_at_price_max
+  assign compare_at_price_min = target.compare_at_price_min
+  assign price = target.price | default: 1999
+  assign price_min = product.price_min
+  assign price_max = product.price_max
+  assign available = target.available | default: false
+  assign money_price = price | money
+  assign money_price_min = price_min | money
+  assign money_price_max = price_max | money
+  if settings.show_currency_codes
+    assign money_price = price | money_with_currency
+    assign money_price_min = price_min | money_with_currency
+    assign money_price_max = price_max | money_with_currency
+  endif
+
+  if target == product and product.price_varies == false
+    assign compare_at_price = target.compare_at_price_max
+  endif
+-%}
+
+<style>
+/* Price row:  £83.30   £119 (struck through)   SAVE £35.70  — one line, wraps only if the space runs out */
+
+.price__sale { display: block; }
+
+.price__sale-inner {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 4px 10px !important;
+  line-height: 1.2 !important;
+}
+
+.price__sale-inner ins,
+.price__regular .money {
+  font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 2rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.1 !important;
+  color: #2b2b2b !important;
+  text-decoration: none !important;
+}
+
+.price__was {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: rgba(43, 43, 43, 0.7);
+}
+
+.price__sale-inner s {
+  margin: 0 !important;
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  letter-spacing: inherit !important;
+  color: inherit !important;
+  text-decoration: line-through !important;
+  text-decoration-thickness: 1px !important;
+  opacity: 1 !important;
+}
+
+.price__save {
+  font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #87846D;
+}
+
+/* SAVE uses the GCC savings colour (#87846D) on the product page and collection cards */
+.price__save,
+.price__save .money {
+  font-weight: 400 !important;
+  color: #87846D !important;
+}
+
+/* product cards: bigger, and in Acumin Regular.
+   The header section sets  .product-card__price * { font-size: 1.4rem !important;
+   font-family: acumin_prolight }  which made card prices thin and small. */
+.product-card__price .price__sale-inner ins,
+.product-card__price .price__sale-inner ins *,
+.product-card__price .price__regular .money,
+.product-card__price .price__regular .money * {
+  font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 2rem !important;
+  font-weight: 600 !important;
+  color: #11110f !important;
+}
+
+.product-card__price .price__was,
+.product-card__price .price__was *,
+.product-card__price .price__save,
+.product-card__price .price__save * {
+  font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 1.5rem !important;
+}
+
+.product-card__price .price__was,
+.product-card__price .price__was * {
+  font-weight: 400 !important;
+  color: rgba(17, 17, 15, 0.7) !important;
+}
+
+.product-card__price .price__save,
+.product-card__price .price__save * {
+  font-weight: 400 !important;
+  color: #87846D !important;
+}
+
+@media screen and (max-width: 749px) {
+  .price__sale-inner ins,
+  .price__regular .money { font-size: 1.8rem !important; }
+
+  .product-card__price .price__sale-inner ins,
+  .product-card__price .price__sale-inner ins *,
+  .product-card__price .price__regular .money,
+  .product-card__price .price__regular .money * { font-size: 1.7rem !important; }
+
+  .product-card__price .price__was,
+  .product-card__price .price__was *,
+  .product-card__price .price__save,
+  .product-card__price .price__save * { font-size: 1.3rem !important; }
+}
+</style>
+
+<div class="price
+  {%- if price_class %} {{ price_class }}{% endif -%}
+  {%- if available == false %} price--sold-out {% endif -%}
+  {%- if compare_at_price > price %} price--on-sale {% endif -%}
+  {%- if product.price_varies == false and product.compare_at_price_varies %} price--no-compare{% endif -%}
+">
+
+  <div class="price__container"
+    data-label-price-regular="{{ 'product.price_regular' | t }}"
+    data-label-price-sale="{{ 'product.price_sale' | t }}"
+    data-label-price-from="{{ 'product.price_from' | t }}"
+    data-label-price-min="{{ 'product.price_min' | t }}"
+    {% if settings.show_currency_codes %}
+      data-money-format = "{{ shop.money_with_currency_format }}"
+    {% else %}
+      data-money-format = "{{ shop.money_format }}"
+    {% endif %}
+  >
+    {%- if target -%}
+
+      {%- comment -%}
+        Sale layout (same for cards and the product page):
+          £83.30
+          Regular price £119   (struck through)
+          SAVE £35.70
+        Whole amounts drop the trailing .00. The money wrapper stays intact,
+        so the BUCKS currency converter still picks the prices up.
+      {%- endcomment -%}
+
+      {%- if target == product and product.price_varies -%}
+
+        {%- if compare_at_price_max > product.price_max or compare_at_price_min > product.price_min -%}
+
+          {%- capture sale_html -%}
+            {{- 'product.price_from' | t }}
+            <span class="visually-hidden">{{- 'product.price_min' | t -}}</span>
+            <span>{{- money_price_min | replace: '.00</span>', '</span>' -}}</span>
+            <span aria-hidden="true">-</span>
+            <span class="visually-hidden">{{- 'product.price_max' | t -}}</span>
+            <span>{{- money_price_max | replace: '.00</span>', '</span>' -}}</span>
+          {%- endcapture -%}
+          {%- assign regular_html = compare_at_price_max | money | replace: '.00</span>', '</span>' -%}
+          {%- assign save_html = '' -%}
+
+          <div class="price__sale">
+            <div class="price__sale-inner">
+              <ins>{{ sale_html }}</ins>
+              <span class="price__was">
+                <s>{{ regular_html }}</s>
+              </span>
+            </div>
+          </div>
+
+        {% else %}
+          <div class="price__regular">
+            <span class="visually-hidden">{{- 'product.price_min' | t -}}</span>
+            <span>{{- money_price_min -}}</span>
+            <span aria-hidden="true">-</span>
+            <span class="visually-hidden">{{- 'product.price_max' | t -}}</span>
+            <span>{{- money_price_max -}}</span>
+          </div>
+        {%- endif -%}
+
+      {%- elsif compare_at_price > price -%}
+
+        {%- assign save_amount = compare_at_price | minus: price -%}
+
+        {%- capture sale_html -%}
+          {%- if price_min != price_max and target == product -%}
+            {{- 'product.price_from' | t }}
+            <span class="visually-hidden">{{- 'product.price_min' | t -}}</span>
+            <span>{{- money_price_min | replace: '.00</span>', '</span>' -}}</span>
+            <span aria-hidden="true">-</span>
+            <span class="visually-hidden">{{- 'product.price_max' | t -}}</span>
+            <span>{{- money_price_max | replace: '.00</span>', '</span>' -}}</span>
+          {%- else -%}
+            {{ money_price | replace: '.00</span>', '</span>' }}
+          {%- endif -%}
+        {%- endcapture -%}
+
+        <div class="price__sale">
+          <div class="price__sale-inner">
+            <ins>{{ sale_html }}</ins>
+            <span class="price__was">
+              <s>{{- compare_at_price | money | replace: '.00</span>', '</span>' -}}</s>
+            </span>
+            <span class="price__save">
+              {{- 'Save' }} <span class="price__save-amount">{{- save_amount | money | replace: '.00</span>', '</span>' -}}</span>
+            </span>
+          </div>
+        </div>
+
+      {%- else -%}
+
+        <div class="price__regular">
+          <span class="visually-hidden">{{- 'product.price_regular' | t -}}</span>
+          <span>{{ money_price }}</span>
+        </div>
+
+      {%- endif -%}
+
+      {%- if variant.unit_price_measurement -%}
+        <div class="product__notice caption caption--small">
+          <span class="visually-hidden">
+            {{- 'product.price_unit' | t -}}
+          </span>
+
+          {%- if settings.show_currency_codes -%}
+            {{- variant.unit_price | money_with_currency -}}
+          {%- else -%}
+            {{- variant.unit_price | money -}}
+          {%- endif -%}
+
+          <span aria-hidden="true">/</span>
+
+          {%- if variant.unit_price_measurement.reference_value != 1 -%}
+            {{- variant.unit_price_measurement.reference_value -}}
+          {%- endif -%}
+
+          {{- variant.unit_price_measurement.reference_unit -}}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <span>{{- 9999 | money -}}</span>
+    {%- endif -%}
+  </div>
+</div>

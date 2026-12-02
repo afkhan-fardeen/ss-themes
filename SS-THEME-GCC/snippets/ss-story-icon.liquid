@@ -1,0 +1,20 @@
+{% doc %}
+  Icon for the material story: an uploaded image wins; otherwise a thin line icon.
+  @param {string} [icon] - bolt, drop, recycle, leaf, globe or none
+  @param {image} [image] - uploaded icon (SVG or PNG, square works best)
+{% enddoc %}
+{%- if image != blank -%}
+  <span class="ssm-icon ssm-icon--img" aria-hidden="true">
+    {{ image | image_url: width: 160 | image_tag: width: 80, height: 80, loading: 'lazy', alt: '' }}
+  </span>
+{%- elsif icon != 'none' and icon != blank -%}
+  <span class="ssm-icon" aria-hidden="true">
+    {%- case icon -%}
+      {%- when 'bolt' -%}<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M27 6 12 27h11l-2 15 15-21H25l2-15z"/></svg>
+      {%- when 'drop' -%}<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M24 6C17 16 12 22 12 29a12 12 0 0 0 24 0c0-7-5-13-12-23z"/></svg>
+      {%- when 'recycle' -%}<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12l4-6 6 10M30 16l10 2-4 8M36 32l-4 8H20M16 40l-8-2 4-9M12 24l-4-2 8-10"/><circle cx="24" cy="24" r="17"/></svg>
+      {%- when 'leaf' -%}<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38C10 20 22 8 40 8c0 18-12 30-30 30zM10 38l16-16"/></svg>
+      {%- when 'globe' -%}<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-8 8-8 26 0 34M24 7c8 8 8 26 0 34"/></svg>
+    {%- endcase -%}
+  </span>
+{%- endif -%}

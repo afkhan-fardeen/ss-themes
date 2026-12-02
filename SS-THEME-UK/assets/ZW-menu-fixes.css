@@ -1,0 +1,161 @@
+/**
+ * [ZW] Desktop Menu UX Fixes
+ * Pages 23-26 Audit Recommendations
+ */
+
+/* ============================================
+   Page 23: FLICKERING FIX - Hover Delay
+   ============================================ */
+.header__menu-item {
+  /* Add hover delay to prevent accidental menu switching */
+  transition-delay: 0.2s;
+}
+
+.header__menu-item:hover {
+  transition-delay: 0s;
+}
+
+.header__menu-item .submenu,
+.header__menu-item .dropdown {
+  /* Delay hiding dropdown to prevent flicker */
+  transition: opacity 0.15s ease-out 0.15s, visibility 0s linear 0.15s;
+}
+
+.header__menu-item:hover .submenu,
+.header__menu-item:hover .dropdown {
+  transition-delay: 0s;
+}
+
+/* ============================================
+   Page 24: SUBCATEGORIES PLACEMENT
+   Move subcategories center and below categories
+   ============================================ */
+@media screen and (min-width: 990px) {
+  .mega-menu__list,
+  .header__submenu-list {
+    justify-content: center;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  
+  .mega-menu__column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  /* Move subcategories below main category */
+  .mega-menu__link--level-1 {
+    margin-bottom: 15px;
+  }
+  
+  .mega-menu__list--level-2 {
+    position: relative;
+    left: auto;
+    right: auto;
+    margin-top: 10px;
+  }
+}
+
+/* ============================================
+   Page 25: TITLE VISIBILITY
+   Enhance text contrast and size
+   ============================================ */
+.mega-menu__link,
+.header__submenu-link,
+.menu-drawer__menu-item {
+  /* Increase contrast */
+  color: #000;
+  font-weight: 600;
+  position: relative;
+}
+
+/* Add dark background for better contrast if on light background */
+.mega-menu--has-background .mega-menu__link,
+.header__submenu--has-background .header__submenu-link {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.mega-menu--has-background .mega-menu__link:hover,
+.header__submenu--has-background .header__submenu-link:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Increase font size for better readability */
+.mega-menu__link--level-1,
+.header__menu-item > a {
+  font-size: 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.mega-menu__link--level-2,
+.header__submenu-link {
+  font-size: 15px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* ============================================
+   Page 26: FOOTER LOGO SIZE
+   Reduce oversized footer logo
+   ============================================ */
+.footer__logo {
+  max-width: 150px !important;
+  height: auto;
+}
+
+.footer__logo img,
+.footer__logo svg {
+  max-width: 100%;
+  height: auto;
+  max-height: 60px;
+}
+
+/* Mobile footer logo */
+@media screen and (max-width: 749px) {
+  .footer__logo {
+    max-width: 120px !important;
+  }
+  
+  .footer__logo img,
+  .footer__logo svg {
+    max-height: 50px;
+  }
+}
+
+/* ============================================
+   ADDITIONAL IMPROVEMENTS
+   ============================================ */
+
+/* Ensure dropdown menus don't get cut off */
+.header__menu-item .submenu,
+.header__menu-item .dropdown,
+.mega-menu {
+  z-index: 999;
+}
+
+/* Better touch targets for mobile menu */
+@media screen and (max-width: 989px) {
+  .menu-drawer__menu-item {
+    min-height: 48px;
+  }
+  
+  .menu-drawer__menu-item a {
+    padding: 12px 16px;
+  }
+}
+
+/* Smooth transitions */
+.header__menu-item,
+.mega-menu,
+.header__submenu,
+.mega-menu__link,
+.header__submenu-link {
+  transition: all 0.3s ease;
+}

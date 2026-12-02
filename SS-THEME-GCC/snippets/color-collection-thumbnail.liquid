@@ -1,0 +1,50 @@
+{% comment %}
+  SNIPPET: color-collection-thumbnail.liquid
+  
+  PURPOSE:
+  When a collection has the metafield custom.default_color set (e.g. "Glacier"),
+  this snippet finds the variant image matching that color and uses it as the
+  product card thumbnail instead of the default featured image.
+
+  USAGE: Drop this ONCE at the top of snippets/product-grid-item.liquid,
+  inside the {%- liquid -%} block that assigns `preview_image`.
+
+  ZERO IMPACT on any other collection or page:
+  - If collection.metafields.custom.default_color is blank → does nothing
+  - If no variant matches the color → falls back to product.featured_media.preview_image
+  - Only runs on collection pages (collection object must exist)
+  - No CSS changes, no JS changes, no layout changes
+
+  WHAT TO CHANGE IN product-grid-item.liquid:
+  Replace this existing line (~line 67):
+      assign preview_image = product.featured_media.preview_image
+  With:
+      render 'color-collection-thumbnail', product: product, collection: collection
+      assign preview_image = color_thumbnail_image
+{% endcomment %}
+
+{%- liquid
+  assign color_thumbnail_image = product.featured_media.preview_image
+
+  if collection != blank and collection.metafields.custom.default_color != blank
+    assign target_color = collection.metafields.custom.default_color.value | downcase | strip
+
+    for option in product.options_with_values
+      assign option_name = option.name | downcase
+      if option_name == 'color' or option_name == 'colour' or option_name == 'لون' or option_name == 'اللون'
+        assign color_option_index = forloop.index0
+        break
+      endif
+    endfor
+
+    if color_option_index != blank
+      for variant in product.variants
+        assign variant_color = variant.options[color_option_index] | downcase | strip
+        if variant_color == target_color and variant.image != blank
+          assign color_thumbnail_image = variant.image
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}

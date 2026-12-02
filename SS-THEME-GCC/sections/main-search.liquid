@@ -1,0 +1,647 @@
+{%- liquid
+  assign terms = search.terms | replace: '*', ''
+  assign popular = section.settings.popular_searches | newline_to_br | replace: '<br />', ',' | split: ','
+  assign has_results = false
+  if search.performed and search.results_count > 0
+    assign has_results = true
+  endif
+  assign show_discovery = true
+  if has_results
+    assign show_discovery = false
+  endif
+-%}
+
+<div class="ss-search" data-section-id="{{ section.id }}" data-section-type="collection-grid" data-ss-search data-search-url="{{ routes.search_url }}" data-query="{{ terms | escape }}" data-has-results="{{ has_results }}">
+  <div class="page-width">
+
+    <header class="ss-search__header">
+      <p class="ss-search__eyebrow">{{ 'ss.search.label' | t }}</p>
+      <h1 class="ss-search__title">
+        {%- if has_results -%}
+          {{ 'ss.search.results_for' | t: count: search.results_count, terms: terms }}
+        {%- elsif search.performed -%}
+          {{ 'ss.search.no_results_title' | t: terms: terms }}
+        {%- else -%}
+          {{ 'ss.search.heading' | t }}
+        {%- endif -%}
+      </h1>
+      {%- if search.performed and has_results == false -%}
+        <p class="ss-search__text">{{ 'ss.search.no_results_text' | t }}</p>
+      {%- endif -%}
+
+      <div class="ss-search__field">
+        {%- render 'predictive-search', context: 'search-page' -%}
+      </div>
+
+      {%- if show_discovery -%}
+        <div class="ss-search__recent" data-ss-recent hidden>
+          <div class="ss-search__recent-head">
+            <p class="ss-search__label">{{ 'ss.search.recent' | t }}</p>
+            <button type="button" class="ss-search__clear" data-ss-recent-clear>{{ 'ss.search.clear' | t }}</button>
+          </div>
+          <ul class="ss-search__chips" data-ss-recent-list></ul>
+        </div>
+
+        <div class="ss-search__popular">
+          <p class="ss-search__label">{{ 'ss.search.popular' | t }}</p>
+          <ul class="ss-search__chips">
+            {%- for term in popular -%}
+              {%- assign term_clean = term | strip | strip_newlines -%}
+              {%- if term_clean != blank -%}
+                <li><a class="ss-search__chip" href="{{ routes.search_url }}?q={{ term_clean | url_encode }}&options[prefix]=last">{{ term_clean }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- if show_discovery -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <section class="ss-search__block" aria-labelledby="SSSearchCategories-{{ section.id }}">
+          <h2 class="ss-search__heading" id="SSSearchCategories-{{ section.id }}">{{ section.settings.categories_heading }}</h2>
+          <ul class="ss-search__tiles">
+            {%- for block in section.blocks -%}
+              {%- assign tile = block.settings.collection -%}
+              {%- if tile != blank -%}
+                <li {{ block.shopify_attributes }}>
+                  <a class="ss-search__tile" href="{{ tile.url }}">
+                    <span class="ss-search__tile-media">
+                      {%- if tile.featured_image != blank -%}
+                        {{
+                          tile.featured_image
+                          | image_url: width: 600
+                          | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 16vw, 45vw', loading: 'lazy', alt: tile.title
+                        }}
+                      {%- endif -%}
+                    </span>
+                    <span class="ss-search__tile-title">{{ tile.title }}</span>
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endif -%}
+
+      {%- if section.settings.best_sellers != blank and section.settings.best_sellers.products_count > 0 -%}
+        <section class="ss-search__block" aria-labelledby="SSSearchBest-{{ section.id }}">
+          <h2 class="ss-search__heading" id="SSSearchBest-{{ section.id }}">{{ section.settings.best_sellers_heading }}</h2>
+          <div class="grid grid--uniform">
+            {%- for product in section.settings.best_sellers.products limit: section.settings.per_row -%}
+              {%- render 'product-grid-item',
+                product: product,
+                per_row: section.settings.per_row,
+                quick_shop_enable: settings.quick_shop_enable
+              -%}
+            {%- endfor -%}
+          </div>
+        </section>
+      {%- endif -%}
+
+    {%- endif -%}
+
+    {%- if has_results -%}
+      {%- assign paginate_by = section.settings.per_row | times: section.settings.rows_per_page -%}
+      {%- paginate search.results by paginate_by -%}
+
+        <div id="CollectionAjaxContent" class="grid grid--uniform ss-search__results" data-scroll-to>
+
+          <div class="grid__item medium-up--one-fifth grid__item--sidebar">
+            {%- render 'collection-grid-filters',
+              collection: search,
+              enable_sidebar: section.settings.enable_sidebar,
+              filter_style: section.settings.filter_style,
+              collapsed: section.settings.collapsed,
+              enable_color_swatches: section.settings.enable_color_swatches,
+              enable_swatch_labels: section.settings.enable_swatch_labels
+            -%}
+          </div>
+
+          <div class="grid__item medium-up--four-fifths grid__item--content">
+            {% render 'collection-grid',
+              collection: search,
+              items: search.results,
+              enable_sidebar: section.settings.enable_sidebar,
+              filter_style: section.settings.filter_style,
+              enable_sort: true,
+              enable_collection_count: false,
+              per_row: section.settings.per_row,
+              mobile_flush_grid: section.settings.mobile_flush_grid
+              quick_shop_enable: settings.quick_shop_enable
+            %}
+
+            {%- if paginate.pages > 1 -%}
+              {%- render 'pagination', paginate: paginate -%}
+            {%- endif -%}
+          </div>
+        </div>
+
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if section.settings.enable_sidebar == false or section.settings.filter_style == 'drawer' -%}
+  {%- style -%}
+    .ss-search .grid__item--sidebar { width: 0; position: static; overflow: hidden; }
+    .ss-search .grid__item--content { width: 100%; }
+  {%- endstyle -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .ss-search {
+    --ss-search-text: #2b2b2b;
+    --ss-search-muted: #5f5d57;
+    --ss-search-chip: rgb(43 43 43 / 0.07);
+
+    padding-bottom: 80px;
+    color: var(--ss-search-text);
+  }
+
+  .ss-search__header {
+    max-width: 880px;
+    padding: 56px 0 40px;
+  }
+
+  .ss-search__eyebrow {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ss-search-muted);
+  }
+
+  .ss-search__title {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+
+  .ss-search__text {
+    max-width: 52ch;
+    margin: 0 0 8px;
+    color: var(--ss-search-muted);
+  }
+
+  .ss-search__field {
+    position: relative;
+    margin-top: 28px;
+  }
+
+  .ss-search__popular {
+    margin-top: 32px;
+  }
+
+  .ss-search__label {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ss-search-muted);
+  }
+
+  .ss-search__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ss-search__chip {
+    display: inline-block;
+    padding: 9px 16px;
+    background: var(--ss-search-chip);
+    color: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ss-search__chip:hover,
+  .ss-search__chip:focus-visible {
+    background: var(--ss-search-text);
+    color: #f2f0eb;
+  }
+
+  .ss-search__block {
+    padding-top: 48px;
+  }
+
+  .ss-search__heading {
+    margin: 0 0 24px;
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+
+  .ss-search__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ss-search__tile {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ss-search__tile-media {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ss-search-chip);
+  }
+
+  .ss-search__tile-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .ss-search__tile:hover .ss-search__tile-media img {
+    transform: scale(1.03);
+  }
+
+  .ss-search__tile-title {
+    display: block;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  /* Search field (theme snippet restyled for the page context) */
+  .ss-search__field predictive-search form {
+    margin: 0;
+  }
+
+  .ss-search__field .search__input-wrap {
+    flex: 1;
+  }
+
+  .ss-search__field .search__input {
+    height: 64px;
+    padding: 0 64px 0 22px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ss-search-chip);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    box-shadow: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ss-search__field .search__input::placeholder {
+    color: var(--ss-search-muted);
+    opacity: 1;
+  }
+
+  .ss-search__field .search__input:focus {
+    outline: none;
+    background: rgb(43 43 43 / 0.1);
+    box-shadow: inset 0 -2px 0 var(--ss-search-text);
+  }
+
+  .ss-search__field .btn--search {
+    right: 12px;
+  }
+
+  [dir='rtl'] .ss-search__field .search__input {
+    padding: 0 22px 0 64px;
+  }
+
+  [dir='rtl'] .ss-search__field .btn--search {
+    right: auto;
+    left: 12px;
+  }
+
+  .ss-search__field .btn--search .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Live results panel */
+  .ss-search__field .search__results {
+    margin-top: 8px;
+    background: #f2f0eb;
+    box-shadow: 0 24px 48px -16px rgb(17 17 15 / 0.25);
+  }
+
+  .ss-search__field .predictive-search-results {
+    padding-top: 24px;
+  }
+
+  .ss-search__field .predictive-search-results h3 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ss-search-muted);
+  }
+
+  .ss-search__field .results li:hover {
+    background: var(--ss-search-chip);
+  }
+
+  .ss-search__field .results__search-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 18px 20px;
+    border: 0;
+    background: transparent;
+    color: var(--ss-search-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .ss-search__field .results__search-btn:hover,
+  .ss-search__field .results__search-btn:focus-visible {
+    background: var(--ss-search-chip);
+  }
+
+  [dir='rtl'] .ss-search__field .results__search-btn svg {
+    transform: scaleX(-1);
+  }
+
+  /* Recent searches */
+  .ss-search__recent {
+    margin-top: 32px;
+  }
+
+  .ss-search__recent[hidden] {
+    display: none;
+  }
+
+  .ss-search__recent-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .ss-search__recent-head .ss-search__label {
+    margin-bottom: 12px;
+  }
+
+  .ss-search__clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ss-search-muted);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .ss-search__clear:hover,
+  .ss-search__clear:focus-visible {
+    color: var(--ss-search-text);
+  }
+
+  .ss-search a:focus-visible,
+  .ss-search button:focus-visible,
+  .ss-search input:focus-visible {
+    outline: 2px solid var(--ss-search-text);
+    outline-offset: 3px;
+  }
+
+  .ss-search__field .search__input:focus-visible {
+    outline: none;
+  }
+
+  .ss-search__results {
+    padding-top: 16px;
+  }
+
+  @media (min-width: 750px) {
+    .ss-search__header {
+      padding: 80px 0 56px;
+    }
+
+    .ss-search__tiles {
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ss-search__tile-media img,
+    .ss-search__field .search__input,
+    .ss-search__chip {
+      transition: none;
+    }
+
+    .ss-search__tile:hover .ss-search__tile-media img {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const KEY = 'ss-recent-searches';
+    const MAX = 6;
+
+    const read = () => {
+      try {
+        const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    };
+
+    const write = (list) => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(list));
+      } catch (e) {}
+    };
+
+    const init = () => {
+      const root = document.querySelector('[data-ss-search]');
+      if (!root) return;
+
+      const query = (root.dataset.query || '').trim();
+      const url = root.dataset.searchUrl;
+
+      if (query && root.dataset.hasResults === 'true') {
+        const next = [query, ...read().filter((q) => q.toLowerCase() !== query.toLowerCase())].slice(0, MAX);
+        write(next);
+      }
+
+      const wrap = root.querySelector('[data-ss-recent]');
+      const list = root.querySelector('[data-ss-recent-list]');
+      if (wrap && list) {
+        const render = () => {
+          const items = read();
+          list.textContent = '';
+          items.forEach((q) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.className = 'ss-search__chip';
+            a.href = url + '?q=' + encodeURIComponent(q) + '&options[prefix]=last';
+            a.textContent = q;
+            li.appendChild(a);
+            list.appendChild(li);
+          });
+          wrap.hidden = items.length === 0;
+        };
+
+        render();
+
+        const clear = root.querySelector('[data-ss-recent-clear]');
+        if (clear) {
+          clear.addEventListener('click', () => {
+            write([]);
+            render();
+          });
+        }
+      }
+
+      const input = root.querySelector('input[name="q"]');
+      if (input && !input.value) input.focus({ preventScroll: true });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Search page",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.main-search.settings.header_filtering_and_sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sidebar",
+      "label": "t:sections.main-search.settings.enable_sidebar.label",
+      "default": true,
+      "info": "t:sections.main-search.settings.enable_sidebar.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapsed",
+      "label": "t:sections.main-search.settings.collapsed.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "filter_style",
+      "label": "t:sections.main-search.settings.filter_style.label",
+      "default": "drawer",
+      "options": [
+        {
+          "value": "sidebar",
+          "label": "t:sections.main-search.settings.filter_style.options.sidebar.label"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.main-search.settings.filter_style.options.drawer.label"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_color_swatches",
+      "label": "t:sections.main-search.settings.enable_color_swatches.label",
+      "info": "t:sections.main-search.settings.enable_color_swatches.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_swatch_labels",
+      "label": "t:common.enable_swatch_labels.label",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "per_row",
+      "label": "t:sections.main-search.settings.per_row_desktop.label",
+      "default": 4,
+      "min": 2,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "type": "range",
+      "id": "rows_per_page",
+      "label": "t:sections.main-search.settings.rows_per_page.label",
+      "default": 7,
+      "min": 3,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_flush_grid",
+      "label": "t:sections.main-search.settings.mobile_flush_grid.label",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Empty and no-results page"
+    },
+    {
+      "type": "textarea",
+      "id": "popular_searches",
+      "label": "Popular searches",
+      "info": "One per line or comma separated.",
+      "default": "Leggings\nSports bra\nShorts\nTops\nJackets"
+    },
+    {
+      "type": "text",
+      "id": "categories_heading",
+      "label": "Categories heading",
+      "default": "Shop by category"
+    },
+    {
+      "type": "collection",
+      "id": "best_sellers",
+      "label": "Best sellers collection"
+    },
+    {
+      "type": "text",
+      "id": "best_sellers_heading",
+      "label": "Best sellers heading",
+      "default": "Best sellers"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Category tile",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

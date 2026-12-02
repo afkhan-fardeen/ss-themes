@@ -1,0 +1,168 @@
+{% style %}
+  .fu-{{ section.id }}-banner {
+    background-color: {{ section.settings.section_bg_color }};
+    color: {{ section.settings.section_text_color }};
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .fu-{{ section.id }}-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+  }
+
+  .fu-{{ section.id }}-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .fu-{{ section.id }}-icon {
+    flex-shrink: 0;
+  }
+
+  .fu-{{ section.id }}-icon img {
+    max-width: 120px;
+    height: auto;
+    display: block;
+  }
+
+  .fu-{{ section.id }}-heading {
+    font-size: 32px;
+    font-weight: 400;
+    margin: 0;
+    text-align: left;
+    line-height: 1.2;
+    color: {{ section.settings.section_text_color }};
+  }
+
+  .fu-{{ section.id }}-button {
+    background-color: {{ section.settings.button_bg_color }};
+    color: {{ section.settings.button_text_color }};
+    padding: 15px 40px;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .fu-{{ section.id }}-button:hover {
+    opacity: 0.9;
+  }
+
+  @media screen and (max-width: 768px) {
+    .fu-{{ section.id }}-banner {
+      padding: 25px 20px;
+    }
+
+    .fu-{{ section.id }}-container {
+      flex-direction: column;
+      text-align: center;
+      gap: 25px;
+    }
+
+    .fu-{{ section.id }}-content {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .fu-{{ section.id }}-heading {
+      text-align: center;
+      font-size: 28px;
+    }
+
+    .fu-{{ section.id }}-icon img {
+      max-width: 100px;
+    }
+  }
+{% endstyle %}
+
+<div class="fu-{{ section.id }}-banner">
+  <div class="fu-{{ section.id }}-container">
+    <div class="fu-{{ section.id }}-content">
+      {% if section.settings.icon_image != blank %}
+        <div class="fu-{{ section.id }}-icon">
+          <img  loading="lazy" src="{{ section.settings.icon_image | img_url: '200x' }}" alt="{{ section.settings.heading }}">
+        </div>
+      {% endif %}
+      
+      {% if section.settings.heading != blank %}
+        <h2 class="fu-{{ section.id }}-heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+    </div>
+
+    {% if section.settings.button_text != blank and section.settings.button_url != blank %}
+      <a href="{{ section.settings.button_url }}" class="fu-{{ section.id }}-button">
+        {{ section.settings.button_text }}
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "FUZE Technology Banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop FUZE™ Technology"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button URL"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#8B8B72"
+    },
+    {
+      "type": "color",
+      "id": "section_text_color",
+      "label": "Section Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "FUZE Technology Banner"
+    }
+  ]
+}
+{% endschema %}

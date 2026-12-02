@@ -1,0 +1,777 @@
+{%- style -%}
+  #zw-discount-popup-{{ section.id }} .zw-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,{{ section.settings.overlay_opacity | divided_by: 100.0 }});
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-overlay.active {
+    display: flex;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-content {
+    background: {{ section.settings.popup_background }};
+    border-radius: {{ section.settings.popup_radius }}px;
+    padding: {{ section.settings.popup_padding }}px;
+    max-width: {{ section.settings.popup_width }}px;
+    width: 90%;
+    position: relative;
+    animation: slideUp 0.4s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-close {
+    position: absolute;
+    top: {{ section.settings.close_position }}px;
+    right: {{ section.settings.close_position }}px;
+    background: {{ section.settings.close_background }};
+    color: {{ section.settings.close_color }};
+    border: none;
+    width: {{ section.settings.close_size }}px;
+    height: {{ section.settings.close_size }}px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: {{ section.settings.close_size | divided_by: 2 }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-close:hover {
+    transform: rotate(90deg);
+    background: {{ section.settings.close_hover_bg }};
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-heading {
+    color: {{ section.settings.heading_color }};
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: {{ section.settings.heading_weight }};
+    text-align: {{ section.settings.text_align }};
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-popup-text {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.text_size }}px;
+    text-align: {{ section.settings.text_align }};
+    margin-bottom: {{ section.settings.text_spacing }}px;
+    line-height: 1.6;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-code-container {
+    display: flex;
+    align-items: center;
+    justify-content: {{ section.settings.code_align }};
+    gap: {{ section.settings.code_gap }}px;
+    margin: {{ section.settings.code_spacing }}px 0;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-code-display {
+    font-family: monospace;
+    font-size: {{ section.settings.code_size }}px;
+    font-weight: {{ section.settings.code_weight }};
+    padding: {{ section.settings.code_padding }}px;
+    background: {{ section.settings.code_background }};
+    color: {{ section.settings.code_color }};
+    border: {{ section.settings.code_border_width }}px {{ section.settings.code_border_style }} {{ section.settings.code_border_color }};
+    border-radius: {{ section.settings.code_radius }}px;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-copy-button {
+    padding: {{ section.settings.button_padding_y }}px {{ section.settings.button_padding_x }}px;
+    background: {{ section.settings.button_background }};
+    color: {{ section.settings.button_color }};
+    border: none;
+    border-radius: {{ section.settings.button_radius }}px;
+    cursor: pointer;
+    font-size: {{ section.settings.button_size }}px;
+    font-weight: {{ section.settings.button_weight }};
+    transition: all 0.3s ease;
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-copy-button:hover {
+    background: {{ section.settings.button_hover_bg }};
+    transform: translateY(-2px);
+  }
+  
+  #zw-discount-popup-{{ section.id }} .zw-copy-button.copied {
+    background: {{ section.settings.button_success_bg }} !important;
+    transform: scale(1.05) !important;
+  }
+  
+  .zw-toast-notification-{{ section.id }} {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #28a745;
+    color: white;
+    padding: 20px 40px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    z-index: 99999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  
+  .zw-toast-notification-{{ section.id }}.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideUp {
+    from { 
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+{%- endstyle -%}
+
+<div class="zw-toast-notification-{{ section.id }}">
+  ✓ Code Copied!
+</div>
+
+<div id="zw-discount-popup-{{ section.id }}">
+  <div class="zw-popup-overlay" id="zw-popup-overlay-{{ section.id }}">
+    <div class="zw-popup-content">
+      <button class="zw-popup-close" aria-label="Close">×</button>
+      
+      {%- if section.settings.heading != blank -%}
+        <h2 class="zw-popup-heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      
+      {%- if section.settings.text != blank -%}
+        <div class="zw-popup-text">{{ section.settings.text }}</div>
+      {%- endif -%}
+      
+      {%- if section.settings.discount_code != blank -%}
+        <div class="zw-code-container">
+          <span class="zw-code-display">{{ section.settings.discount_code }}</span>
+          <button class="zw-copy-button" data-code="{{ section.settings.discount_code }}">
+            {{ section.settings.button_text }}
+          </button>
+        </div>
+      {%- endif -%}
+      
+      {%- if section.settings.footer_text != blank -%}
+        <div class="zw-popup-text" style="margin-top: {{ section.settings.footer_spacing }}px; font-size: {{ section.settings.footer_size }}px;">
+          {{ section.settings.footer_text }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const popup = document.getElementById('zw-popup-overlay-{{ section.id }}');
+    const closeBtn = popup.querySelector('.zw-popup-close');
+    const copyBtn = popup.querySelector('.zw-copy-button');
+    
+    // Auto-show popup based on settings
+    {% if section.settings.auto_show %}
+      setTimeout(() => {
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }, {{ section.settings.delay | times: 1000 }});
+    {% endif %}
+    
+    // Close popup
+    closeBtn.addEventListener('click', closePopup);
+    popup.addEventListener('click', (e) => {
+      if (e.target === popup) closePopup();
+    });
+    
+    function closePopup() {
+      popup.classList.remove('active');
+      document.body.style.overflow = '';
+      
+      {% if section.settings.remember_close %}
+        sessionStorage.setItem('zw-popup-{{ section.id }}-closed', 'true');
+      {% endif %}
+    }
+    
+    // Copy code
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function() {
+        const code = this.getAttribute('data-code');
+        const originalText = this.textContent;
+        
+        console.log('Copy button clicked, code:', code);
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            console.log('Clipboard copy successful');
+            showSuccess(this, originalText);
+          }).catch((err) => {
+            console.log('Clipboard failed, using fallback', err);
+            fallbackCopy(code, this, originalText);
+          });
+        } else {
+          console.log('Using fallback copy method');
+          fallbackCopy(code, this, originalText);
+        }
+      });
+    }
+    
+    function fallbackCopy(text, button, originalText) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        document.execCommand('copy');
+        showSuccess(button, originalText);
+      } catch (err) {
+        console.error('Copy failed');
+      }
+      
+      document.body.removeChild(textarea);
+    }
+    
+    function showSuccess(button, originalText) {
+      console.log('showSuccess called');
+      
+      // Update button
+      button.textContent = '{{ section.settings.copied_text }}';
+      button.classList.add('copied');
+      console.log('Button updated');
+      
+      // Show toast notification
+      const toast = document.querySelector('.zw-toast-notification-{{ section.id }}');
+      console.log('Toast element:', toast);
+      
+      if (toast) {
+        toast.classList.add('show');
+        console.log('Toast show class added');
+        
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      } else {
+        console.error('Toast element not found!');
+        alert('Code copied: ' + button.getAttribute('data-code'));
+      }
+      
+      // Reset button
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.classList.remove('copied');
+      }, 2000);
+    }
+    
+    // Don't show if already closed in session
+    {% if section.settings.remember_close %}
+      if (sessionStorage.getItem('zw-popup-{{ section.id }}-closed')) {
+        popup.remove();
+      }
+    {% endif %}
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "ZW - Discount Popup",
+  "tag": "section",
+  "class": "section-zw-discount-popup",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Discount code popup with one-tap copy. Page 21 UX fix. Can auto-show or be triggered manually."
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Special Offer!"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Description",
+      "default": "Get 20% off your first order"
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Discount Code",
+      "default": "WELCOME20"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Copy Code"
+    },
+    {
+      "type": "text",
+      "id": "copied_text",
+      "label": "Copied Text",
+      "default": "Copied!"
+    },
+    {
+      "type": "textarea",
+      "id": "footer_text",
+      "label": "Footer Text (optional)",
+      "default": "Valid for new customers only"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Popup Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_show",
+      "label": "Auto Show Popup",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Show Delay",
+      "default": 3,
+      "info": "Seconds after page load"
+    },
+    {
+      "type": "checkbox",
+      "id": "remember_close",
+      "label": "Remember Close (Session)",
+      "default": true,
+      "info": "Don't show again if user closes"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Popup Styling"
+    },
+    {
+      "type": "range",
+      "id": "popup_width",
+      "min": 400,
+      "max": 600,
+      "step": 50,
+      "unit": "px",
+      "label": "Popup Width",
+      "default": 500
+    },
+    {
+      "type": "color",
+      "id": "popup_background",
+      "label": "Popup Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "popup_radius",
+      "min": 0,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Popup Border Radius",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "popup_padding",
+      "min": 20,
+      "max": 60,
+      "step": 10,
+      "unit": "px",
+      "label": "Popup Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 40,
+      "max": 90,
+      "step": 10,
+      "unit": "%",
+      "label": "Overlay Opacity",
+      "default": 70
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Close Button"
+    },
+    {
+      "type": "color",
+      "id": "close_background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "close_color",
+      "label": "Icon Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "close_hover_bg",
+      "label": "Hover Background",
+      "default": "#ff0000"
+    },
+    {
+      "type": "range",
+      "id": "close_size",
+      "min": 24,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "close_position",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Position from Edge",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Typography - Heading"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 20,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Size",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "label": "Weight",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Spacing",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Typography - Text"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 14,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_spacing",
+      "min": 15,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Spacing",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Discount Code Display"
+    },
+    {
+      "type": "color",
+      "id": "code_background",
+      "label": "Background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "code_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "code_border_color",
+      "label": "Border Color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "select",
+      "id": "code_border_style",
+      "label": "Border Style",
+      "options": [
+        {"value": "solid", "label": "Solid"},
+        {"value": "dashed", "label": "Dashed"},
+        {"value": "dotted", "label": "Dotted"}
+      ],
+      "default": "dashed"
+    },
+    {
+      "type": "range",
+      "id": "code_border_width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Width",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "code_size",
+      "min": 16,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Font Size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "code_weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "label": "Font Weight",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "code_padding",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "code_radius",
+      "min": 0,
+      "max": 10,
+      "step": 2,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "code_spacing",
+      "min": 15,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Top/Bottom Spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "code_gap",
+      "min": 10,
+      "max": 25,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap to Button",
+      "default": 15
+    },
+    {
+      "type": "select",
+      "id": "code_align",
+      "label": "Alignment",
+      "options": [
+        {"value": "flex-start", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "flex-end", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Copy Button"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg",
+      "label": "Hover Background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_success_bg",
+      "label": "Success Background",
+      "default": "#28a745"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "min": 14,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_weight",
+      "min": 400,
+      "max": 700,
+      "step": 100,
+      "label": "Font Weight",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "button_padding_y",
+      "min": 8,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Vertical",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_padding_x",
+      "min": 16,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Horizontal",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "min": 0,
+      "max": 10,
+      "step": 2,
+      "unit": "px",
+      "label": "Border Radius",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Footer"
+    },
+    {
+      "type": "range",
+      "id": "footer_size",
+      "min": 12,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "footer_spacing",
+      "min": 15,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Spacing",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - Discount Popup"
+    }
+  ]
+}
+{% endschema %}

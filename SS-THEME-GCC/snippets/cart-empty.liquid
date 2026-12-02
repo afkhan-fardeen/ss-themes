@@ -1,0 +1,11 @@
+{% doc %}
+  Empty bag: a short message and two ways in, centred.
+{% enddoc %}
+
+<div class="cart-empty">
+  <p class="cart-empty__title">{% render 'ss-t', key: 'ss.cart.empty', fallback: 'Your bag is empty' %}</p>
+  <div class="cart-empty__actions">
+    <a href="{{ routes.root_url | append: '/' | replace: '//', '/' }}collections/all-women" class="cart-empty__cta">{% render 'ss-t', key: 'ss.cart.shop_women', fallback: 'Shop women' %}</a>
+    <a href="{{ routes.root_url | append: '/' | replace: '//', '/' }}collections/all-men" class="cart-empty__cta">{% render 'ss-t', key: 'ss.cart.shop_men', fallback: 'Shop men' %}</a>
+  </div>
+</div>

@@ -1,0 +1,590 @@
+{% comment %}
+  Renders a product card with color variants
+  Accepts:
+  - product_ref: {Object} Product Liquid object
+  - section_id: {String} Section id
+  - block_index: {Number} Block index for unique id
+  Usage:
+  {%- render 'card-product', product_ref: product_ref, section_id: section.id, block_index: block_index  -%}
+{% endcomment %}
+
+{%- liquid
+  assign size_option_name = 'Size'
+  assign has_size_variants = false
+  assign size_variants = blank
+  assign prd_sizes = blank
+  
+  for option in product_ref.options_with_values
+    if option.name == size_option_name or option.name == 'Size'
+      assign has_size_variants = true
+      assign size_variants = option.values
+      assign prd_sizes = option.values | map: 'name'
+      break
+    endif
+  endfor
+-%}
+
+{%- liquid
+  assign image_per_view = image_per_view | default: 3
+  assign is_small = is_small | default: false
+  assign search_product = search_product | default: false
+  assign is_in_drawer = is_in_drawer | default: false
+  
+  assign variants_display_desktop = settings.product_card_variants_display_desktop
+  assign variants_display_mobile = settings.product_card_variants_display_mobile
+  assign variants_display_limit = settings.product_card_variants_display_limit | default: 3
+  assign show_variants = show_variants | default: true
+  assign product_title_placeholder = 'product.label' | t
+
+  # Check if product has color variants
+  assign color_option_name = 'Color'
+  assign has_color_variants = false
+  assign color_variants = blank
+  
+  for option in product_ref.options_with_values
+    if option.name == color_option_name or option.name == 'Colour'
+      assign has_color_variants = true
+      assign color_variants = option.values
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_color_variants and color_variants.size >= 1 -%}
+  {%- comment -%} Render multiple cards for color variants {%- endcomment -%}
+  {%- for color_value in color_variants -%}
+    
+    {%- comment -%} Find sizes for that color {%- endcomment -%}
+    {%- assign currentcolor_sizes = '' -%}
+    {%- assign size_count = 0 -%}
+
+    {%- for variant in product_ref.variants -%}
+      {%- assign has_color = false -%}
+      {%- assign size_value = '' -%}
+      
+      {%- for i in (0..2) -%}
+        {%- assign option_value = variant.options[i] -%}
+        {%- if option_value == color_value -%}
+          {%- assign has_color = true -%}
+        {%- endif -%}
+        {%- if product_ref.options_with_values[i].name == 'Size' -%}
+          {%- assign size_value = option_value -%}
+        {%- endif -%}
+      {%- endfor -%}
+      
+      {%- if has_color and size_value != '' -%}
+        {%- comment -%} Determine availability status {%- endcomment -%}
+        {%- assign availability = 'available' -%}
+
+        {%- if variant.inventory_quantity <= 0 -%}
+          {%- assign availability = 'unavailable' -%}
+        {%- endif -%}
+        
+        {%- comment -%} Create the size|variant_id|availability tuple {%- endcomment -%}
+        {%- assign size_variant_pair = size_value | append: '|' | append: variant.id | append: '|' | append: availability -%}
+        
+        {%- if size_count == 0 -%}
+          {%- assign currentcolor_sizes = size_variant_pair -%}
+        {%- else -%}
+          {%- assign currentcolor_sizes = currentcolor_sizes | append: ',' | append: size_variant_pair -%}
+        {%- endif -%}
+        {%- assign size_count = size_count | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- assign size_pairs = currentcolor_sizes | split: ',' -%}
+
+    {%- liquid
+      # Find the variant that matches this color
+      assign color_variant = blank
+      for variant in product_ref.variants
+        for option in variant.options
+          if option == color_value
+            assign color_variant = variant
+            break
+          endif
+        endfor
+        if color_variant != blank
+          break
+        endif
+      endfor
+      
+      # If no specific variant found, use first available variant
+      if color_variant == blank
+        assign color_variant = product_ref.first_available_variant
+      endif
+      
+      # Set the featured image for this color variant
+      assign variant_image = color_variant.featured_image | default: product_ref.featured_image
+    -%}
+
+    {% comment %} Product Media for Color Variant {% endcomment %}
+    {%- capture media -%}
+      {%- assign media_classes = "media product-card__media" -%}
+      {%- if settings.product_card_media_hover and product_ref.gift_card? == false -%}
+        {%- assign media_classes = media_classes | append: ' product-card__media--hoverable' -%}
+      {%- endif -%}
+
+      <style>
+        .product-card__media {
+          --product-card-media-aspect-ratio: {{ settings.product_card_media_aspect_ratio }};
+          --product-card-media-object-fit: {{ settings.product_card_media_object_fit }};
+        }
+      </style>
+
+      <div class="{{ media_classes }}" data-update-media="true">
+        {% liquid
+          assign hover_media = product_ref.media[1]
+          if hover_media.media_type == 'video' or hover_media.media_type == 'external_video'
+            assign hover_media = product_ref.media[2]
+          endif
+
+          if variant_image
+            assign loading = 'lazy'
+            if product_index and product_index <= image_per_view and forloop.index0 < 1
+              assign loading = 'eager'
+            endif
+            
+            render 'image', image: variant_image, image_per_view: image_per_view, loading: loading
+            
+            if settings.product_card_media_hover and product_ref.media.size > 1 and hover_media != nil
+              render 'image', image: hover_media, alt: hover_media.alt, default: product_ref.title, class: 'hover-img', image_per_view: image_per_view
+            endif
+          else
+            echo 'product-1' | placeholder_svg_tag: 'placeholder-svg'
+          endif
+        %}
+      </div>
+    {%- endcapture -%}
+
+    {% comment %} Product Add-To-Cart Button {% endcomment %}
+    {%- capture add_to_cart_button -%}
+      {%- if settings.product_card_enable_quick_add_to_cart_button or settings.product_card_enable_single_add_to_cart_button -%}
+        {%- assign button_classes = 'button product-card__add-to-cart--button color-' | append: settings.product_card_action_buttons_color_scheme | append: ' ' -%}
+        {%- if settings.product_card_add_to_cart_btn_content == 'icon-hover' -%}
+          {%- assign button_classes = button_classes | append: ' product-card__add-to-cart--button-icon-with-hover ' -%}
+        {%- endif -%}
+        {% if is_small %}
+          {% assign button_classes = button_classes | append: 'product-card-small__button ' %}
+        {% endif %}
+        {%- if settings.product_card_add_to_cart_btn_content == 'icon' or settings.product_card_add_to_cart_btn_content == 'icon-hover' -%}
+          {%- assign button_classes = button_classes | append: 'button--icon' -%}
+          {%- if settings.button_border_radius == '0' -%}
+            {%- assign button_classes = button_classes | append: ' button--rounded-0' -%}
+          {%- endif -%}
+        {%- else -%}
+          {%- assign button_classes = button_classes | append: 'button--uppercase button--filled' -%}
+        {%- endif -%}
+
+        {%- capture button_content -%}
+          {%- assign button_label = '' -%}
+          {%- if product_ref.metafields.theme.preorder.value -%}
+            {%- assign button_label = 'product.preorder' | t  -%}
+          {%- else -%}
+            {%- if product_ref.variants.size == 1 -%}
+              {%- assign button_label = 'theme.actions.add_to_cart' | t  -%}
+            {%- elsif product_ref.variants.size > 1  -%}
+              {%- assign button_label = 'product.choose_options' | t  -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if is_in_drawer -%}
+            {%- assign button_label = 'product.select_size' | t  -%}
+          {%- endif -%}
+          {%- if settings.product_card_add_to_cart_btn_content contains 'icon' -%}
+            {% render 'icon', icon_name: 'theme-plus' %}
+          {%- endif -%}
+          {%- if settings.product_card_add_to_cart_btn_content contains 'hover' -%}
+            <span class="product-card__add-to-cart--text">{{- settings.product_card_add_to_cart_icon_hover_text -}}</span>
+          {%- endif -%}
+          {%- if settings.product_card_add_to_cart_btn_content contains 'text' -%}
+            <span>{{- button_label -}}</span>
+          {%- else -%}
+            <span class="visually-hidden">{{- button_label -}}</span>
+          {%- endif -%}
+        {%- endcapture -%}
+
+        {%- if product_ref.variants.size == -1 and settings.product_card_enable_single_add_to_cart_button -%}
+          <button
+            type="submit"
+            class="{{ button_classes }}"
+            {%- unless color_variant.available -%}disabled{%- endunless -%}
+          >
+            {{- button_content -}}
+          </button>
+        {%- endif -%}
+        
+        {%- if product_ref.variants.size >= 1 and settings.product_card_enable_quick_add_to_cart_button -%}
+          <button
+            type="button"
+            class="quick-cart-drawer__trigger {{ button_classes }}"
+            tabindex="{% if is_in_drawer == true %}-1{% else %}0{% endif %}"
+            aria-expanded="false"
+            aria-controls="quick-cart-drawer"
+            data-product-color="{{ color_value }}"
+            data-product-url="{{- product_ref.handle | prepend: '/products/'  -}}"
+            {%- unless color_variant.available -%}disabled{%- endunless -%}
+          >
+            {{- button_content -}}
+            <div class="quick-cart-drawer__trigger--loading">
+              {%- render 'loading-spinner' -%}
+            </div>
+          </button>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {% comment %} Product Add-To-Cart Form {% endcomment %}
+    {%- capture add_to_cart -%}
+      {%- if color_variant.available -%}
+        {%- capture variant_id_input -%}
+          <input type='hidden' name='id' value='{{- color_variant.id -}}'>
+        {%- endcapture -%}
+
+        {%- if product_ref.variants.size == -1 and settings.product_card_enable_single_add_to_cart_button -%}
+          <form class="product-card__add-to-cart--form">
+            {{ variant_id_input }}
+            <input type='hidden' name='quantity' value='1'>
+            {{ add_to_cart_button }}
+          </form>
+        {%- else -%}
+          {{ variant_id_input }}
+        {%- endif -%}
+        {%- if product_ref.variants.size >= 1 and settings.product_card_enable_quick_add_to_cart_button -%}
+          {{ add_to_cart_button }}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- assign product_link_with_variant = product_ref.url | append: '?variant=' | append: color_variant.id -%}
+    {%- if search_product -%}
+      {%- assign product_link_with_variant = product_ref.url | append: '?variant=' | append: color_variant.id -%}
+    {%- endif -%}
+    
+    {% assign filter_count = false %}
+    {%- for filter in collection.filters -%}
+      {% if filter.active_values.size > 0 or filter.active %}
+        {% assign filter_count = true %}
+      {% endif %}
+    {% endfor %}
+
+      {% assign clean_color_value = color_value | strip | remove: '\n' | remove: '\r' | remove: '\t' | remove: '\u00A0' | remove: '\u200B' | downcase %}
+
+        {% assign color_filter = false %}
+      {% assign color_string = '' %}
+      {%- for filter in collection.filters -%}
+        {%if filter.label == 'Colour' %}
+          {% assign color_filter = true %}
+          {%- for value in filter.active_values -%}
+            {% if forloop.first %}
+              {% assign color_string = value.label | strip | remove: '\n' | remove: '\r' | remove: '\t' | remove: '\u00A0' | remove: '\u200B' | downcase %}
+            {% else %}
+              {% assign color_string = color_string | append: '|' | append: value.label %}
+            {% endif %}
+          {%- endfor -%}
+        {%endif%}
+      {% endfor %}
+      {% assign active_color_filters = color_string | split: '|' %}
+
+      {% if active_color_filters.size == 0 %}
+        {% assign color_filter = false %}
+      {% endif %}
+
+    
+    {% if color_filter == true %} {% comment %}collection.filters != blank and filter_count != blank{%endcomment %}
+          
+          {% if active_color_filters contains clean_color_value %}
+            <product-card class="product-card product-card--color-variant v1{% if is_small %} product-card--small{% endif %}{% unless color_variant.available %} product-card__sold-out{% endunless %}" data-product-card-color={{ color_value }}>
+              <div class="product-card__actions">
+                {%- if has_size_variants and size_variants.size > 1 -%}
+                  <div class="prd-item-size">
+                    {%- for size_pair in size_pairs -%}
+                      {%- assign pair_parts = size_pair | split: '|' -%}
+                      {%- assign size_name = pair_parts[0] -%}
+                      {%- assign variant_id = pair_parts[1] -%}
+                      {%- assign variant_availability = pair_parts[2] -%}
+                      <form class="size-atc-add-to-cart-form" data-variant-id="{{ variant_id }}">
+                        <button type="submit" class="size-atc-add-to-cart-btn {{ variant_availability }}">{{ size_name }}</button>
+                      </form>
+                    {%- endfor -%}
+                  </div>
+                {% endif %}
+                <a href="{{ product_link_with_variant }}" tabindex="-1" class="product-card__link" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }} - {{ color_value }}">
+                  {{ media }}
+                </a>
+                {% if is_small == false %}
+                  {{ add_to_cart }}
+                {% endif %}
+              </div>
+              <div class="product-card__content">
+           
+                {%- liquid
+                  assign product_card_info_classes = 'product-card__info'
+                  if settings.product_card_badge_position == 'start'
+                    assign product_card_info_classes = product_card_info_classes | append: ' product-card__badge--on-start'
+                  endif
+                  if settings.product_card_price_position == 'inline'
+                    assign product_card_info_classes = product_card_info_classes | append: ' product-card__price--inline'
+                  endif
+                -%}
+                <div class="{{ product_card_info_classes }}">
+                  {%- if settings.show_product_card_vendor -%}
+                    <span class="product-card__vendor">
+                      {{ product_ref.vendor | link_to_vendor }}
+                    </span>
+                  {%- endif -%}
+                  <h3 class="product-card__title">
+                    <a href="{{ product_link_with_variant }}" class="product-card__link" tabindex="{% if is_in_drawer == true %}-1{% else %}0{% endif %}" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }} - {{ color_value }}">
+                      <span class="product-card__name2">{{ product_ref.title | default: product_title_placeholder }}</span>
+                      {%- capture fallback_color_hex -%}
+                        {%- render 'color-swatch-fallback', color_name: color_value -%}
+                      {%- endcapture -%}
+                      {%- assign fallback_color_hex = fallback_color_hex | strip -%}
+                      {% if color_value != blank %}
+                      <span class="swatch swatch--{{ settings.swatches_shape }} gfjhsgdfj" style="background: {{ fallback_color_hex }} !important;" title="{{ color_value }}"></span>
+                      {% endif %}
+                    </a>
+                    {% render 'product-badges', product: product_ref %}
+                  </h3>
+                  <span class="product-card__price">
+                    {%- render 'price', product: product_ref, variant: color_variant -%}
+                  </span>
+                  <div class="stamped-product-reviews-badge" data-id="{{ product_ref.id }}" data-product-sku="{{ product_ref.handle }}" style="margin-top: 0.5rem;"></div>
+                </div>
+                <div class="product-card__options product-card__options--{{ settings.product_card_product_options_position }}">
+                  {% if settings.show_product_groups_on_product_card %}
+                    {% render 'product-groups', product: product_ref, on: 'card' %}
+                  {% endif %}
+                  
+                  {%- comment -%} Show color indicator {%- endcomment -%}
+                  <div class="product-card__color-indicator">
+                    <span class="product-card__color-swatch" style="background-color: {{ color_value | handle }};" title="{{ color_value }}"></span>
+                  </div>
+                </div>
+                {% if is_in_drawer %}
+                  {{ add_to_cart }}
+                {% endif %}
+              </div>
+            </product-card>
+          {% endif %}
+           
+          
+    {% else %}  
+      <product-card class="product-card product-card--color-variant v2{% if is_small %} product-card--small{% endif %}{% unless color_variant.available %} product-card__sold-out{% endunless %}" data-product-card-color={{ color_value }}>
+        <div class="product-card__actions">
+          {%- if has_size_variants and size_variants.size > 1 -%}
+            <div class="prd-item-size">
+              {%- for size_pair in size_pairs -%}
+                {%- assign pair_parts = size_pair | split: '|' -%}
+                {%- assign size_name = pair_parts[0] -%}
+                {%- assign variant_id = pair_parts[1] -%}
+                {%- assign variant_availability = pair_parts[2] -%}
+                <form class="size-atc-add-to-cart-form" data-variant-id="{{ variant_id }}">
+                  <button type="submit" class="size-atc-add-to-cart-btn {{ variant_availability }}">{{ size_name }}</button>
+                </form>
+              {%- endfor -%}
+            </div>
+          {% endif %}
+          <a href="{{ product_link_with_variant }}" tabindex="-1" class="product-card__link" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }} - {{ color_value }}">
+            {{ media }}
+          </a>
+          {% if is_small == false %}
+            {{ add_to_cart }}
+          {% endif %}
+        </div>
+        <div class="product-card__content">
+          {%- liquid
+            assign product_card_info_classes = 'product-card__info'
+            if settings.product_card_badge_position == 'start'
+              assign product_card_info_classes = product_card_info_classes | append: ' product-card__badge--on-start'
+            endif
+            if settings.product_card_price_position == 'inline'
+              assign product_card_info_classes = product_card_info_classes | append: ' product-card__price--inline'
+            endif
+          -%}
+          <div class="{{ product_card_info_classes }}">
+            {%- if settings.show_product_card_vendor -%}
+              <span class="product-card__vendor">
+                {{ product_ref.vendor | link_to_vendor }}
+              </span>
+            {%- endif -%}
+            <h3 class="product-card__title hfghgf">
+              <a href="{{ product_link_with_variant }}" class="product-card__link" tabindex="{% if is_in_drawer == true %}-1{% else %}0{% endif %}" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }} - {{ color_value }}">
+                <span class="product-card__name2">{{ product_ref.title | default: product_title_placeholder }}</span>
+                {%- capture fallback_color_hex -%}
+                  {%- render 'color-swatch-fallback', color_name: color_value -%}
+                {%- endcapture -%}
+                {%- assign fallback_color_hex = fallback_color_hex | strip -%}
+                {% if color_value != blank %}
+                <span class="swatch swatch--{{ settings.swatches_shape }}" style="background: {{ fallback_color_hex }} !important;" title="{{ color_value }}"></span>
+                {% endif %}
+              </a>
+              {% render 'product-badges', product: product_ref %}
+            </h3>
+            <span class="product-card__price">
+              {%- render 'price', product: product_ref, variant: color_variant -%}
+            </span>
+            {%- if product_ref.metafields.reviews.rating.value != blank -%}
+              <div class="product-card__reviews" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 1.3rem;">
+                <span style="color: #FFA41C;">★★★★★</span>
+                <span style="color: #666;">({{ product_ref.metafields.reviews.rating_count }})</span>
+              </div>
+            {%- endif -%}
+          </div>
+          <div class="product-card__options product-card__options--{{ settings.product_card_product_options_position }}">
+            {% if settings.show_product_groups_on_product_card %}
+              {% render 'product-groups', product: product_ref, on: 'card' %}
+            {% endif %}
+            
+            {%- comment -%} Show color indicator {%- endcomment -%}
+            <div class="product-card__color-indicator">
+              <span class="product-card__color-swatch" style="background-color: {{ color_value | handle }};" title="{{ color_value }}"></span>
+            </div>
+          </div>
+          {% if is_in_drawer %}
+            {{ add_to_cart }}
+          {% endif %}
+        </div>
+      </product-card>
+    {% endif %}
+
+    {%- unless forloop.last -%}
+      {%- comment -%} Add spacing between color variant cards {%- endcomment -%}
+    {%- endunless -%}
+  {%- endfor -%}
+
+{%- else -%}
+  {%- comment -%} Original single product card for products without color variants {%- endcomment -%}
+  
+  {% comment %} Product Media {% endcomment %}
+  {%- capture media -%}
+    {%- assign media_classes = "media product-card__media" -%}
+    {%- if settings.product_card_media_hover and product_ref.gift_card? == false -%}
+      {%- assign media_classes = media_classes | append: ' product-card__media--hoverable' -%}
+    {%- endif -%}
+
+    <style>
+      .product-card__media {
+        --product-card-media-aspect-ratio: {{ settings.product_card_media_aspect_ratio }};
+        --product-card-media-object-fit: {{ settings.product_card_media_object_fit }};
+      }
+    </style>
+
+    <div
+      class="{{ media_classes }}"
+      data-update-media="{% if product_ref.first_available_variant == product_ref.selected_variant %}true{% else %}false{% endif %}"
+    >
+      {% liquid
+        assign hover_media = product_ref.media[1]
+        assign product_images = product_ref.variants | map: 'featured_image' | uniq
+
+        if hover_media.media_type == 'video' or hover_media.media_type == 'external_video'
+          assign hover_media = product_ref.media[2]
+        endif
+
+        if product_ref.featured_image
+          if product_images.size > 1 and variants_display_desktop != 'none' or variants_display_mobile != 'none'
+            for product_image in product_images
+              if product_image != blank
+                assign data_product_images = ''
+                for variant in product_ref.variants
+                  if variant.featured_image == product_image
+                    assign data_product_images = data_product_images | append: variant.id | append: ','
+                  endif
+                endfor
+                assign data_product_images = data_product_images | split: ',' | uniq | join: ','
+                if data_product_images != ""
+                  assign attr = 'data-product-images="' | append: data_product_images | append: '"'
+                endif
+
+                assign image_render_condition = false
+                if product_ref.selected_or_first_available_variant.featured_image and product_ref.selected_or_first_available_variant.featured_image.id == product_image.id
+                  assign image_render_condition = true
+                elsif product_ref.selected_or_first_available_variant.featured_image == nil and forloop.first
+                  assign image_render_condition = true
+                endif
+
+                assign loading = 'lazy'
+                if product_index and product_index <= image_per_view and forloop.index0 < 1
+                  assign loading = 'eager'
+                endif
+
+                if image_render_condition
+                  render 'image', image: product_image, attr: attr, image_per_view: image_per_view, loading: loading
+                else
+                  render 'image', image: product_image, attr: attr, image_per_view: image_per_view, loading: loading
+                endif
+              endif
+            endfor
+          else
+            render 'image', image: product_ref.featured_image, image_per_view: image_per_view, loading: loading
+          endif
+
+          if settings.product_card_media_hover and product_ref.media.size > 1 and hover_media != nil
+            render 'image', image: hover_media, alt: hover_media.alt, default: product_ref.title, class: 'hover-img', image_per_view: image_per_view
+          endif
+        else
+          echo 'product-1' | placeholder_svg_tag: 'placeholder-svg'
+        endif
+      %}
+    </div>
+  {%- endcapture -%}
+
+  {%- comment -%} Rest of original code for non-color variant products {%- endcomment -%}
+  {%- assign product_link_with_variant = product_ref.url | append: '?variant=' | append: product_ref.selected_or_first_available_variant.id -%}
+  {%- if search_product -%}
+    {%- assign product_link_with_variant = product_ref.url -%}
+  {%- endif -%}
+
+  <product-card class="product-card v3{% if is_small %} product-card--small{% endif %}{% unless product_ref.available %} product-card__sold-out{% endunless %}">
+    <div class="product-card__actions">
+      {%- if has_size_variants and size_variants.size > 1 -%}
+        <div class="prd-item-size">
+          {% for size_data in currentcolor_sizes %}
+            <form class="size-atc-add-to-cart-form" data-variant-id="{{ size_data[1] }}">
+              <button type="submit" class="size-atc-add-to-cart-btn">{{ size_data[0] }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <a href="{{ product_link_with_variant }}" tabindex="-1" class="product-card__link" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }}">
+        {{ media }}
+      </a>
+    </div>
+    <div class="product-card__content">
+      <div class="product-card__info">
+        <h3 class="product-card__title">
+          <a href="{{ product_link_with_variant }}" class="product-card__link" data-product-link title="{{ 'product.go_to_title' | t : title: product_ref.title }}">
+            <span class="product-card__name2">{{ product_ref.title | default: product_title_placeholder }}</span>
+            {%- capture fallback_color_hex -%}
+              {%- render 'color-swatch-fallback', color_name: color_value -%}
+            {%- endcapture -%}
+            {%- assign fallback_color_hex = fallback_color_hex | strip -%}
+            {% if color_value != blank %}
+            <span class="swatch swatch--{{ settings.swatches_shape }}" style="background: {{ fallback_color_hex }} !important;" title="{{ color_value }}"></span>
+            {% endif %}
+          </a>
+        </h3>
+        <span class="product-card__price">
+          {%- render 'price', product: product_ref -%}
+        </span>
+      </div>
+    </div>
+  </product-card>
+
+{%- endif -%}{%- comment -%}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "              render 'image', image: hover_media, alt: hover_media.alt |
+    default: product_ref.title, class: 'hover-img', image_per_view: image_per_view\r"
+  to: "              render 'image', image: hover_media, alt: hover_media.alt, default:
+    product_ref.title, class: 'hover-img', image_per_view: image_per_view"
+  position: 5748..5898
+- from: "            render 'image', image: hover_media, alt: hover_media.alt | default:
+    product_ref.title, class: 'hover-img', image_per_view: image_per_view\r"
+  to: "            render 'image', image: hover_media, alt: hover_media.alt, default:
+    product_ref.title, class: 'hover-img', image_per_view: image_per_view"
+  position: 25518..25666
+{%- endcomment -%}

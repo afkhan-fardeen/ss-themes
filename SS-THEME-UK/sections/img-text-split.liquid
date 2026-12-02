@@ -1,0 +1,169 @@
+<section class="movement-section {% if section.settings.layout == 'reverse' %}reverse{% endif %}">
+  <div class="movement-container">
+
+    <!-- Content -->
+    <div class="movement-content">
+      {% if section.settings.heading != blank %}
+        <h2>{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.text != blank %}
+        <div class="movement-text">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Images -->
+    <div class="movement-images">
+      {% if section.settings.image_1 %}
+        <div class="movement-image">
+          <img  loading="lazy"  src="{{ section.settings.image_1 | img_url: '800x' }}" alt="">
+        </div>
+      {% endif %}
+
+      {% if section.settings.image_2 %}
+        <div class="movement-image">
+          <img  loading="lazy"  src="{{ section.settings.image_2 | img_url: '800x' }}" alt="">
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+
+<style>
+.movement-section {
+  padding: 80px 20px;
+}
+
+.movement-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.movement-section.reverse .movement-container {
+  direction: rtl;
+}
+
+.movement-section.reverse .movement-content,
+.movement-section.reverse .movement-images {
+  direction: ltr;
+}
+
+.movement-content h2 {
+  font-size: 28px;
+  margin-bottom: 20px;
+  font-weight: 400;
+  color: #11110F;
+}
+
+.movement-text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #555;
+}
+
+.movement-images {
+  display: flex;
+  gap: 20px;
+}
+
+.movement-image img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.movement-image {
+    width: 50%;
+}
+
+.movement-section p {
+  font-family: "IBMPlexSans-Light";
+  font-size: 15px;
+}
+@media screen and (min-width:1300px){
+.movement-container {
+    display: flex;
+    max-width: 1300px;
+    
+}
+.movement-content {
+    width: 32%;
+}
+.movement-images {
+    display: flex;
+    gap: 3px;
+    width: 65%;
+}
+.movement-container {
+    gap: 50px;
+}
+}
+/* Mobile */
+@media (max-width: 768px) {
+  .movement-container {
+    grid-template-columns: 1fr;
+  }
+
+  .movement-images {
+    flex-direction: column;
+  }
+  .movement-image {
+    width: 100% !important;
+}
+.movement-images {
+    display: flex;
+    gap: 0px !important;
+}
+}
+</style>
+
+{% schema %}
+{
+  "name": "Movement Split Section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout Direction",
+      "default": "normal",
+      "options": [
+        { "value": "normal", "label": "Text Left - Images Right" },
+        { "value": "reverse", "label": "Images Left - Text Right" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What we mean by movement"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Content",
+      "default": "<p>Add your description here.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image 2"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Movement Split Section"
+    }
+  ]
+}
+{% endschema %}

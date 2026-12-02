@@ -1,0 +1,248 @@
+{%- liquid
+  assign intro_link = section.settings.intro_link
+  assign dir_label = section.settings.directions_label | default: 'Get directions'
+-%}
+
+<section
+  id="sst-{{ section.id }}"
+  class="sst sst--{{ section.settings.background }}"
+  data-sst
+  style="--sst-visible-desktop: {{ section.settings.visible }}; --sst-pt: {{ section.settings.padding_top }}px; --sst-pb: {{ section.settings.padding_bottom }}px; --sst-height: {{ section.settings.card_height }}px;">
+
+  <div class="sst__carousel">
+    <button type="button" class="sst__nav-btn sst__nav-btn--prev" aria-label="{{ 'general.accessibility.previous' | t | default: 'Previous' }}" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="sst__nav-btn sst__nav-btn--next" aria-label="{{ 'general.accessibility.next' | t | default: 'Next' }}" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="sst__viewport" tabindex="0" role="region" aria-label="{{ section.settings.intro_heading | escape }}">
+      <div class="sst__track">
+
+        {%- comment -%} First card: stays in place while the locations slide behind it {%- endcomment -%}
+        <div class="sst__card sst__intro{% if section.settings.sticky_intro %} is-sticky{% endif %}">
+          {%- if section.settings.intro_image != blank -%}
+            {{ section.settings.intro_image | image_url: width: 1200 | image_tag: widths: '600, 900, 1200', sizes: '(min-width: 990px) 34vw, 80vw', loading: 'lazy', class: 'sst__intro-img', alt: section.settings.intro_image.alt | default: section.settings.intro_heading }}
+          {%- else -%}
+            <span class="sst__ph" aria-hidden="true"></span>
+          {%- endif -%}
+          <span class="sst__shade" aria-hidden="true"></span>
+          <div class="sst__intro-body">
+            {%- if section.settings.intro_label != blank -%}
+              <span class="sst__label">{{ section.settings.intro_label }}</span>
+            {%- endif -%}
+            {%- if section.settings.intro_heading != blank -%}
+              <h2 class="sst__heading">{{ section.settings.intro_heading }}</h2>
+            {%- endif -%}
+            {%- if section.settings.intro_text != blank -%}
+              <p class="sst__text">{{ section.settings.intro_text }}</p>
+            {%- endif -%}
+            {%- if intro_link != blank and section.settings.intro_link_label != blank -%}
+              <a class="sst__cta" href="{{ intro_link }}">{{ section.settings.intro_link_label }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- for block in section.blocks -%}
+          <article class="sst__card sst__store" {{ block.shopify_attributes }}>
+            <div class="sst__media">
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 900 | image_tag: widths: '450, 600, 900', sizes: '(min-width: 990px) 34vw, 80vw', loading: 'lazy', alt: block.settings.image.alt | default: block.settings.name }}
+              {%- else -%}
+                <span class="sst__ph" aria-hidden="true"></span>
+              {%- endif -%}
+            </div>
+            <div class="sst__info">
+              {%- if block.settings.name != blank -%}
+                <h3 class="sst__name">{{ block.settings.name }}</h3>
+              {%- endif -%}
+              {%- if block.settings.address != blank -%}
+                <div class="sst__line">{{ block.settings.address | newline_to_br }}</div>
+              {%- endif -%}
+              {%- if block.settings.hours != blank -%}
+                <div class="sst__line sst__line--muted">{{ block.settings.hours | newline_to_br }}</div>
+              {%- endif -%}
+              {%- if block.settings.phone != blank -%}
+                <a class="sst__line sst__tel" href="tel:{{ block.settings.phone | remove: ' ' }}">{{ block.settings.phone }}</a>
+              {%- endif -%}
+              {%- if block.settings.map_link != blank -%}
+                <a class="sst__link" href="{{ block.settings.map_link }}" target="_blank" rel="noopener">{{ dir_label }}</a>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Intro card stays put while the store cards slide behind it */
+  .sst {
+    --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-driftwood: #C4BDB4; --ss-charcoal: #11110F;
+    --sst-visible: var(--sst-visible-desktop, 3);
+    --sst-card-w: calc(100vw / var(--sst-visible));
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif; color: var(--ss-granite);
+    width: 100vw; max-width: 100vw; margin: 0; margin-inline-start: calc(-50vw + 50%);
+    padding: var(--sst-pt, 0px) 0 var(--sst-pb, 0px); background: var(--ss-sand);
+  }
+  .sst--white { background: #fff; }
+  .shopify-section:has(.sst), .index-section:has(.sst) { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .sst *, .sst *::before, .sst *::after { box-sizing: border-box; }
+
+  .sst__carousel { position: relative; width: 100%; }
+  .sst__viewport { overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; width: 100%; }
+  .sst__viewport::-webkit-scrollbar { display: none; }
+  .sst__viewport:focus-visible { outline: 1px solid var(--ss-charcoal); outline-offset: -1px; }
+  .sst__track { display: flex; flex-wrap: nowrap; align-items: stretch; width: max-content; min-width: 100%; }
+
+  .sst__card { flex: 0 0 var(--sst-card-w); width: var(--sst-card-w); min-width: 0; position: relative; }
+
+  /* Intro card */
+  .sst__intro { min-height: var(--sst-height, 560px); overflow: hidden; color: var(--ss-sand); background: var(--ss-charcoal); }
+  .sst__intro.is-sticky { position: sticky; inset-inline-start: 0; z-index: 3; }
+  .sst__intro-img, .sst__intro .sst__ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sst__shade { position: absolute; inset: 0; background: rgba(17,17,15,.32); }
+  .sst__intro-body { position: absolute; inset-inline: 0; bottom: 0; padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; align-items: flex-start; }
+  .sst__label { font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; line-height: 1; margin-bottom: 14px; color: var(--ss-sand); }
+  .sst__heading { margin: 0; font-size: clamp(26px, 2.8vw, 40px); font-weight: 300; line-height: 1.1; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); text-transform: none; }
+  .sst__text { margin: 12px 0 0; max-width: 320px; font-size: 14px; line-height: 1.5; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); }
+  .sst__cta { margin-top: 20px; font-size: 10px; letter-spacing: 0; text-transform: uppercase; color: var(--ss-sand); text-decoration: none; border-bottom: 0.5px solid var(--ss-sand); padding-bottom: 2px; transition: opacity .2s ease; }
+  .sst__cta:hover { opacity: .65; }
+
+  /* Store cards: same treatment as the first card, text sits on the photo */
+  .sst__store { min-height: var(--sst-height, 560px); overflow: hidden; background: var(--ss-charcoal); color: var(--ss-sand); }
+  .sst__store::after { content: ''; position: absolute; inset: 0; background: rgba(17,17,15,.32); pointer-events: none; }
+  .sst__media { position: absolute; inset: 0; overflow: hidden; background: var(--ss-driftwood); }
+  .sst__media img, .sst__media .sst__ph { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sst__ph { background: rgba(196, 189, 180, 0.45); }
+  @media (hover: hover) { .sst__media img { transition: transform .5s ease; } .sst__store:hover .sst__media img { transform: scale(1.03); } }
+  .sst__info { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .sst__name { margin: 0 0 6px; font-size: clamp(22px, 2.2vw, 30px); font-weight: 300; line-height: 1.1; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); text-transform: none; }
+  .sst__line { font-size: 14px; line-height: 1.5; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ss-sand); text-decoration: none; }
+  .sst__line--muted { opacity: .85; }
+  .sst__link { margin-top: 14px; font-size: 10px; letter-spacing: 0; text-transform: uppercase; color: var(--ss-sand); text-decoration: none; border-bottom: 0.5px solid var(--ss-sand); padding-bottom: 2px; transition: opacity .2s ease; }
+  .sst__link:hover { opacity: .65; }
+  .sst a:focus-visible { outline: 1px solid var(--ss-sand); outline-offset: 3px; }
+
+  /* Arrows (desktop only) */
+  .sst__nav-btn { display: none; position: absolute; top: 38%; z-index: 6; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0.5px solid rgba(255,255,255,0.45); border-radius: 0; background: rgba(255,255,255,0.52); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ss-granite); cursor: pointer; opacity: 0; pointer-events: none; box-shadow: 0 2px 12px rgba(17,17,15,0.08); transform: translateY(-50%); transition: opacity .28s ease, background .2s ease; }
+  .sst__nav-btn svg { display: block; width: 14px; height: 14px; }
+  .sst__nav-btn--prev { inset-inline-start: calc(var(--sst-card-w) + 12px); }
+  .sst__nav-btn--next { inset-inline-end: clamp(10px, 1.8vw, 18px); }
+  html[dir="rtl"] .sst__nav-btn svg { transform: scaleX(-1); }
+  .sst__nav-btn:not([hidden]) { display: inline-flex; }
+  @media (min-width: 991px) {
+    .sst:hover .sst__nav-btn.is-visible { opacity: 1; pointer-events: auto; }
+    @media (hover: hover) { .sst__nav-btn.is-visible:hover { background: rgba(255,255,255,0.72); } }
+  }
+  /* Touch screens have no hover, so the arrows stay visible to show the cards slide */
+  @media (max-width: 990px) {
+    .sst__nav-btn.is-visible { opacity: 1; pointer-events: auto; }
+  }
+
+  html[dir="rtl"] .sst * { letter-spacing: 0 !important; }
+
+  @media (max-width: 990px) { .sst { --sst-visible: 2; } }
+  @media (max-width: 749px) {
+    /* One card at a time, snapping card by card */
+    .sst { --sst-visible: 1; }
+    .sst__viewport { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+    .sst__card { scroll-snap-align: start; scroll-snap-stop: always; }
+    /* On phones the intro scrolls away with the rest, so it never covers the stores */
+    .sst__intro.is-sticky { position: relative; }
+    .sst__intro, .sst__store { min-height: 440px; }
+    .sst__nav-btn { top: 42%; width: 36px; height: 36px; }
+    .sst__nav-btn--prev { inset-inline-start: 12px; }
+    .sst__nav-btn--next { inset-inline-end: 12px; }
+    .sst__heading { font-size: clamp(24px, 7vw, 32px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .sst__viewport { scroll-behavior: auto; } .sst__media img { transition: none; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (root.__sstInit) return;
+      root.__sstInit = true;
+      var vp = root.querySelector('.sst__viewport');
+      var prev = root.querySelector('.sst__nav-btn--prev');
+      var next = root.querySelector('.sst__nav-btn--next');
+      if (!vp || !prev || !next) return;
+      var mq = window.matchMedia('(min-width: 991px)');
+      var phone = window.matchMedia('(max-width: 749px)');
+      function step() { if (phone.matches) return vp.clientWidth; var c = vp.querySelector('.sst__store'); return c ? c.offsetWidth : vp.clientWidth / 3; }
+      function update() {
+        var max = vp.scrollWidth - vp.clientWidth, pos = Math.abs(vp.scrollLeft), can = max > 4;
+        prev.hidden = next.hidden = !can;
+        prev.classList.toggle('is-visible', can && pos > 4);
+        next.classList.toggle('is-visible', can && pos < max - 4);
+      }
+      function sign() { return getComputedStyle(vp).direction === 'rtl' ? -1 : 1; }
+      prev.addEventListener('click', function () { vp.scrollBy({ left: -sign() * step(), behavior: 'smooth' }); });
+      next.addEventListener('click', function () { vp.scrollBy({ left: sign() * step(), behavior: 'smooth' }); });
+      vp.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      if (mq.addEventListener) { mq.addEventListener('change', update); phone.addEventListener('change', update); }
+      update();
+    }
+    function boot() { document.querySelectorAll('[data-sst]').forEach(init); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Stores",
+  "tag": "div",
+  "class": "index-section",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "header", "content": "First card" },
+    { "type": "image_picker", "id": "intro_image", "label": "Image" },
+    { "type": "text", "id": "intro_label", "label": "Small label", "default": "Our stores" },
+    { "type": "text", "id": "intro_heading", "label": "Heading", "default": "Step into our world" },
+    { "type": "textarea", "id": "intro_text", "label": "Text", "default": "Come say hi. Discover our stores." },
+    { "type": "text", "id": "intro_link_label", "label": "Link text", "default": "Discover our stores" },
+    { "type": "url", "id": "intro_link", "label": "Link" },
+    { "type": "checkbox", "id": "sticky_intro", "label": "Keep the first card in place while the stores slide behind it", "default": true, "info": "Desktop and tablet. On phones the first card scrolls with the rest." },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "visible", "min": 2, "max": 4, "step": 0.5, "label": "Cards visible at once (desktop)", "default": 3 },
+    { "type": "range", "id": "card_height", "min": 360, "max": 800, "step": 20, "unit": "px", "label": "Minimum card height", "default": 560 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Space above", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Space below", "default": 0 },
+    { "type": "select", "id": "background", "label": "Background", "options": [ { "value": "sand", "label": "Sand" }, { "value": "white", "label": "White" } ], "default": "sand" },
+    { "type": "header", "content": "Store cards" },
+    { "type": "text", "id": "directions_label", "label": "Directions link text", "default": "Get directions", "info": "Shown on every store. Translate it in the Arabic language editor." }
+  ],
+  "blocks": [
+    {
+      "type": "store",
+      "name": "Store",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Dubai Mall" },
+        { "type": "textarea", "id": "address", "label": "Address", "info": "Press Enter for a new line." },
+        { "type": "textarea", "id": "hours", "label": "Opening hours", "info": "For example: Daily, 10am to 10pm." },
+        { "type": "text", "id": "phone", "label": "Phone" },
+        { "type": "url", "id": "map_link", "label": "Map link", "info": "Google Maps or Apple Maps link." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Stores",
+      "blocks": [
+        { "type": "store", "settings": { "name": "Mall of the Emirates", "address": "Dubai, UAE" } },
+        { "type": "store", "settings": { "name": "Galleria Mall", "address": "Jumeirah 1, Dubai, UAE" } },
+        { "type": "store", "settings": { "name": "Doha Festival City", "address": "Umm Salal, Doha, Qatar" } },
+        { "type": "store", "settings": { "name": "Villaggio Mall", "address": "Al Waab, Doha, Qatar" } },
+        { "type": "store", "settings": { "name": "Dubai Mall", "address": "Downtown Dubai, UAE" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

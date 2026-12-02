@@ -1,0 +1,1413 @@
+{% comment %}
+  ============================================================
+  Seissense In Motion — UGC Video Slider
+  sections/seissense-in-motion.liquid
+
+  VERSION 6 — Native-style video player controls
+  - YouTube/Vimeo style control bar inside the video
+  - Thin scrubable progress bar at very bottom
+  - Time display, play/pause, mute/volume, close
+  - Inline slider always muted + autoplay
+  - Lightbox respects user mute preference
+  ============================================================
+{% endcomment %}
+
+{% if section.blocks.size > 0 %}
+
+<section
+  class="sim"
+  id="sim-{{ section.id }}"
+  aria-label="{{ section.settings.title | escape }}"
+>
+
+  <div class="sim__header">
+    {% if section.settings.title != blank %}
+      <h2 class="sim__title">{{ section.settings.title | escape }}</h2>
+    {% endif %}
+    {% if section.settings.subtitle != blank %}
+      <p class="sim__subtitle">{{ section.settings.subtitle | escape }}</p>
+    {% endif %}
+  </div>
+
+  <div class="sim__track-wrap">
+    <div class="sim__track" role="list" aria-label="Community video slider">
+      {% for block in section.blocks %}
+        {% if block.type == 'video' and block.settings.video != blank %}
+          <div
+            class="sim__card"
+            role="listitem"
+            data-index="{{ forloop.index0 }}"
+            {{ block.shopify_attributes }}
+          >
+            {{
+              block.settings.video
+              | video_tag:
+                autoplay: false,
+                loop: true,
+                muted: true,
+                controls: false,
+                playsinline: true,
+                preload: 'none',
+                class: 'sim__video'
+            }}
+
+            {% if block.settings.poster != blank %}
+              <img
+                class="sim__poster"
+                src="{{ block.settings.poster | image_url: width: 400 }}"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+              >
+            {% endif %}
+
+            {% if block.settings.handle != blank or block.settings.caption != blank %}
+              <div class="sim__meta">
+                {% if block.settings.handle != blank %}
+                  <span class="sim__handle">{{ block.settings.handle | escape }}</span>
+                {% endif %}
+                {% if block.settings.caption != blank %}
+                  <span class="sim__caption">{{ block.settings.caption | escape }}</span>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="sim__muted-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06A8.99 8.99 0 0 0 17.73 18l2 2L21 18.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            </div>
+
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</section>
+
+
+{% comment %} ── Fullscreen Lightbox ── {% endcomment %}
+<div
+  class="sim-lb"
+  id="sim-lb-{{ section.id }}"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Video viewer"
+  hidden
+>
+
+  {% comment %} Video slides area {% endcomment %}
+  <div class="sim-lb__stage">
+    <div class="sim-lb__slides"></div>
+
+    {% comment %} Side nav arrows {% endcomment %}
+    <button class="sim-lb__nav sim-lb__nav--prev" type="button" aria-label="Previous video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="sim-lb__nav sim-lb__nav--next" type="button" aria-label="Next video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  {% comment %} ── Native-style player chrome ── {% endcomment %}
+  <div class="sim-lb__player">
+
+    {% comment %} 1. Scrub bar — sits at very top of player chrome {% endcomment %}
+    <div class="sim-lb__scrub" role="group" aria-label="Video progress">
+      <div class="sim-lb__scrub-track">
+        <div class="sim-lb__scrub-buffer"></div>
+        <div class="sim-lb__scrub-fill"></div>
+        <div class="sim-lb__scrub-thumb"></div>
+      </div>
+      <input
+        class="sim-lb__scrub-input"
+        type="range"
+        min="0" max="100" value="0" step="0.01"
+        aria-label="Seek"
+      >
+    </div>
+
+    {% comment %} 2. Controls row {% endcomment %}
+    <div class="sim-lb__bar">
+
+      {% comment %} Left cluster {% endcomment %}
+      <div class="sim-lb__bar-left">
+
+        {% comment %} Play / Pause {% endcomment %}
+        <button class="sim-lb__ctrl sim-lb__ctrl--play" type="button" aria-label="Play">
+          <svg class="sim-lb__ic sim-lb__ic--play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="sim-lb__ic sim-lb__ic--pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+
+        {% comment %} Volume group: mute button + volume slider {% endcomment %}
+        <div class="sim-lb__vol-group">
+          <button class="sim-lb__ctrl sim-lb__ctrl--mute" type="button" aria-label="Toggle mute">
+            {% comment %} High volume {% endcomment %}
+            <svg class="sim-lb__ic sim-lb__ic--vol-high" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            {% comment %} Low volume {% endcomment %}
+            <svg class="sim-lb__ic sim-lb__ic--vol-low" viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 12A4.5 4.5 0 0 0 16 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/></svg>
+            {% comment %} Muted {% endcomment %}
+            <svg class="sim-lb__ic sim-lb__ic--vol-muted" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06A8.99 8.99 0 0 0 17.73 18l2 2L21 18.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+
+          {% comment %} Volume slider {% endcomment %}
+          <div class="sim-lb__vol-slider">
+            <div class="sim-lb__vol-track">
+              <div class="sim-lb__vol-fill"></div>
+              <div class="sim-lb__vol-thumb"></div>
+            </div>
+            <input
+              class="sim-lb__vol-input"
+              type="range"
+              min="0" max="1" value="1" step="0.01"
+              aria-label="Volume"
+            >
+          </div>
+        </div>
+
+        {% comment %} Time display {% endcomment %}
+        <div class="sim-lb__time">
+          <span class="sim-lb__time-cur">0:00</span>
+          <span class="sim-lb__time-sep"> / </span>
+          <span class="sim-lb__time-dur">0:00</span>
+        </div>
+
+      </div>
+
+      {% comment %} Right cluster {% endcomment %}
+      <div class="sim-lb__bar-right">
+
+        {% comment %} Dot indicators {% endcomment %}
+        <div class="sim-lb__dots" aria-hidden="true"></div>
+
+        {% comment %} Close / exit {% endcomment %}
+        <button class="sim-lb__ctrl sim-lb__ctrl--close" type="button" aria-label="Close">
+          <svg class="sim-lb__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+
+      </div>
+
+    </div>
+    {% comment %} /bar {% endcomment %}
+
+  </div>
+  {% comment %} /player {% endcomment %}
+
+</div>
+{% comment %} /lightbox {% endcomment %}
+
+{% endif %}
+
+
+<style>
+
+/* =========================================================
+   Section custom properties
+   ========================================================= */
+#sim-{{ section.id }} {
+  --sim-pad-v:       50px;
+  --sim-card-w:      180px;
+  --sim-card-h:      320px;
+  --sim-gap:         8px;
+  --sim-radius:      2px;
+  --sim-title-size:  {{ section.settings.title_size }}px;
+  --sim-sub-size:    {{ section.settings.subtitle_size }}px;
+  --sim-title-align: {{ section.settings.title_align }};
+  --sim-sub-align:   {{ section.settings.subtitle_align }};
+  --sim-title-case:  {{ section.settings.title_case }};
+  --sim-sub-case:    {{ section.settings.subtitle_case }};
+}
+
+@media (min-width: 750px) {
+  #sim-{{ section.id }} {
+    --sim-pad-v:  80px;
+    --sim-card-w: 240px;
+    --sim-card-h: 430px;
+    --sim-gap:    10px;
+  }
+}
+
+/* =========================================================
+   Section
+   ========================================================= */
+.sim { padding: var(--sim-pad-v) 0; overflow: hidden; }
+
+.sim__header {
+  padding: 0 20px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+@media (min-width: 750px) { .sim__header { margin-bottom: 36px; } }
+
+.sim__title {
+  margin: 0 0 8px;
+  font-size: var(--sim-title-size);
+  font-weight: 600;
+  text-transform: var(--sim-title-case);
+  text-align: var(--sim-title-align);
+  letter-spacing: 0.06em;
+  color: #111;
+  line-height: 1.2;
+}
+
+.sim__subtitle {
+  margin: 0 auto;
+  max-width: 500px;
+  font-size: var(--sim-sub-size);
+  color: #666;
+  text-transform: var(--sim-sub-case);
+  text-align: var(--sim-sub-align);
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+/* ── Track ── */
+.sim__track-wrap { padding: 0 16px; overflow: hidden; }
+
+@media (min-width: 750px) { .sim__track-wrap { padding: 0 32px; } }
+
+.sim__track {
+  display: flex;
+  gap: var(--sim-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  padding-bottom: 4px;
+}
+
+.sim__track::-webkit-scrollbar { display: none; }
+.sim__track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+
+@media (min-width: 750px) { .sim__track { scroll-snap-type: x proximity; } }
+
+/* ── Card ── */
+.sim__card {
+  position: relative;
+  flex: 0 0 var(--sim-card-w);
+  width: var(--sim-card-w);
+  height: var(--sim-card-h);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  border-radius: var(--sim-radius);
+  overflow: hidden;
+  background: #111;
+  cursor: pointer;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.sim__card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.2); }
+
+.sim__video {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--sim-radius);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sim__poster {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+.sim__card.is-playing .sim__poster { opacity: 0; }
+
+.sim__muted-badge {
+  position: absolute;
+  bottom: 10px; left: 10px;
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(4px);
+  color: rgba(255,255,255,.75);
+  pointer-events: none;
+}
+
+.sim__card:has(.sim__meta) .sim__muted-badge { bottom: 52px; }
+.sim__muted-badge svg { width: 14px; height: 14px; display: block; }
+
+.sim__meta {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 28px 10px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 100%);
+  border-radius: 0 0 var(--sim-radius) var(--sim-radius);
+  display: flex; flex-direction: column; gap: 2px;
+  pointer-events: none;
+}
+
+.sim__handle { color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.sim__caption { color: rgba(255,255,255,.78); font-size: 10px; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) { .sim__card, .sim__poster { transition: none; } }
+[dir="rtl"] .sim__track { direction: rtl; }
+
+
+/* ╔═══════════════════════════════════════════════════════╗
+   ║  LIGHTBOX                                             ║
+   ╚═══════════════════════════════════════════════════════╝ */
+
+.sim-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-lb[hidden] { display: none; }
+
+/* ── Stage (video area) ── */
+.sim-lb__stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  /* bottom padding = height of player chrome (~90px) */
+  padding-bottom: 90px;
+}
+
+.sim-lb__slides {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+  will-change: transform;
+}
+
+.sim-lb__slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Lightbox video ── */
+.sim-lb__video {
+  height: 100%;
+  width: auto;
+  max-width: 100vw;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .sim-lb__video { width: 100%; height: auto; max-height: 100%; }
+}
+
+/* ── Side nav arrows ── */
+.sim-lb__nav {
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  z-index: 5;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+  background: rgba(0,0,0,.4);
+  color: #fff;
+  cursor: pointer;
+  transition: background .18s ease, opacity .18s ease;
+  /* Only show on desktop */
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 750px) {
+  .sim-lb__nav { opacity: 1; pointer-events: auto; }
+  .sim-lb__nav:hover { background: rgba(0,0,0,.7); }
+  .sim-lb__nav.is-edge { opacity: .2; pointer-events: none; }
+}
+
+.sim-lb__nav--prev { left: 16px; }
+.sim-lb__nav--next { right: 16px; }
+.sim-lb__nav svg { width: 18px; height: 18px; }
+
+
+/* ╔═══════════════════════════════════════════════════════╗
+   ║  PLAYER CHROME — native video player aesthetic        ║
+   ╚═══════════════════════════════════════════════════════╝ */
+
+.sim-lb__player {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  /* Gradient lifts controls off video */
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.85) 0%,
+    rgba(0,0,0,.6)  60%,
+    transparent     100%
+  );
+  padding: 0 0 8px;
+  /* Auto-hide when idle */
+  transition: opacity .3s ease;
+}
+
+.sim-lb.is-idle .sim-lb__player {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Scrub bar ── */
+.sim-lb__scrub {
+  position: relative;
+  padding: 10px 12px 4px;
+  cursor: pointer;
+}
+
+.sim-lb__scrub-track {
+  position: relative;
+  height: 3px;
+  background: rgba(255,255,255,.25);
+  border-radius: 3px;
+  transition: height .12s ease;
+}
+
+/* Thicker on hover — YouTube style */
+.sim-lb__scrub:hover .sim-lb__scrub-track {
+  height: 5px;
+}
+
+/* Buffer bar (light grey) */
+.sim-lb__scrub-buffer {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: rgba(255,255,255,.35);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Playback fill (white, YouTube uses red — we use white for luxury feel) */
+.sim-lb__scrub-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: #fff;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Thumb dot — appears on hover */
+.sim-lb__scrub-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
+  box-shadow: 0 0 4px rgba(0,0,0,.6);
+}
+
+.sim-lb__scrub:hover .sim-lb__scrub-thumb { opacity: 1; }
+
+/* Invisible range input over the track */
+.sim-lb__scrub-input {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0; padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ── Controls bar row ── */
+.sim-lb__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 2px;
+  gap: 4px;
+}
+
+.sim-lb__bar-left,
+.sim-lb__bar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Individual control button ── */
+.sim-lb__ctrl {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.sim-lb__ctrl:hover { background: rgba(255,255,255,.12); }
+.sim-lb__ctrl:active { background: rgba(255,255,255,.2); }
+
+.sim-lb__ic { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+
+/* ── Volume icon state ── */
+/* Default: show high volume icon only */
+.sim-lb__ic--vol-low,
+.sim-lb__ic--vol-muted { display: none; }
+
+/* Low volume (< 0.5) */
+.sim-lb.vol-low  .sim-lb__ic--vol-high  { display: none; }
+.sim-lb.vol-low  .sim-lb__ic--vol-low   { display: block; }
+.sim-lb.vol-low  .sim-lb__ic--vol-muted { display: none; }
+
+/* Muted */
+.sim-lb.is-muted .sim-lb__ic--vol-high  { display: none; }
+.sim-lb.is-muted .sim-lb__ic--vol-low   { display: none; }
+.sim-lb.is-muted .sim-lb__ic--vol-muted { display: block; }
+
+/* ── Play/Pause icon state ── */
+.sim-lb__ic--pause { display: none; }
+
+.sim-lb.is-playing .sim-lb__ic--play  { display: none; }
+.sim-lb.is-playing .sim-lb__ic--pause { display: block; }
+
+/* ── Volume slider group ── */
+.sim-lb__vol-group {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.sim-lb__vol-slider {
+  position: relative;
+  width: 0;
+  overflow: hidden;
+  transition: width .2s ease;
+}
+
+/* Expand volume slider on hover of the group */
+.sim-lb__vol-group:hover .sim-lb__vol-slider,
+.sim-lb__vol-group:focus-within .sim-lb__vol-slider {
+  width: 64px;
+}
+
+.sim-lb__vol-track {
+  position: relative;
+  height: 3px;
+  background: rgba(255,255,255,.3);
+  border-radius: 3px;
+  margin: 0 8px;
+}
+
+.sim-lb__vol-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 100%;
+  background: #fff;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.sim-lb__vol-thumb {
+  position: absolute;
+  top: 50%; left: 100%;
+  transform: translate(-50%, -50%);
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+  box-shadow: 0 0 3px rgba(0,0,0,.5);
+}
+
+.sim-lb__vol-input {
+  position: absolute;
+  inset: 0;
+  width: calc(100% + 16px);
+  height: 200%;
+  top: -50%;
+  left: -8px;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0; padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ── Time display ── */
+.sim-lb__time {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+  padding: 0 6px;
+}
+
+.sim-lb__time-cur,
+.sim-lb__time-sep,
+.sim-lb__time-dur {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255,255,255,.9);
+  line-height: 1;
+  letter-spacing: .02em;
+}
+
+.sim-lb__time-sep { color: rgba(255,255,255,.5); padding: 0 2px; }
+
+/* ── Dots ── */
+.sim-lb__dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.sim-lb__dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.35);
+  border: none; padding: 0;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+
+.sim-lb__dot.is-active { background: #fff; transform: scale(1.4); }
+
+/* ── Mobile tweaks ── */
+@media (max-width: 600px) {
+  /* Hide volume slider on mobile — just mute button */
+  .sim-lb__vol-slider { display: none; }
+  .sim-lb__time-dur, .sim-lb__time-sep { display: none; }
+  .sim-lb__dots { display: none; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .sim-lb__slides, .sim-lb__player,
+  .sim-lb__scrub-track, .sim-lb__vol-slider { transition: none; }
+}
+
+/* RTL */
+[dir="rtl"] .sim-lb__nav--prev { left: auto; right: 16px; }
+[dir="rtl"] .sim-lb__nav--next { right: auto; left: 16px; }
+
+</style>
+
+
+<script>
+(function () {
+  'use strict';
+
+  var SECTION_ID   = 'sim-{{ section.id }}';
+  var LB_ID        = 'sim-lb-{{ section.id }}';
+  var IO_THRESHOLD = 0.45;
+  var LS_KEY       = 'sim_lb_vol';   /* saves volume 0–1 */
+  var LS_MUTE_KEY  = 'sim_lb_muted';
+  var IDLE_MS      = 3000;           /* hide controls after 3s inactivity */
+
+  /* ── Persist volume ── */
+  function getSavedVol() {
+    try { var v = parseFloat(localStorage.getItem(LS_KEY)); return isNaN(v) ? 1 : Math.min(1, Math.max(0, v)); }
+    catch(e) { return 1; }
+  }
+  function saveVol(v) {
+    try { localStorage.setItem(LS_KEY, String(v)); } catch(e) {}
+  }
+  function getSavedMuted() {
+    try { return localStorage.getItem(LS_MUTE_KEY) === 'true'; }
+    catch(e) { return false; }
+  }
+  function saveMuted(v) {
+    try { localStorage.setItem(LS_MUTE_KEY, v ? 'true' : 'false'); } catch(e) {}
+  }
+
+  function fmtTime(s) {
+    if (isNaN(s) || !isFinite(s)) return '0:00';
+    s = Math.floor(s);
+    var m = Math.floor(s / 60), sec = s % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function ready(fn) {
+    if (document.readyState !== 'loading') fn();
+    else document.addEventListener('DOMContentLoaded', fn);
+  }
+
+  ready(function () {
+
+    /* ── Inline slider refs ── */
+    var section = document.getElementById(SECTION_ID);
+    if (!section) return;
+
+    var track  = section.querySelector('.sim__track');
+    if (!track) return;
+
+    var cards  = Array.from(section.querySelectorAll('.sim__card'));
+    var videos = Array.from(section.querySelectorAll('.sim__video'));
+    if (!videos.length) return;
+
+    /* ── Inline always muted ── */
+    function enforceMuted() {
+      videos.forEach(function(v) { v.muted = true; });
+    }
+    enforceMuted();
+    videos.forEach(function(v) {
+      v.addEventListener('volumechange', function() { if (!v.muted) v.muted = true; });
+    });
+
+    /* ── IntersectionObserver ── */
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var card  = entry.target;
+        var video = card.querySelector('.sim__video');
+        if (!video) return;
+        if (entry.isIntersecting) {
+          if (video.getAttribute('preload') === 'none') video.setAttribute('preload', 'metadata');
+          video.muted = true;
+          video.play()
+            .then(function() { card.classList.add('is-playing'); card.classList.remove('is-paused'); })
+            .catch(function() { card.classList.add('is-paused'); card.classList.remove('is-playing'); });
+        } else {
+          video.pause();
+          card.classList.remove('is-playing');
+          card.classList.add('is-paused');
+        }
+      });
+    }, { threshold: IO_THRESHOLD });
+
+    cards.forEach(function(c) { io.observe(c); });
+
+    /* ── Mouse drag ── */
+    var drag = { active: false, startX: 0, scrollLeft: 0, moved: false };
+
+    track.addEventListener('mousedown', function(e) {
+      if (e.button !== 0) return;
+      drag.active = true; drag.moved = false;
+      drag.startX = e.pageX - track.offsetLeft;
+      drag.scrollLeft = track.scrollLeft;
+      track.classList.add('is-dragging');
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', function(e) {
+      if (!drag.active) return;
+      var walk = (e.pageX - track.offsetLeft - drag.startX) * 1.4;
+      if (Math.abs(walk) > 4) drag.moved = true;
+      track.scrollLeft = drag.scrollLeft - walk;
+    });
+
+    function endDrag() { drag.active = false; track.classList.remove('is-dragging'); }
+    document.addEventListener('mouseup',    endDrag);
+    document.addEventListener('mouseleave', endDrag);
+
+    track.addEventListener('click', function(e) {
+      if (drag.moved) { e.preventDefault(); e.stopPropagation(); drag.moved = false; }
+    }, true);
+
+    /* ── Open lightbox on click ── */
+    cards.forEach(function(card) {
+      card.addEventListener('click', function() {
+        if (drag.moved) return;
+        var idx = parseInt(card.getAttribute('data-index'), 10);
+        openLightbox(isNaN(idx) ? 0 : idx);
+      });
+    });
+
+
+    /* ════════════════════════════════════════════════════
+       LIGHTBOX
+    ════════════════════════════════════════════════════ */
+    var lb = document.getElementById(LB_ID);
+    if (!lb) return;
+
+    /* DOM refs */
+    var lbStage       = lb.querySelector('.sim-lb__stage');
+    var lbSlides      = lb.querySelector('.sim-lb__slides');
+    var lbDots        = lb.querySelector('.sim-lb__dots');
+    var lbPrev        = lb.querySelector('.sim-lb__nav--prev');
+    var lbNext        = lb.querySelector('.sim-lb__nav--next');
+    var lbPlayer      = lb.querySelector('.sim-lb__player');
+    var lbScrubInput  = lb.querySelector('.sim-lb__scrub-input');
+    var lbScrubFill   = lb.querySelector('.sim-lb__scrub-fill');
+    var lbScrubThumb  = lb.querySelector('.sim-lb__scrub-thumb');
+    var lbScrubBuffer = lb.querySelector('.sim-lb__scrub-buffer');
+    var lbBtnPlay     = lb.querySelector('.sim-lb__ctrl--play');
+    var lbBtnMute     = lb.querySelector('.sim-lb__ctrl--mute');
+    var lbBtnClose    = lb.querySelector('.sim-lb__ctrl--close');
+    var lbVolInput    = lb.querySelector('.sim-lb__vol-input');
+    var lbVolFill     = lb.querySelector('.sim-lb__vol-fill');
+    var lbVolThumb    = lb.querySelector('.sim-lb__vol-thumb');
+    var lbTimeCur     = lb.querySelector('.sim-lb__time-cur');
+    var lbTimeDur     = lb.querySelector('.sim-lb__time-dur');
+
+    var lbVids   = [];
+    var lbIndex  = 0;
+    var lbTotal  = 0;
+    var lbBuilt  = false;
+    var lbIsOpen = false;
+    var rafID    = null;
+    var idleTimer = null;
+
+    /* Current volume state */
+    var currentVol    = getSavedVol();
+    var currentMuted  = getSavedMuted();
+
+
+    /* ── Build slides ── */
+    function buildSlides() {
+      if (lbBuilt) return;
+      lbBuilt = true;
+
+      lbSlides.innerHTML = '';
+      lbDots.innerHTML   = '';
+      lbVids             = [];
+
+      cards.forEach(function(card, i) {
+        var src = card.querySelector('.sim__video');
+        if (!src) return;
+
+        var slide = document.createElement('div');
+        slide.className = 'sim-lb__slide';
+
+        var vid = document.createElement('video');
+        vid.className   = 'sim-lb__video';
+        vid.loop        = true;
+        vid.muted       = currentMuted;
+        vid.volume      = currentVol;
+        vid.playsInline = true;
+        vid.controls    = false;
+        vid.preload     = 'none';
+        vid.setAttribute('playsinline', '');
+
+        Array.from(src.querySelectorAll('source')).forEach(function(s) {
+          var ns = document.createElement('source');
+          ns.src = s.src; ns.type = s.type || 'video/mp4';
+          vid.appendChild(ns);
+        });
+
+        if (!src.querySelectorAll('source').length && src.src) {
+          var ns = document.createElement('source');
+          ns.src = src.src; ns.type = 'video/mp4';
+          vid.appendChild(ns);
+        }
+
+        slide.appendChild(vid);
+        lbSlides.appendChild(slide);
+        lbVids.push(vid);
+
+        /* Dot */
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'sim-lb__dot';
+        dot.setAttribute('aria-label', 'Video ' + (i + 1));
+        (function(idx) { dot.addEventListener('click', function() { lbGoTo(idx); }); })(i);
+        lbDots.appendChild(dot);
+      });
+
+      lbTotal = lbVids.length;
+    }
+
+
+    /* ── RAF progress loop ── */
+    function startRaf() {
+      stopRaf();
+      function tick() {
+        var vid = lbVids[lbIndex];
+        if (!vid) { rafID = requestAnimationFrame(tick); return; }
+
+        var dur = vid.duration;
+        var cur = vid.currentTime;
+        var pct = (dur && dur > 0) ? (cur / dur) * 100 : 0;
+
+        /* Scrub fill + thumb */
+        lbScrubFill.style.width  = pct + '%';
+        lbScrubThumb.style.left  = pct + '%';
+        lbScrubInput.value       = pct;
+
+        /* Buffer */
+        if (vid.buffered.length > 0) {
+          var buffPct = (vid.buffered.end(vid.buffered.length - 1) / dur) * 100;
+          lbScrubBuffer.style.width = buffPct + '%';
+        }
+
+        /* Time */
+        lbTimeCur.textContent = fmtTime(cur);
+        lbTimeDur.textContent = fmtTime(dur);
+
+        rafID = requestAnimationFrame(tick);
+      }
+      rafID = requestAnimationFrame(tick);
+    }
+
+    function stopRaf() {
+      if (rafID) { cancelAnimationFrame(rafID); rafID = null; }
+    }
+
+    function resetScrub() {
+      lbScrubFill.style.width   = '0%';
+      lbScrubThumb.style.left   = '0%';
+      lbScrubBuffer.style.width = '0%';
+      lbScrubInput.value        = 0;
+      lbTimeCur.textContent     = '0:00';
+      lbTimeDur.textContent     = '0:00';
+    }
+
+
+    /* ── Volume UI sync ── */
+    function updateVolUI(vol, muted) {
+      /* Fill bar */
+      var displayVol = muted ? 0 : vol;
+      lbVolFill.style.width  = (displayVol * 100) + '%';
+      lbVolThumb.style.left  = (displayVol * 100) + '%';
+      lbVolInput.value       = muted ? 0 : vol;
+
+      /* Icon classes */
+      lb.classList.remove('is-muted', 'vol-low');
+      if (muted || vol === 0) {
+        lb.classList.add('is-muted');
+      } else if (vol < 0.5) {
+        lb.classList.add('vol-low');
+      }
+    }
+
+
+    /* ── Idle controls hide ── */
+    function resetIdle() {
+      lb.classList.remove('is-idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function() {
+        var vid = lbVids[lbIndex];
+        if (vid && !vid.paused) lb.classList.add('is-idle');
+      }, IDLE_MS);
+    }
+
+    lb.addEventListener('mousemove',  resetIdle);
+    lb.addEventListener('touchstart', resetIdle, { passive: true });
+    lb.addEventListener('click',      resetIdle);
+
+
+    /* ── Navigate to slide ── */
+    function lbGoTo(idx) {
+      idx = Math.max(0, Math.min(idx, lbTotal - 1));
+
+      var old = lbVids[lbIndex];
+      if (old) { old.pause(); old.currentTime = 0; }
+
+      lbIndex = idx;
+      lbSlides.style.transform = 'translateX(-' + (idx * 100) + '%)';
+
+      /* Dots */
+      Array.from(lbDots.querySelectorAll('.sim-lb__dot')).forEach(function(d, i) {
+        d.classList.toggle('is-active', i === idx);
+      });
+
+      /* Arrows */
+      if (lbPrev) lbPrev.classList.toggle('is-edge', idx === 0);
+      if (lbNext) lbNext.classList.toggle('is-edge', idx === lbTotal - 1);
+
+      resetScrub();
+      stopRaf();
+
+      var vid = lbVids[idx];
+      if (!vid) return;
+
+      vid.volume = currentVol;
+      vid.muted  = currentMuted;
+      if (vid.getAttribute('preload') === 'none') vid.setAttribute('preload', 'metadata');
+
+      vid.addEventListener('loadedmetadata', function onMeta() {
+        lbTimeDur.textContent = fmtTime(vid.duration);
+        vid.removeEventListener('loadedmetadata', onMeta);
+      });
+
+      vid.play()
+        .then(function() {
+          lb.classList.add('is-playing');
+          startRaf();
+          resetIdle();
+        })
+        .catch(function() {
+          /* Retry muted */
+          vid.muted = true;
+          currentMuted = true;
+          saveMuted(true);
+          vid.play()
+            .then(function() {
+              lb.classList.add('is-playing');
+              startRaf();
+              resetIdle();
+            })
+            .catch(function() { lb.classList.remove('is-playing'); });
+        });
+
+      updateVolUI(currentVol, vid.muted);
+    }
+
+
+    /* ── Scrub ── */
+    function seekTo(pct) {
+      var vid = lbVids[lbIndex];
+      if (!vid || !vid.duration) return;
+      vid.currentTime = (pct / 100) * vid.duration;
+      lbScrubFill.style.width = pct + '%';
+      lbScrubThumb.style.left = pct + '%';
+      lbTimeCur.textContent   = fmtTime(vid.currentTime);
+    }
+
+    if (lbScrubInput) {
+      lbScrubInput.addEventListener('input',      function() { seekTo(parseFloat(this.value)); });
+      lbScrubInput.addEventListener('mousedown',  stopRaf);
+      lbScrubInput.addEventListener('touchstart', stopRaf, { passive: true });
+      lbScrubInput.addEventListener('mouseup',    function() { seekTo(parseFloat(this.value)); var v = lbVids[lbIndex]; if (v && !v.paused) startRaf(); });
+      lbScrubInput.addEventListener('touchend',   function() { seekTo(parseFloat(this.value)); var v = lbVids[lbIndex]; if (v && !v.paused) startRaf(); });
+    }
+
+
+    /* ── Volume slider ── */
+    if (lbVolInput) {
+      lbVolInput.addEventListener('input', function() {
+        var val = parseFloat(this.value);
+        currentVol   = val;
+        currentMuted = (val === 0);
+        saveVol(val);
+        saveMuted(currentMuted);
+        lbVids.forEach(function(v) { v.volume = val; v.muted = currentMuted; });
+        updateVolUI(val, currentMuted);
+      });
+    }
+
+
+    /* ── Open ── */
+    function openLightbox(startIdx) {
+      buildSlides();
+
+      videos.forEach(function(v) { v.pause(); v.muted = true; });
+      cards.forEach(function(c) { c.classList.remove('is-playing'); c.classList.add('is-paused'); });
+
+      lbIsOpen = true;
+      lb.removeAttribute('hidden');
+      document.body.style.overflow = 'hidden';
+
+      lbSlides.style.transition = 'none';
+      lbSlides.style.transform  = 'translateX(-' + (startIdx * 100) + '%)';
+      lbIndex = startIdx;
+
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          lbSlides.style.transition = '';
+          lbGoTo(startIdx);
+        });
+      });
+
+      if (lbBtnClose) lbBtnClose.focus();
+    }
+
+
+    /* ── Close ── */
+    function closeLightbox() {
+      if (!lbIsOpen) return;
+      lbIsOpen = false;
+
+      stopRaf();
+      clearTimeout(idleTimer);
+
+      var vid = lbVids[lbIndex];
+      if (vid) { vid.pause(); vid.currentTime = 0; }
+
+      lb.classList.remove('is-playing', 'is-idle');
+      lb.setAttribute('hidden', '');
+      document.body.style.overflow = '';
+      resetScrub();
+
+      /* Resume inline card muted */
+      var card = cards[lbIndex];
+      if (card) {
+        var iv = card.querySelector('.sim__video');
+        if (iv) {
+          iv.muted = true;
+          iv.play()
+            .then(function() { card.classList.add('is-playing'); card.classList.remove('is-paused'); })
+            .catch(function() {});
+        }
+      }
+    }
+
+
+    /* ── Play/Pause ── */
+    if (lbBtnPlay) {
+      lbBtnPlay.addEventListener('click', function() {
+        var vid = lbVids[lbIndex];
+        if (!vid) return;
+        if (vid.paused) {
+          vid.play().then(function() { lb.classList.add('is-playing'); startRaf(); }).catch(function() {});
+        } else {
+          vid.pause();
+          lb.classList.remove('is-playing');
+          stopRaf();
+        }
+        resetIdle();
+      });
+    }
+
+    /* Also click video to play/pause */
+    if (lbSlides) {
+      lbSlides.addEventListener('click', function(e) {
+        if (e.target.closest('.sim-lb__slide')) {
+          lbBtnPlay && lbBtnPlay.click();
+        }
+      });
+    }
+
+
+    /* ── Mute toggle ── */
+    if (lbBtnMute) {
+      lbBtnMute.addEventListener('click', function() {
+        var vid = lbVids[lbIndex];
+        if (!vid) return;
+        currentMuted = !currentMuted;
+        if (currentMuted) {
+          currentVol = vid.volume || currentVol;
+        }
+        saveMuted(currentMuted);
+        lbVids.forEach(function(v) { v.muted = currentMuted; });
+        updateVolUI(currentVol, currentMuted);
+        resetIdle();
+      });
+    }
+
+
+    /* ── Close ── */
+    if (lbBtnClose) lbBtnClose.addEventListener('click', closeLightbox);
+
+    /* ── Prev/Next ── */
+    if (lbPrev) lbPrev.addEventListener('click', function() { lbGoTo(lbIndex - 1); });
+    if (lbNext) lbNext.addEventListener('click', function() { lbGoTo(lbIndex + 1); });
+
+
+    /* ── Keyboard ── */
+    document.addEventListener('keydown', function(e) {
+      if (!lbIsOpen) return;
+      resetIdle();
+      switch (e.key) {
+        case 'Escape':     closeLightbox();          break;
+        case 'ArrowRight': lbGoTo(lbIndex + 1);       break;
+        case 'ArrowLeft':  lbGoTo(lbIndex - 1);       break;
+        case ' ':
+          e.preventDefault();
+          lbBtnPlay && lbBtnPlay.click();
+          break;
+        case 'm': case 'M':
+          lbBtnMute && lbBtnMute.click();
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          var vu = lbVids[lbIndex];
+          if (vu) { currentVol = Math.min(1, vu.volume + 0.1); vu.volume = currentVol; saveVol(currentVol); updateVolUI(currentVol, currentMuted); }
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          var vd = lbVids[lbIndex];
+          if (vd) { currentVol = Math.max(0, vd.volume - 0.1); vd.volume = currentVol; saveVol(currentVol); updateVolUI(currentVol, currentMuted); }
+          break;
+      }
+    });
+
+
+    /* ── Touch swipe ── */
+    var sw = { x: 0, y: 0, active: false };
+
+    lb.addEventListener('touchstart', function(e) {
+      if (e.target.closest('.sim-lb__player')) return;
+      sw.x = e.touches[0].clientX;
+      sw.y = e.touches[0].clientY;
+      sw.active = true;
+    }, { passive: true });
+
+    lb.addEventListener('touchend', function(e) {
+      if (!sw.active) return;
+      sw.active = false;
+      var dx = e.changedTouches[0].clientX - sw.x;
+      var dy = e.changedTouches[0].clientY - sw.y;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 44) {
+        lbGoTo(dx < 0 ? lbIndex + 1 : lbIndex - 1);
+      }
+    }, { passive: true });
+
+
+    /* ── Theme editor ── */
+    if (window.Shopify && window.Shopify.designMode) {
+      document.addEventListener('shopify:section:load', function(e) {
+        if (e.detail && e.detail.sectionId === '{{ section.id }}') {
+          io.disconnect();
+          lbBuilt = false;
+          stopRaf();
+          Array.from(section.querySelectorAll('.sim__card')).forEach(function(c) { io.observe(c); });
+          Array.from(section.querySelectorAll('.sim__video')).forEach(function(v) { v.muted = true; });
+        }
+      });
+      document.addEventListener('shopify:block:select', function(e) {
+        var block = section.querySelector('[data-shopify-editor-block="' + e.detail.blockId + '"]');
+        if (block) block.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
+
+  });
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "Seissense In Motion",
+  "tag": "section",
+  "class": "sim-section",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title Text",
+      "default": "SEEN ON YOU"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title Font Size",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "title_case",
+      "label": "Title Case",
+      "options": [
+        { "value": "uppercase",  "label": "UPPERCASE" },
+        { "value": "lowercase",  "label": "lowercase" },
+        { "value": "capitalize", "label": "Capitalize" },
+        { "value": "none",       "label": "As typed" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "title_align",
+      "label": "Title Alignment",
+      "options": [
+        { "value": "left",   "label": "Left"   },
+        { "value": "center", "label": "Center" },
+        { "value": "right",  "label": "Right"  }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Section Subtitle"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle Text",
+      "default": "See how the Seissense community styles their favourites."
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle Font Size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "subtitle_case",
+      "label": "Subtitle Case",
+      "options": [
+        { "value": "uppercase",  "label": "UPPERCASE" },
+        { "value": "lowercase",  "label": "lowercase" },
+        { "value": "capitalize", "label": "Capitalize" },
+        { "value": "none",       "label": "As typed" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_align",
+      "label": "Subtitle Alignment",
+      "options": [
+        { "value": "left",   "label": "Left"   },
+        { "value": "center", "label": "Center" },
+        { "value": "right",  "label": "Right"  }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Community Video",
+          "info": "Upload vertical 9:16 video. MP4 recommended."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Poster / Thumbnail",
+          "info": "Shown while video loads."
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "@Handle",
+          "placeholder": "@username"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "placeholder": "Short caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Seissense In Motion",
+      "blocks": [
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

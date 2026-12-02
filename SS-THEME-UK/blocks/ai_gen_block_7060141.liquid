@@ -1,0 +1,1005 @@
+{% doc %}
+  @prompt
+    i NEED TO Create a "As seen on" section , that we can feature up to 20 logos as a carrousel format of famous webistes so we can upload a picture for each logo with their links that can open the article written about us . Also add some customizations like paddings , fonts and spacing so we can customize it ,also customization for the format of the pictures whether it's portrait, square , adapt to image , landscape ... etc 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-as-seen-on-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding_top }}px 0 {{ block.settings.section_padding_bottom }}px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-as-seen-on-container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-as-seen-on-heading-{{ ai_gen_id }} {
+    text-align: {{ block.settings.heading_alignment }};
+    margin-bottom: {{ block.settings.heading_spacing }}px;
+    color: {{ block.settings.heading_color }};
+    font-size: {{ block.settings.heading_size }}px;
+    font-family: {{ block.settings.heading_font.family }}, {{ block.settings.heading_font.fallback_families }};
+    font-weight: {{ block.settings.heading_font.weight }};
+    font-style: {{ block.settings.heading_font.style }};
+  }
+
+  .ai-as-seen-on-carousel-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+
+  .ai-as-seen-on-carousel-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.logo_spacing }}px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .ai-as-seen-on-carousel-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-as-seen-on-logo-item-{{ ai_gen_id }} {
+    flex: 0 0 auto;
+    width: {{ block.settings.logo_width }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-as-seen-on-logo-link-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .ai-as-seen-on-logo-link-{{ ai_gen_id }}:hover {
+    opacity: {{ block.settings.logo_hover_opacity | divided_by: 100.0 }};
+    transform: scale({{ block.settings.logo_hover_scale | divided_by: 100.0 }});
+  }
+
+  .ai-as-seen-on-logo-image-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.logo_height }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: {{ block.settings.logo_background_color }};
+    border-radius: {{ block.settings.logo_border_radius }}px;
+    padding: {{ block.settings.logo_padding }}px;
+    overflow: hidden;
+  }
+
+  .ai-as-seen-on-logo-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    {% if block.settings.image_format == 'contain' %}
+      object-fit: contain;
+    {% elsif block.settings.image_format == 'cover' %}
+      object-fit: cover;
+    {% elsif block.settings.image_format == 'fill' %}
+      object-fit: fill;
+    {% elsif block.settings.image_format == 'portrait' %}
+      object-fit: contain;
+      aspect-ratio: 3/4;
+    {% elsif block.settings.image_format == 'landscape' %}
+      object-fit: contain;
+      aspect-ratio: 16/9;
+    {% elsif block.settings.image_format == 'square' %}
+      object-fit: contain;
+      aspect-ratio: 1/1;
+    {% else %}
+      object-fit: contain;
+    {% endif %}
+    filter: grayscale({{ block.settings.logo_grayscale }}%);
+  }
+
+  .ai-as-seen-on-logo-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f4f4;
+  }
+
+  .ai-as-seen-on-logo-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-as-seen-on-nav-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: {{ block.settings.nav_spacing }}px;
+  }
+
+  .ai-as-seen-on-nav-button-{{ ai_gen_id }} {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: {{ block.settings.nav_button_color }};
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    color: {{ block.settings.nav_button_icon_color }};
+  }
+
+  .ai-as-seen-on-nav-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.nav_button_hover_color }};
+    transform: scale(1.1);
+  }
+
+  .ai-as-seen-on-nav-button-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-as-seen-on-nav-button-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ai-as-seen-on-empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+    font-size: 16px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-as-seen-on-{{ ai_gen_id }} {
+      padding: {{ block.settings.section_padding_top | times: 0.6 }}px 0 {{ block.settings.section_padding_bottom | times: 0.6 }}px;
+    }
+
+    .ai-as-seen-on-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.8 }}px;
+      margin-bottom: {{ block.settings.heading_spacing | times: 0.7 }}px;
+    }
+
+    .ai-as-seen-on-logo-item-{{ ai_gen_id }} {
+      width: {{ block.settings.logo_width | times: 0.7 }}px;
+    }
+
+    .ai-as-seen-on-logo-image-wrapper-{{ ai_gen_id }} {
+      height: {{ block.settings.logo_height | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<as-seen-on-carousel-{{ ai_gen_id }}
+  class="ai-as-seen-on-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-as-seen-on-container-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-as-seen-on-heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+    {% endif %}
+
+    {% assign has_logos = false %}
+    {% for i in (1..20) %}
+      {% assign logo_key = 'logo_' | append: i %}
+      {% assign logo = block.settings[logo_key] %}
+      {% if logo != blank %}
+        {% assign has_logos = true %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% if has_logos %}
+      <div class="ai-as-seen-on-carousel-wrapper-{{ ai_gen_id }}">
+        <div class="ai-as-seen-on-carousel-{{ ai_gen_id }}" data-carousel>
+          {% for i in (1..20) %}
+            {% assign logo_key = 'logo_' | append: i %}
+            {% assign link_key = 'logo_link_' | append: i %}
+            {% assign logo = block.settings[logo_key] %}
+            {% assign link = block.settings[link_key] %}
+
+            {% if logo != blank %}
+              <div class="ai-as-seen-on-logo-item-{{ ai_gen_id }}">
+                {% if link != blank %}
+                  <a
+                    href="{{ link }}"
+                    class="ai-as-seen-on-logo-link-{{ ai_gen_id }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <div class="ai-as-seen-on-logo-image-wrapper-{{ ai_gen_id }}">
+                      <img
+                        src="{{ logo | image_url: width: 400 }}"
+                        alt="{{ logo.alt | escape }}"
+                        class="ai-as-seen-on-logo-image-{{ ai_gen_id }}"
+                        loading="lazy"
+                        width="400"
+                        height="400"
+                      >
+                    </div>
+                  </a>
+                {% else %}
+                  <div class="ai-as-seen-on-logo-image-wrapper-{{ ai_gen_id }}">
+                    <img
+                      src="{{ logo | image_url: width: 400 }}"
+                      alt="{{ logo.alt | escape }}"
+                      class="ai-as-seen-on-logo-image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="400"
+                      height="400"
+                    >
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if block.settings.show_navigation %}
+        <div class="ai-as-seen-on-nav-{{ ai_gen_id }}">
+          <button
+            class="ai-as-seen-on-nav-button-{{ ai_gen_id }}"
+            data-prev
+            aria-label="Previous logos"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            class="ai-as-seen-on-nav-button-{{ ai_gen_id }}"
+            data-next
+            aria-label="Next logos"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="ai-as-seen-on-empty-state-{{ ai_gen_id }}">
+        <p>Add logos to showcase where your brand has been featured</p>
+      </div>
+    {% endif %}
+  </div>
+</as-seen-on-carousel-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AsSeenOnCarousel{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.carousel = null;
+        this.prevButton = null;
+        this.nextButton = null;
+        this.scrollAmount = 0;
+        this.autoScrollInterval = null;
+      }
+
+      connectedCallback() {
+        this.carousel = this.querySelector('[data-carousel]');
+        this.prevButton = this.querySelector('[data-prev]');
+        this.nextButton = this.querySelector('[data-next]');
+
+        if (!this.carousel) return;
+
+        this.calculateScrollAmount();
+        this.setupEventListeners();
+        this.updateButtonStates();
+
+        {% if block.settings.enable_autoplay %}
+          this.startAutoScroll();
+        {% endif %}
+
+        window.addEventListener('resize', () => {
+          this.calculateScrollAmount();
+        });
+      }
+
+      calculateScrollAmount() {
+        const firstItem = this.carousel.querySelector('.ai-as-seen-on-logo-item-{{ ai_gen_id }}');
+        if (firstItem) {
+          const itemWidth = firstItem.offsetWidth;
+          const gap = {{ block.settings.logo_spacing }};
+          this.scrollAmount = (itemWidth + gap) * {{ block.settings.scroll_items_count }};
+        }
+      }
+
+      setupEventListeners() {
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => {
+            this.scroll('prev');
+            this.resetAutoScroll();
+          });
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => {
+            this.scroll('next');
+            this.resetAutoScroll();
+          });
+        }
+
+        this.carousel.addEventListener('scroll', () => {
+          this.updateButtonStates();
+        });
+
+        this.carousel.addEventListener('mouseenter', () => {
+          this.stopAutoScroll();
+        });
+
+        this.carousel.addEventListener('mouseleave', () => {
+          {% if block.settings.enable_autoplay %}
+            this.startAutoScroll();
+          {% endif %}
+        });
+      }
+
+      scroll(direction) {
+        const scrollLeft = this.carousel.scrollLeft;
+        const targetScroll = direction === 'next'
+          ? scrollLeft + this.scrollAmount
+          : scrollLeft - this.scrollAmount;
+
+        this.carousel.scrollTo({
+          left: targetScroll,
+          behavior: 'smooth'
+        });
+      }
+
+      updateButtonStates() {
+        if (!this.prevButton || !this.nextButton) return;
+
+        const scrollLeft = this.carousel.scrollLeft;
+        const maxScroll = this.carousel.scrollWidth - this.carousel.clientWidth;
+
+        this.prevButton.disabled = scrollLeft <= 0;
+        this.nextButton.disabled = scrollLeft >= maxScroll - 1;
+      }
+
+      startAutoScroll() {
+        this.stopAutoScroll();
+        this.autoScrollInterval = setInterval(() => {
+          const maxScroll = this.carousel.scrollWidth - this.carousel.clientWidth;
+          if (this.carousel.scrollLeft >= maxScroll - 1) {
+            this.carousel.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            this.scroll('next');
+          }
+        }, {{ block.settings.autoplay_speed | times: 1000 }});
+      }
+
+      stopAutoScroll() {
+        if (this.autoScrollInterval) {
+          clearInterval(this.autoScrollInterval);
+          this.autoScrollInterval = null;
+        }
+      }
+
+      resetAutoScroll() {
+        {% if block.settings.enable_autoplay %}
+          this.startAutoScroll();
+        {% endif %}
+      }
+
+      disconnectedCallback() {
+        this.stopAutoScroll();
+      }
+    }
+
+    customElements.define('as-seen-on-carousel-{{ ai_gen_id }}', AsSeenOnCarousel{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "As seen on",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "As Seen On"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "poppins_n4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 16,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading bottom spacing",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 600,
+      "max": 1920,
+      "step": 60,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1440
+    },
+    {
+      "type": "header",
+      "content": "Logo style"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 80,
+      "max": 400,
+      "step": 20,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 180
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "min": 40,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo height",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "logo_spacing",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo spacing",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "logo_padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Logo padding",
+      "default": 10
+    },
+    {
+      "type": "color",
+      "id": "logo_background_color",
+      "label": "Logo background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "logo_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Logo border radius",
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "image_format",
+      "label": "Image format",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "fill",
+          "label": "Fill"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (16:9)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "range",
+      "id": "logo_grayscale",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Logo grayscale",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_hover_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Hover opacity",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "logo_hover_scale",
+      "min": 90,
+      "max": 120,
+      "step": 5,
+      "unit": "%",
+      "label": "Hover scale",
+      "default": 105
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation buttons",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "nav_spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Navigation top spacing",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "nav_button_color",
+      "label": "Button color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_hover_color",
+      "label": "Button hover color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_icon_color",
+      "label": "Button icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "scroll_items_count",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Items to scroll",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Autoplay"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Autoplay speed",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Logo 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_1",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_1",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_2",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_2",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_3",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_3",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_4",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_4",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_5",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_5",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_6",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_6",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_7",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_7",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_8",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_8",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_9",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_9",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 10"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_10",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_10",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 11"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_11",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_11",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 12"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_12",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_12",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 13"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_13",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_13",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 14"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_14",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_14",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 15"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_15",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_15",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 16"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_16",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_16",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 17"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_17",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_17",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 18"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_18",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_18",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 19"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_19",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_19",
+      "label": "Logo link"
+    },
+    {
+      "type": "header",
+      "content": "Logo 20"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_20",
+      "label": "Logo image"
+    },
+    {
+      "type": "url",
+      "id": "logo_link_20",
+      "label": "Logo link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "As seen on"
+    }
+  ]
+}
+{% endschema %}

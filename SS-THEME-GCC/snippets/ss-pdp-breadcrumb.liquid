@@ -1,0 +1,44 @@
+{% doc %}
+  Product page breadcrumb: Women / Leggings / Product name.
+  First crumb is the product type (Women or Men), second is the collection or category, last is the product.
+  @param {product} product
+{% enddoc %}
+{%- liquid
+  assign bc_group = product.type
+  assign bc_group_url = ''
+  if bc_group != blank
+    assign bc_group_url = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: bc_group
+  endif
+  assign bc_cat = ''
+  assign bc_cat_url = ''
+  if collection and collection.handle != 'all' and collection.title != blank
+    assign bc_cat = collection.title
+    assign bc_cat_url = collection.url
+  elsif product.category
+    assign bc_cat = product.category.name
+  endif
+-%}
+<nav class="ss-bc" aria-label="{%- render 'ss-t', key: 'ss.pdp.breadcrumb', fallback: 'Breadcrumb' -%}">
+  <ol>
+    {%- if bc_group != blank -%}
+      <li><a href="{{ bc_group_url }}">{{ bc_group }}</a></li>
+    {%- else -%}
+      <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumbs.home' | t }}</a></li>
+    {%- endif -%}
+    {%- if bc_cat != blank -%}
+      <li>{%- if bc_cat_url != blank -%}<a href="{{ bc_cat_url }}">{{ bc_cat }}</a>{%- else -%}<span>{{ bc_cat }}</span>{%- endif -%}</li>
+    {%- endif -%}
+    <li><span aria-current="page">{{ product.title }}</span></li>
+  </ol>
+</nav>
+
+{% stylesheet %}
+  .ss-bc { padding: 18px 0; margin: 0; font-size: 13px; line-height: 1.4; letter-spacing: 0; color: #2B2B2B; font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif; }
+  .ss-bc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; }
+  .ss-bc li { margin: 0; padding: 0; }
+  .ss-bc li + li::before { content: "/"; margin-inline: 8px; }
+  .ss-bc a { color: #2B2B2B; text-decoration: none; }
+  .ss-bc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ss-bc a:focus-visible { outline: 2px solid #11110F; outline-offset: 2px; }
+  html[dir="rtl"] .ss-bc { letter-spacing: 0; }
+{% endstylesheet %}

@@ -1,0 +1,452 @@
+{%- liquid
+  assign slide_count = section.blocks.size
+  assign interval_ms = section.settings.interval | times: 1000
+  assign any_video = false
+  for b in section.blocks
+    if b.settings.video_desktop != blank or b.settings.video_mobile != blank
+      assign any_video = true
+    endif
+  endfor
+
+-%}
+
+{%- if slide_count > 0 -%}
+<section
+  id="ssh-{{ section.id }}"
+  class="ssh"
+  data-ssh
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-interval="{{ interval_ms }}"
+  data-advance-on-end="{{ section.settings.advance_on_end }}"
+  style="--ssh-btn: {{ section.settings.button_size }}px; --ssh-btn-m: {{ section.settings.button_size_mobile }}px; --ssh-overlay: {{ section.settings.overlay | divided_by: 100.0 }};"
+  aria-roledescription="carousel"
+  aria-label="{{ section.settings.aria_label | default: 'Highlights' | escape }}">
+
+  <div class="ssh__viewport" tabindex="0">
+    <div class="ssh__track">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign d_video = block.settings.video_desktop
+          assign m_video = block.settings.video_mobile
+          assign d_img = block.settings.image_desktop
+          assign m_img = block.settings.image_mobile
+          if m_video == blank
+            assign m_video = d_video
+          endif
+          if d_video == blank
+            assign d_video = m_video
+          endif
+          if m_img == blank
+            assign m_img = d_img
+          endif
+          if d_img == blank
+            assign d_img = m_img
+          endif
+          assign has_video = false
+          if d_video != blank
+            assign has_video = true
+          endif
+          assign eager = false
+          if forloop.first
+            assign eager = true
+          endif
+          assign tone = block.settings.text_colour
+          assign img_loading = 'lazy'
+          assign img_priority = 'auto'
+          if eager
+            assign img_loading = 'eager'
+            assign img_priority = 'high'
+          endif
+        -%}
+        <div class="ssh__slide ssh__slide--{{ tone }}" data-ssh-slide data-has-video="{{ has_video }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ slide_count }}" {{ block.shopify_attributes }}>
+          <div class="ssh__media">
+            {%- if has_video -%}
+              {%- comment -%} One video per screen size; only the visible one plays {%- endcomment -%}
+              {%- if d_video != blank -%}
+                <video class="ssh__video ssh__video--desktop" muted loop playsinline preload="{% if eager %}auto{% else %}none{% endif %}" {% if d_video.preview_image %}poster="{{ d_video.preview_image | image_url: width: 1600 }}"{% endif %} style="aspect-ratio: {{ d_video.aspect_ratio | default: 1.7778 }};" aria-hidden="true" tabindex="-1">
+                  {%- for source in d_video.sources -%}
+                    {%- if source.format == 'mp4' or source.mime_type == 'video/mp4' -%}<source src="{{ source.url }}" type="{{ source.mime_type }}">{%- endif -%}
+                  {%- endfor -%}
+                </video>
+              {%- endif -%}
+              {%- if m_video != blank -%}
+                <video class="ssh__video ssh__video--mobile" muted loop playsinline preload="{% if eager %}auto{% else %}none{% endif %}" {% if m_video.preview_image %}poster="{{ m_video.preview_image | image_url: width: 900 }}"{% endif %} style="aspect-ratio: {{ m_video.aspect_ratio | default: 0.5625 }};" aria-hidden="true" tabindex="-1">
+                  {%- for source in m_video.sources -%}
+                    {%- if source.format == 'mp4' or source.mime_type == 'video/mp4' -%}<source src="{{ source.url }}" type="{{ source.mime_type }}">{%- endif -%}
+                  {%- endfor -%}
+                </video>
+              {%- endif -%}
+            {%- elsif d_img != blank -%}
+              <picture>
+                {%- if m_img != blank -%}
+                  <source media="(max-width: 749px)" srcset="{{ m_img | image_url: width: 750 }} 750w, {{ m_img | image_url: width: 1100 }} 1100w" sizes="100vw">
+                {%- endif -%}
+                {{ d_img | image_url: width: 2000 | image_tag: widths: '900, 1400, 2000', sizes: '100vw', loading: img_loading, fetchpriority: img_priority, alt: d_img.alt | default: block.settings.heading, class: 'ssh__img' }}
+              </picture>
+            {%- else -%}
+              <span class="ssh__ph" aria-hidden="true"></span>
+            {%- endif -%}
+            <span class="ssh__shade" aria-hidden="true"></span>
+          </div>
+
+          {%- if block.settings.heading != blank or block.settings.text != blank or block.settings.button_label != blank -%}
+            <div class="ssh__body">
+              {%- if block.settings.label != blank -%}<span class="ssh__label">{{ block.settings.label }}</span>{%- endif -%}
+              {%- if block.settings.heading != blank -%}
+                {%- if forloop.first -%}<h1 class="ssh__heading">{{ block.settings.heading }}</h1>{%- else -%}<h2 class="ssh__heading">{{ block.settings.heading }}</h2>{%- endif -%}
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}<p class="ssh__text">{{ block.settings.text }}</p>{%- endif -%}
+              {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
+                <a class="ssh__cta" href="{{ block.settings.button_link }}">{{ block.settings.button_label }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.fab_label != blank and block.settings.fab_link != blank -%}
+            <a class="ssh__fab ssh__fab--{{ block.settings.fab_style }}" href="{{ block.settings.fab_link }}" style="--fx: {{ block.settings.fab_x }}%; --fy: {{ block.settings.fab_y }}%; --fxm: {{ block.settings.fab_x_mobile }}%; --fym: {{ block.settings.fab_y_mobile }}%;">{{ block.settings.fab_label }}</a>
+          {%- endif -%}
+
+          {%- comment -%} Whole slide clickable when there is a link but no button {%- endcomment -%}
+          {%- if block.settings.button_link != blank and block.settings.button_label == blank -%}
+            <a class="ssh__cover" href="{{ block.settings.button_link }}" aria-label="{{ block.settings.heading | default: 'Open' | escape }}"></a>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+
+  {%- if slide_count > 1 and section.settings.show_arrows -%}
+    <div class="ssh__arrows">
+      <button type="button" class="ssh__ctl" data-ssh-prev aria-label="{{ 'general.accessibility.previous' | t | default: 'Previous' }}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="ssh__arr"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="ssh__ctl" data-ssh-next aria-label="{{ 'general.accessibility.next' | t | default: 'Next' }}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="ssh__arr"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  {%- endif -%}
+
+  {%- if any_video or slide_count > 1 -%}
+    <div class="ssh__controls">
+      <button type="button" class="ssh__ctl ssh__ctl--play" data-ssh-play aria-pressed="false" aria-label="{{ 'Pause' }}">
+        <svg class="ssh__ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="ssh__ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l10 6-10 6z" fill="currentColor"/></svg>
+      </button>
+      {%- if any_video -%}
+        <button type="button" class="ssh__ctl ssh__ctl--sound" data-ssh-sound aria-pressed="false" aria-label="{{ 'Unmute' }}">
+          <svg class="ssh__ico-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="ssh__ico-sound" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</section>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Hero slider: full-width slides of video or image, separate desktop and phone media */
+  .ssh {
+    --ss-sand: #F2F0EB; --ss-charcoal: #11110F;
+    position: relative; width: 100vw; max-width: 100vw; margin: 0; margin-inline-start: calc(-50vw + 50%);
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif; background: var(--ss-sand);
+  }
+  .shopify-section:has(.ssh), .index-section:has(.ssh) { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .ssh *, .ssh *::before, .ssh *::after { box-sizing: border-box; }
+
+  .ssh__viewport { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; transition: height .35s ease; }
+  .ssh__viewport::-webkit-scrollbar { display: none; }
+  .ssh__viewport:focus-visible { outline: 1px solid var(--ss-sand); outline-offset: -3px; }
+  .ssh__track { display: flex; align-items: flex-start; }
+  /* The hero is as tall as its image or video: nothing is cropped or padded */
+  .ssh__slide { position: relative; flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; color: var(--ss-sand); }
+  .ssh__slide--charcoal { color: var(--ss-charcoal); }
+
+  .ssh__media { position: relative; display: block; width: 100%; }
+  .ssh__media picture { display: block; width: 100%; }
+  .ssh__img, .ssh__video { display: block; width: 100%; height: auto; max-height: 100vh; max-height: 100svh; object-fit: cover; }
+  .ssh__ph { display: block; width: 100%; aspect-ratio: 16 / 9; background: rgba(196, 189, 180, 0.45); }
+  .ssh__shade { position: absolute; inset: 0; background: rgba(17, 17, 15, var(--ssh-overlay, .2)); pointer-events: none; }
+  .ssh__slide--charcoal .ssh__shade { background: rgba(242, 240, 235, calc(var(--ssh-overlay, .2) * .6)); }
+  .ssh__video--mobile { display: none; }
+
+  .ssh__body { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: clamp(24px, 5vw, 60px); padding-bottom: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; align-items: flex-start; max-width: 720px; }
+  .ssh__label { font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; line-height: 1; margin-bottom: 14px; color: inherit; }
+  .ssh__heading { margin: 0; font-size: clamp(30px, 4.4vw, 62px); font-weight: 300; line-height: 1.05; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: inherit; text-transform: none; }
+  .ssh__text { margin: 14px 0 0; max-width: 420px; font-size: 14px; line-height: 1.5; letter-spacing: var(--letter-spacing-xs, -0.02em); color: inherit; }
+  .ssh__cta { margin-top: 22px; font-size: var(--ssh-btn, 10px); letter-spacing: 0; text-transform: uppercase; color: inherit; text-decoration: none; border-bottom: 0.5px solid currentColor; padding-bottom: 2px; transition: opacity .2s ease; }
+  .ssh__cta:hover { opacity: .65; }
+  .ssh__cover { position: absolute; inset: 0; z-index: 1; }
+  .ssh a:focus-visible, .ssh button:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+
+
+  /* Play / pause and sound, top right on desktop (below the header), bottom right on phones */
+  .ssh__arrows { position: absolute; z-index: 5; top: var(--ssh-top, 16px); inset-inline-start: clamp(14px, 2.4vw, 28px); display: flex; gap: 6px; }
+  html[dir="rtl"] .ssh__arr { transform: scaleX(-1); }
+  .ssh__controls { position: absolute; z-index: 5; top: var(--ssh-top, 16px); inset-inline-end: clamp(14px, 2.4vw, 28px); display: flex; gap: 6px; }
+  .ssh__ctl { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0.5px solid rgba(255,255,255,0.45); border-radius: 0; background: rgba(255,255,255,0.52); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #2B2B2B; cursor: pointer; transition: background .2s ease; }
+  .ssh__ctl:hover { background: rgba(255,255,255,0.72); }
+  .ssh__ctl[hidden] { display: none; }
+  .ssh__ctl svg { display: block; width: 13px; height: 13px; }
+  .ssh__ico-play, .ssh__ico-sound { display: none !important; }
+  .ssh.is-paused .ssh__ico-play { display: block !important; }
+  .ssh.is-paused .ssh__ico-pause { display: none !important; }
+  .ssh.is-unmuted .ssh__ico-sound { display: block !important; }
+  .ssh.is-unmuted .ssh__ico-muted { display: none !important; }
+
+  /* Free-position button: 0% sits on the left / top edge, 100% on the right / bottom edge, 50% is centred */
+  .ssh__fab { position: absolute; z-index: 3; inset-inline-start: var(--fx, 50%); top: var(--fy, 50%); transform: translate(calc(var(--fx, 50%) * -1), calc(var(--fy, 50%) * -1)); display: inline-flex; align-items: center; justify-content: center; max-width: calc(100% - 24px); padding: 14px 28px; font-size: var(--ssh-btn, 12px); line-height: 1; letter-spacing: var(--letter-spacing-xs, -0.02em); text-transform: none; text-decoration: none; white-space: nowrap; border-radius: 0; transition: background .2s ease, color .2s ease, opacity .2s ease; }
+  html[dir="rtl"] .ssh__fab { transform: translate(var(--fx, 50%), calc(var(--fy, 50%) * -1)); }
+  .ssh__fab--solid { background: var(--ss-sand); color: var(--ss-charcoal); border: 1px solid var(--ss-sand); }
+  .ssh__slide--charcoal .ssh__fab--solid { background: var(--ss-charcoal); color: var(--ss-sand); border-color: var(--ss-charcoal); }
+  .ssh__fab--outline { background: transparent; color: inherit; border: 1px solid currentColor; }
+  .ssh__fab:hover { opacity: .8; }
+  html[dir="rtl"] .ssh * { letter-spacing: 0 !important; }
+
+  @media (max-width: 749px) {
+    /* On phones the buttons sit in a slim bar under the banner, not over it */
+    .ssh { display: flex; flex-wrap: wrap; align-items: center; }
+    .ssh__viewport { width: 100%; flex: 0 0 100%; }
+    .ssh__arrows, .ssh__controls { position: static; top: auto; inset-inline: auto; order: 2; padding: 10px 0; }
+    .ssh__arrows { padding-inline-start: 16px; }
+    .ssh__controls { margin-inline-start: auto; padding-inline-end: 16px; }
+    .ssh__ctl { background: transparent; border: 1px solid var(--ss-driftwood, #C4BDB4); -webkit-backdrop-filter: none; backdrop-filter: none; color: #2B2B2B; }
+    .ssh__ctl:hover { background: rgba(196, 189, 180, 0.3); }
+    .ssh__cta { font-size: var(--ssh-btn-m, 10px); }
+    .ssh__fab { inset-inline-start: var(--fxm, 50%); top: var(--fym, 80%); transform: translate(calc(var(--fxm, 50%) * -1), calc(var(--fym, 80%) * -1)); font-size: var(--ssh-btn-m, 11px); padding: 12px 22px; }
+    html[dir="rtl"] .ssh__fab { transform: translate(var(--fxm, 50%), calc(var(--fym, 80%) * -1)); }
+    .ssh__video--desktop { display: none; }
+    .ssh__video--mobile { display: block; }
+    .ssh__img, .ssh__video { max-height: 100svh; }
+    .ssh__heading { font-size: clamp(28px, 8vw, 40px); }
+    .ssh__body { padding: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ssh__viewport { scroll-behavior: auto; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (root.__sshInit) return;
+      root.__sshInit = true;
+      var vp = root.querySelector('.ssh__viewport');
+      var slides = [].slice.call(root.querySelectorAll('[data-ssh-slide]'));
+      var autoplay = root.getAttribute('data-autoplay') === 'true';
+      var advanceOnEnd = root.getAttribute('data-advance-on-end') === 'true';
+      var interval = parseInt(root.getAttribute('data-interval'), 10) || 6000;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var phone = window.matchMedia('(max-width: 749px)');
+      var muted = true;
+      var current = 0, timer = null, userPaused = false, hoverPaused = false, visible = true;
+      if (reduce) autoplay = false;
+
+      // The hero is as tall as the slide in view
+      function fit() { var h = slides[current] && slides[current].offsetHeight; if (h && Math.abs(h - (parseFloat(vp.style.height) || 0)) > 1) vp.style.height = h + 'px'; }
+      slides.forEach(function (s) {
+        s.querySelectorAll('img').forEach(function (im) { if (!im.complete) im.addEventListener('load', fit); });
+        s.querySelectorAll('video').forEach(function (v) { v.addEventListener('loadedmetadata', fit); });
+      });
+      window.addEventListener('resize', fit, { passive: true });
+
+      function rtl() { return getComputedStyle(vp).direction === 'rtl'; }
+      function activeVideo(slide) { return slide.querySelector(phone.matches ? '.ssh__video--mobile' : '.ssh__video--desktop') || slide.querySelector('video'); }
+
+      function goTo(i, instant) {
+        i = (i + slides.length) % slides.length;
+        vp.scrollTo({ left: rtl() ? -(i * vp.clientWidth) : i * vp.clientWidth, behavior: instant ? 'auto' : 'smooth' });
+      }
+
+      function stopTimer() { clearTimeout(timer); timer = null; root.classList.remove('is-timing'); }
+      function canRun() { return autoplay && !userPaused && !hoverPaused && visible && slides.length > 1; }
+
+      function startTimer() {
+        stopTimer();
+        if (!canRun()) return;
+        var slide = slides[current];
+        var v = slide.getAttribute('data-has-video') === 'true' ? activeVideo(slide) : null;
+        // A video slide plays to its end (when asked); everything else waits the set time
+        if (v && advanceOnEnd && isFinite(v.duration) && v.duration > 0) {
+                    v.loop = false;
+          v.onended = function () { v.onended = null; v.loop = true; if (canRun()) goTo(current + 1); };
+          return;
+        }
+        if (v && advanceOnEnd && (!isFinite(v.duration) || !v.duration)) {
+          v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); startTimer(); });
+          v.load();
+          return;
+        }
+        timer = setTimeout(function () { goTo(current + 1); }, interval);
+      }
+
+      function playActive() {
+        slides.forEach(function (s, idx) {
+          var vids = s.querySelectorAll('video');
+          vids.forEach(function (v) {
+            if (idx === current && v === activeVideo(s) && !reduce && !userPaused) {
+              v.muted = muted;
+              v.preload = 'auto';
+              var p = v.play(); if (p && p.catch) p.catch(function () {});
+            } else {
+              v.pause();
+              if (idx !== current) { try { v.currentTime = 0; } catch (e) {} }
+            }
+          });
+        });
+      }
+
+      function setCurrent(i) {
+        if (i === current && root.__ready) return;
+        current = i;
+        root.__ready = true;
+        slides.forEach(function (s, idx) { s.setAttribute('aria-hidden', idx === current ? 'false' : 'true'); });
+        // warm up the next video
+        var nxt = slides[(current + 1) % slides.length];
+        var nv = nxt && nxt.querySelector('video'); if (nv && nv.preload === 'none') nv.preload = 'metadata';
+        fit();
+        syncControls();
+        playActive();
+        startTimer();
+      }
+
+      // Update only once the swipe has settled on a slide, so the browser's own snap scrolling is never fought mid-swipe
+      var settle = null;
+      function onSettled() {
+        var i = Math.round(Math.abs(vp.scrollLeft) / (vp.clientWidth || 1));
+        i = Math.max(0, Math.min(slides.length - 1, i));
+        if (i !== current) setCurrent(i);
+      }
+      vp.addEventListener('scroll', function () {
+        clearTimeout(settle);
+        settle = setTimeout(onSettled, 120);
+      }, { passive: true });
+      if ('onscrollend' in window) vp.addEventListener('scrollend', function () { clearTimeout(settle); onSettled(); });
+
+      vp.addEventListener('keydown', function (e) {
+        var step = rtl() ? -1 : 1;
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + step); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - step); }
+      });
+
+      var prevBtn = root.querySelector('[data-ssh-prev]'), nextBtn = root.querySelector('[data-ssh-next]');
+      if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
+      var playBtn = root.querySelector('[data-ssh-play]');
+      var soundBtn = root.querySelector('[data-ssh-sound]');
+      if (playBtn) playBtn.addEventListener('click', function () {
+        userPaused = !userPaused;
+        playBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+        playBtn.setAttribute('aria-label', userPaused ? 'Play' : 'Pause');
+        root.classList.toggle('is-paused', userPaused);
+        if (userPaused) { stopTimer(); slides.forEach(function (s) { s.querySelectorAll('video').forEach(function (v) { v.pause(); }); }); }
+        else { playActive(); startTimer(); }
+      });
+      if (soundBtn) soundBtn.addEventListener('click', function () {
+        muted = !muted;
+        soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+        soundBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+        root.classList.toggle('is-unmuted', !muted);
+        slides.forEach(function (s) { s.querySelectorAll('video').forEach(function (v) { v.muted = muted; }); });
+        playActive();
+      });
+      // The sound button only shows on a slide that has a video
+      function syncControls() {
+        if (soundBtn) soundBtn.hidden = slides[current].getAttribute('data-has-video') !== 'true';
+        // On desktop, when the header sits over the hero, drop the buttons below it
+        var hdr = document.querySelector('.header-wrapper--sticky');
+        var below = hdr && root.getBoundingClientRect().top < (hdr.getBoundingClientRect().bottom || 0);
+        root.style.setProperty('--ssh-top', below ? ((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 90) + 14) + 'px' : '16px');
+      }
+      window.addEventListener('resize', syncControls, { passive: true });
+
+      root.addEventListener('mouseenter', function () { hoverPaused = true; stopTimer(); });
+      root.addEventListener('mouseleave', function () { hoverPaused = false; startTimer(); });
+      root.addEventListener('touchstart', function () { stopTimer(); }, { passive: true });
+      root.addEventListener('touchend', function () { setTimeout(startTimer, 1500); }, { passive: true });
+
+      // Do not run (or play videos) while the hero is off screen
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+          if (visible) { playActive(); startTimer(); } else { stopTimer(); slides.forEach(function (s) { s.querySelectorAll('video').forEach(function (v) { v.pause(); }); }); }
+        }, { threshold: 0.25 }).observe(root);
+      }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stopTimer(); else startTimer(); });
+      phone.addEventListener && phone.addEventListener('change', function () { playActive(); });
+
+      setCurrent(0);
+    }
+    function boot() { document.querySelectorAll('[data-ssh]').forEach(init); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+    document.addEventListener('shopify:block:select', function (e) {
+      var slide = e.target && e.target.closest && e.target.closest('[data-ssh-slide]');
+      var root = slide && slide.closest('[data-ssh]');
+      if (!root) return;
+      var vp = root.querySelector('.ssh__viewport');
+      var idx = [].indexOf.call(root.querySelectorAll('[data-ssh-slide]'), slide);
+      vp.scrollTo({ left: idx * vp.clientWidth * (getComputedStyle(vp).direction === 'rtl' ? -1 : 1), behavior: 'auto' });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Hero slider",
+  "tag": "div",
+  "class": "index-section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Playback" },
+    { "type": "checkbox", "id": "autoplay", "label": "Move to the next slide automatically", "default": true },
+    { "type": "range", "id": "interval", "min": 3, "max": 12, "step": 1, "unit": "s", "label": "Time on each image slide", "default": 6 },
+    { "type": "range", "id": "button_size", "min": 10, "max": 20, "step": 1, "unit": "px", "label": "Button text size (desktop)", "default": 12 },
+    { "type": "range", "id": "button_size_mobile", "min": 10, "max": 18, "step": 1, "unit": "px", "label": "Button text size (phone)", "default": 11 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show previous / next arrows", "default": true },
+    { "type": "checkbox", "id": "advance_on_end", "label": "Let a video play to its end before moving on", "default": true, "info": "Video slides move on when the video finishes. Keep each video short (5 to 15 seconds)." },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "overlay", "min": 0, "max": 60, "step": 5, "unit": "%", "label": "Dark tint over the media", "default": 20, "info": "Keeps white text readable. Set 0 for none." },
+    { "type": "text", "id": "aria_label", "label": "Accessible name", "default": "Highlights", "info": "Read out by screen readers. Not shown on the page." }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "header", "content": "Media" },
+        { "type": "paragraph", "content": "Add a video, an image, or both. A video is used when one is added; the image is the fallback. Leave the phone version empty to reuse the desktop one." },
+        { "type": "video", "id": "video_desktop", "label": "Video, desktop" },
+        { "type": "video", "id": "video_mobile", "label": "Video, phone", "info": "Upload a portrait (9:16) cut for the best result." },
+        { "type": "image_picker", "id": "image_desktop", "label": "Image, desktop" },
+        { "type": "image_picker", "id": "image_mobile", "label": "Image, phone" },
+        { "type": "header", "content": "Text" },
+        { "type": "text", "id": "label", "label": "Small label" },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "text", "id": "button_label", "label": "Button text" },
+        { "type": "url", "id": "button_link", "label": "Link", "info": "With no button text, the whole slide becomes the link." },
+        { "type": "header", "content": "Floating button" },
+        { "type": "paragraph", "content": "A button you can place anywhere on the slide. 0% is the left / top edge, 50% the middle, 100% the right / bottom edge. Set the desktop and phone positions separately." },
+        { "type": "text", "id": "fab_label", "label": "Button text" },
+        { "type": "url", "id": "fab_link", "label": "Button link" },
+        { "type": "select", "id": "fab_style", "label": "Button style", "options": [ { "value": "solid", "label": "Filled" }, { "value": "outline", "label": "Outline" } ], "default": "solid" },
+        { "type": "range", "id": "fab_x", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Desktop: across", "default": 50 },
+        { "type": "range", "id": "fab_y", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Desktop: down", "default": 85 },
+        { "type": "range", "id": "fab_x_mobile", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Phone: across", "default": 50 },
+        { "type": "range", "id": "fab_y_mobile", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "Phone: down", "default": 85 },
+        { "type": "header", "content": "Text colour" },
+        { "type": "select", "id": "text_colour", "label": "Text colour", "options": [ { "value": "sand", "label": "Sand (light)" }, { "value": "charcoal", "label": "Charcoal (dark)" } ], "default": "sand" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Hero slider",
+      "blocks": [
+        { "type": "slide", "settings": { "heading": "Every move matters" } },
+        { "type": "slide", "settings": { "heading": "New season" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

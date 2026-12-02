@@ -1,0 +1,20 @@
+{% doc %}
+  On the six core colour collections (sand, granite, willow, driftwood, glacier, charcoal),
+  add Shopify's colour filter to the address, e.g. /collections/sand?filter.v.option.color=Sand.
+  With that filter Shopify shows every product in the matching colour's image.
+  Takes `collection` and `template_name` as arguments (render does not see them otherwise).
+  Runs once: it does nothing if a colour filter is already in the address.
+{% enddoc %}
+
+{%- assign core_colour_handles = 'sand,granite,willow,driftwood,glacier,charcoal' | split: ',' -%}
+{%- if template_name == 'collection' and core_colour_handles contains collection.handle -%}
+  <script>
+    (function () {
+      var colour = {{ collection.handle | capitalize | json }};
+      var search = window.location.search || '';
+      if (search.indexOf('filter.v.option.color') !== -1 || search.indexOf('filter.v.option.colour') !== -1) return;
+      var join = search ? search + '&' : '?';
+      window.location.replace(window.location.pathname + join + 'filter.v.option.color=' + encodeURIComponent(colour) + window.location.hash);
+    })();
+  </script>
+{%- endif -%}

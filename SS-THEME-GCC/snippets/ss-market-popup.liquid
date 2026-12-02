@@ -1,0 +1,262 @@
+{% doc %}
+  @description Seissense market selector: header trigger + full-screen sheet with
+  language and country/currency choices. Any element with [data-ss-market-open]
+  (desktop header, mobile menu) opens it.
+  Uses the `localization` form (locale_code + country_code), like the theme's
+  original multi-selectors, but as radio groups so it works without JS.
+{% enddoc %}
+
+{%- liquid
+  assign languages = localization.available_languages
+  assign countries = localization.available_countries
+  assign show_languages = false
+  assign show_countries = false
+  if languages.size > 1
+    assign show_languages = true
+  endif
+  if countries.size > 1
+    assign show_countries = true
+  endif
+-%}
+
+{%- if show_languages or show_countries -%}
+
+<span class="site-nav__link site-nav__link--icon ss-market-trigger">
+  <button
+    type="button"
+    class="ss-market-trigger__btn"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="ss-market-modal"
+    data-ss-market-open
+  >
+    <img
+      class="ss-market-trigger__flag"
+      src="https://flagcdn.com/w40/{{ localization.country.iso_code | downcase }}.png"
+      width="22" height="16" alt="" loading="lazy"
+    >
+    <span class="ss-market-trigger__code" aria-hidden="true">{{ localization.language.iso_code | upcase }}</span>
+    <span class="visually-hidden">{{ localization.country.name }}, {{ localization.language.endonym_name }}. {{ 'ss.market_popup.title' | t }}</span>
+  </button>
+</span>
+
+<div class="ss-modal" id="ss-market-modal" data-ss-market-modal hidden>
+  <div class="ss-modal__scrim" data-ss-market-close></div>
+  <div class="ss-modal__panel" role="dialog" aria-modal="true" aria-labelledby="ss-market-title">
+    <div class="ss-modal__header">
+      <h2 class="ss-modal__title" id="ss-market-title">{{ 'ss.market_popup.title' | t }}</h2>
+      <button type="button" class="ss-modal__close" data-ss-market-close aria-label="{{ 'general.accessibility.close' | t }}">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 3l16 16M19 3L3 19"/></svg>
+      </button>
+    </div>
+
+    <div class="ss-modal__content">
+      <p class="ss-modal__desc">{{ 'ss.market_popup.description' | t }}</p>
+
+      {%- form 'localization', id: 'SSMarketForm' -%}
+        {%- if show_languages -%}
+          <fieldset class="ss-modal__group">
+            <legend class="ss-modal__label">{{ 'ss.market_popup.language' | t }}</legend>
+            <div class="ss-modal__langs">
+              {%- for language in languages -%}
+                <label class="ss-modal__lang">
+                  <input type="radio" name="locale_code" value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} checked{% endif %}>
+                  <span lang="{{ language.iso_code }}">{{ language.endonym_name | capitalize }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+
+        {%- if show_countries -%}
+          <fieldset class="ss-modal__group">
+            <legend class="ss-modal__label">{{ 'ss.market_popup.country' | t }}</legend>
+            <div class="ss-modal__countries">
+              {%- for country in countries -%}
+                <label class="ss-modal__country">
+                  <input type="radio" name="country_code" value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} checked{% endif %}>
+                  <img src="https://flagcdn.com/w40/{{ country.iso_code | downcase }}.png" width="22" height="16" alt="" loading="lazy">
+                  <span class="ss-modal__country-name">{{ country.name }}</span>
+                  <span class="ss-modal__country-currency">{{ country.currency.iso_code }}</span>
+                  <svg class="ss-modal__tick" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.5"/></svg>
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endif -%}
+
+        <button type="submit" class="ss-modal__submit">{{ 'ss.market_popup.save' | t }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{%- endif -%}
+
+{% stylesheet %}
+{% stylesheet %}
+  /* Region and language panel: same drawer as the bag and search (450px, Sand, Granite text, Acumin Regular, -0.02em).
+     All text is Granite; secondary text is Granite at 70%. Light for the title, Regular for everything else. */
+  .ss-modal, .ss-modal * { box-sizing: border-box !important; }
+  .ss-modal .ss-modal__panel, .ss-modal .ss-modal__panel * { text-transform: none; font-family: inherit; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+
+  /* Header trigger (desktop only; mobile uses the row in the menu) */
+  .ss-market-trigger { display: inline-flex; align-items: center; }
+  .ss-market-trigger__btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: none; border: none; cursor: pointer;
+    padding: 6px 4px; color: #2B2B2B; font-family: inherit;
+  }
+  /* Header over the hero image or video: the country code goes white like the menu and icons */
+  .is-light .ss-market-trigger__btn { color: #fff; }
+  .ss-market-trigger__flag { display: block; border-radius: 0; }
+  .ss-market-trigger__code { font-size: 13px; font-weight: 400; letter-spacing: var(--letter-spacing-xs); line-height: 1; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  @media screen and (max-width: 749px) {
+    .ss-market-trigger { display: none !important; }
+  }
+
+  /* Panel */
+  .ss-modal[hidden] { display: none !important; }
+  .ss-modal { position: fixed; inset: 0; z-index: 2147483647; }
+  .ss-modal__scrim { position: absolute; inset: 0; background: rgba(17, 17, 15, 0.5); animation: ssModalFade .25s ease forwards; }
+  .ss-modal__panel {
+    position: absolute; top: 0; bottom: 0; inset-inline-end: 0;
+    width: 450px; max-width: 95%;
+    display: flex; flex-direction: column;
+    background: #F2F0EB; color: #2B2B2B;
+    box-shadow: 0 0 150px rgba(0, 0, 0, 0.1);
+    font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif);
+    overflow-y: auto; overscroll-behavior: contain;
+    animation: ssModalIn .35s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+  html[dir="rtl"] .ss-modal__panel { animation-name: ssModalInRtl; }
+  @keyframes ssModalFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ssModalIn { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes ssModalInRtl { from { transform: translateX(-100%); } to { transform: none; } }
+  @media screen and (max-width: 768px) { .ss-modal__panel { width: 100vw; max-width: 100vw; } }
+  @media (prefers-reduced-motion: reduce) { .ss-modal__panel, .ss-modal__scrim { animation: none; } }
+
+  /* Header row, like "Your bag": Light title, close at the end */
+  .ss-modal__header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; padding: 16px 20px 8px; }
+  .ss-modal__title { margin: 0; font-size: 26px; font-weight: 300; line-height: 1.2; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: #2B2B2B; text-align: start; }
+  .ss-modal__close {
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; margin-inline-end: -8px; padding: 0;
+    background: none; border: 0; border-radius: 0; color: #2B2B2B; cursor: pointer; opacity: .8;
+  }
+  .ss-modal__close:hover, .ss-modal__close:focus-visible { opacity: 1; }
+
+  .ss-modal__content { flex: 1; width: 100%; padding: 8px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .ss-modal__desc { margin: 0 0 24px; font-size: 13px; line-height: 1.5; color: rgba(43, 43, 43, 0.7); text-align: start; }
+
+  .ss-modal__group { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+  .ss-modal__label { display: block; padding: 0; margin: 0 0 12px; font-size: 13px; font-weight: 400; color: rgba(43, 43, 43, 0.7); }
+
+  /* Language: flat options, the chosen one in Charcoal like the bag's selected chips */
+  .ss-modal__langs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ss-modal__lang { flex: 1 1 0; position: relative; cursor: pointer; }
+  .ss-modal__lang input, .ss-modal__country input {
+    position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none;
+  }
+  .ss-modal__lang span {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 14px;
+    border: 1px solid #C4BDB4; border-radius: 0;
+    font-size: 14px; font-weight: 400; background: transparent; color: #2B2B2B;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .ss-modal__lang:hover span { border-color: #2B2B2B; }
+  .ss-modal__lang input:checked + span { background: #11110F; border-color: #11110F; color: #F2F0EB; }
+  .ss-modal__lang input:focus-visible + span,
+  .ss-modal__country input:focus-visible ~ .ss-modal__country-name { outline: 1px solid #2B2B2B; outline-offset: 2px; }
+
+  /* Country: rows, no borders; the chosen one is tinted and ticked */
+  .ss-modal__countries { display: flex; flex-direction: column; gap: 2px; }
+  .ss-modal__country {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    min-height: 46px; padding: 0 12px; margin-inline: -12px; border-radius: 0; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .ss-modal__country:hover { background: rgba(196, 189, 180, 0.25); }
+  .ss-modal__country img { display: block; flex: none; border-radius: 0; }
+  .ss-modal__country-name { flex: 1; font-size: 14px; font-weight: 400; color: #2B2B2B; }
+  .ss-modal__country-currency { font-size: 12px; color: rgba(43, 43, 43, 0.7); }
+  .ss-modal__tick { flex: none; opacity: 0; color: #2B2B2B; }
+  .ss-modal__country:has(input:checked) { background: rgba(196, 189, 180, 0.4); }
+  .ss-modal__country input:checked ~ .ss-modal__tick { opacity: 1; }
+
+  /* Save: like the bag's Checkout button, 15px Regular, no capitals */
+  .ss-modal__submit {
+    display: block; width: 100%; margin-top: 8px; padding: 16px;
+    background: #11110F; color: #F2F0EB; border: 0; border-radius: 0;
+    font-family: inherit; font-size: 15px; font-weight: 400;
+    cursor: pointer; -webkit-appearance: none; transition: background .15s ease;
+  }
+  .ss-modal__submit:hover, .ss-modal__submit:focus-visible { background: #2B2B2B; }
+
+  html[dir="rtl"] .ss-modal .ss-modal__panel * { letter-spacing: 0 !important; }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var lastTrigger = null;
+
+    function modal() { return document.querySelector('[data-ss-market-modal]'); }
+
+    // Move the sheet to <body> so position:fixed is never trapped by a header ancestor.
+    // Clicks inside it must not bubble to the theme's "click outside closes the drawer"
+    // handler, otherwise opening region settings from the mobile menu would close the menu.
+    function mount() {
+      var m = modal();
+      if (!m) return;
+      if (m.parentElement !== document.body) document.body.appendChild(m);
+      if (m.dataset.ssBound) return;
+      m.dataset.ssBound = '1';
+      m.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (e.target.closest('[data-ss-market-close]')) close();
+      });
+    }
+
+    function open(trigger) {
+      var m = modal();
+      if (!m) return;
+      mount();
+      lastTrigger = trigger;
+      m.hidden = false;
+      document.body.style.overflow = 'hidden';
+      document.querySelectorAll('[data-ss-market-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
+      var first = m.querySelector('.ss-modal__close');
+      if (first) first.focus();
+    }
+
+    function close() {
+      var m = modal();
+      if (!m) return;
+      m.hidden = true;
+      document.body.style.overflow = '';
+      document.querySelectorAll('[data-ss-market-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    // Delegated: triggers anywhere on the page work.
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-ss-market-open]');
+      if (opener) { e.preventDefault(); open(opener); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var m = modal();
+      if (m && !m.hidden && e.key === 'Escape') close();
+    });
+    // Escape on the sheet must not also close the menu drawer underneath.
+    window.addEventListener('keyup', function (e) {
+      var m = modal();
+      if (m && !m.hidden && e.key === 'Escape') e.stopImmediatePropagation();
+    }, true);
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  })();
+{% endjavascript %}

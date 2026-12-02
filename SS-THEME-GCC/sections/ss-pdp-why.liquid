@@ -1,0 +1,80 @@
+{% comment %}
+  SS Why Seissense: H2 left, eyebrow right, four columns with hairline dividers.
+  Copy is fixed by the brand guideline; edit it in the theme editor blocks only when the brand copy changes.
+{% endcomment %}
+
+<section class="ss-why" id="ss-why-{{ section.id }}">
+  <div class="ss-why__head">
+    <h2 class="ss-why__h2">{{ section.settings.heading }}</h2>
+    {%- if section.settings.eyebrow != blank -%}<p class="ss-why__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+  </div>
+  <ol class="ss-why__grid">
+    {%- for block in section.blocks -%}
+      <li class="ss-why__col" {{ block.shopify_attributes }}>
+        <p class="ss-why__index">{{ forloop.index | prepend: '0' }}</p>
+        <h3 class="ss-why__h3">{{ block.settings.title }}</h3>
+        <p class="ss-why__text">{{ block.settings.text }}</p>
+      </li>
+    {%- endfor -%}
+  </ol>
+</section>
+
+{% stylesheet %}
+  .ss-why {
+    --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-driftwood: #C4BDB4;
+    box-sizing: border-box; max-width: 1360px; margin: 0 auto;
+    padding: 72px clamp(16px, 4vw, 48px);
+    background: var(--ss-sand); color: var(--ss-granite);
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400; letter-spacing: 0;
+  }
+  .ss-why *, .ss-why *::before, .ss-why *::after { box-sizing: border-box; }
+  .ss-why__head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+  .ss-why__h2 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; }
+  .ss-why__eyebrow { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ss-why__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ss-driftwood); }
+  .ss-why__col { padding: 24px 24px 32px; border-inline-start: 1px solid var(--ss-driftwood); border-bottom: 1px solid var(--ss-driftwood); }
+  .ss-why__col:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+  .ss-why__index { margin: 0 0 28px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ss-why__h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 400; }
+  .ss-why__text { margin: 0; font-size: 14px; line-height: 1.55; }
+  @media (min-width: 900px) {
+    .ss-why__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ss-why__col { border-bottom: 0; }
+    .ss-why__col:nth-child(odd) { border-inline-start: 1px solid var(--ss-driftwood); padding-inline-start: 24px; }
+    .ss-why__col:first-child { border-inline-start: 0; padding-inline-start: 0; }
+  }
+  html[dir="rtl"] .ss-why, html[dir="rtl"] .ss-why * { letter-spacing: 0 !important; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "SS Why Seissense",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why Seissense" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Every Move Matters" }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Point",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "PFAS Free" },
+        { "type": "text", "id": "text", "label": "Description", "default": "No forever chemicals. In any piece. Ever." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "SS Why Seissense",
+      "blocks": [
+        { "type": "point", "settings": { "title": "PFAS Free", "text": "No forever chemicals. In any piece. Ever." } },
+        { "type": "point", "settings": { "title": "OEKO-TEX Certified", "text": "Independently tested. Safe for your skin." } },
+        { "type": "point", "settings": { "title": "Recycled Materials", "text": "Fishing nets. Plastic bottles. Built to perform." } },
+        { "type": "point", "settings": { "title": "FUZE Technology", "text": "Antimicrobial protection. Lasts a lifetime." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

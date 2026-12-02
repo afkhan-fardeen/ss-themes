@@ -1,0 +1,251 @@
+{% comment %}
+  Product Buy Buttons
+  Handles:
+  - Add to cart
+  - Buy Now (direct checkout)
+  - Gift card recipient form
+{% endcomment %}
+
+{%- if product != blank -%}
+
+{%- liquid
+  assign show_dynamic_checkout = false
+  if block.settings.show_dynamic_checkout
+    assign show_dynamic_checkout = true
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+
+  assign product_preorder = false
+  if product.metafields.theme.preorder.value
+    assign product_preorder = true
+  endif
+-%}
+
+<product-form
+  class="product-form"
+  data-section-id="{{ section.id }}"
+>
+
+{%- form 'product',
+  product,
+  id: product_form_id,
+  class: 'form',
+  novalidate: 'novalidate',
+  data-type: 'add-to-cart-form'
+-%}
+
+<input
+  type="hidden"
+  name="id"
+  value="{{ product.selected_or_first_available_variant.id }}"
+  class="product-variant-id"
+>
+
+{% comment %}
+------------------------------------------------
+Gift Card Recipient Form
+------------------------------------------------
+{% endcomment %}
+
+{% if product.gift_card? %}
+  {% render 'gift-card-recipient-form',
+    product: product,
+    form: form,
+    section: section
+  %}
+{% endif %}
+
+<div
+  class="product-form__buttons"
+  data-display-quantity="{{ block.settings.show_quantity }}"
+  data-display-layout="{{ block.settings.layout }}"
+  data-display-dynamics="{{ show_dynamic_checkout }}"
+>
+
+{% comment %}
+----------------------------
+Add to Cart Button
+----------------------------
+{% endcomment %}
+
+<button
+  id="ProductSubmitButton-{{ section.id }}"
+  type="submit"
+  name="add"
+  class="product-form__submit button button--filled uppercase button--full"
+  style="font-weight: 600;"
+  {% if product.selected_or_first_available_variant.available == false %}
+    disabled
+  {% endif %}
+>
+  <span>
+    {% if product_preorder %}
+      {{ 'product.preorder' | t }}
+    {% elsif product.selected_or_first_available_variant.available == false %}
+      {{ 'product.sold_out' | t }}
+    {% else %}
+      {{ 'theme.actions.add_to_cart' | t }}
+    {% endif %}
+  </span>
+  <div class="loading__spinner hidden">
+    {% render 'loading-spinner' %}
+  </div>
+</button>
+
+{% comment %}
+----------------------------
+Buy Now Button
+(Keeps cart, adds variant, goes to checkout)
+----------------------------
+{% endcomment %}
+
+{% unless product_preorder or product.selected_or_first_available_variant.available == false %}
+  <button
+    type="button"
+    id="BuyNowButton-{{ section.id }}"
+    class="product-form__submit button button--outline uppercase button--full"
+    style="background-color: #908862; color: #ffffff; border-color: #908862; font-weight: 600; transition: opacity 0.15s ease;"
+    {% if product.selected_or_first_available_variant.available == false %}
+      disabled
+    {% endif %}
+  >
+    <span id="BuyNowLabel-{{ section.id }}">Buy Now</span>
+    <span
+      id="BuyNowSpinner-{{ section.id }}"
+      style="display: none; align-items: center; justify-content: center;"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style="animation: buynow-spin 0.6s linear infinite;"
+      >
+        <circle cx="8" cy="8" r="6" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+        <path d="M8 2A6 6 0 0 1 14 8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
+  </button>
+{% endunless %}
+
+</div>
+
+<style>
+  @keyframes buynow-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+<div class="product-form__error-message-wrapper" role="alert" hidden>
+  <span class="product-form__error-icon">
+    {% render 'icon', icon_name: 'theme-warning' %}
+  </span>
+  <span class="product-form__error-message"></span>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const buyNowBtn = document.getElementById('BuyNowButton-{{ section.id }}');
+  const buyNowLabel = document.getElementById('BuyNowLabel-{{ section.id }}');
+  const buyNowSpinner = document.getElementById('BuyNowSpinner-{{ section.id }}');
+
+  if (!buyNowBtn) return;
+
+  function resetBuyNow() {
+    buyNowBtn.disabled = false;
+    buyNowBtn.style.opacity = '1';
+    buyNowLabel.style.display = 'inline';
+    buyNowSpinner.style.display = 'none';
+  }
+
+  // Resets state when user navigates back via bfcache
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      resetBuyNow();
+    }
+  });
+
+  buyNowBtn.addEventListener('click', async function () {
+
+    try {
+
+      buyNowBtn.disabled = true;
+      buyNowBtn.style.opacity = '0.75';
+      buyNowLabel.style.display = 'none';
+      buyNowSpinner.style.display = 'inline-flex';
+
+      const variantInput = document.querySelector(
+        '#{{ product_form_id }} .product-variant-id'
+      );
+
+      if (!variantInput) {
+        console.error('Variant input not found');
+        resetBuyNow();
+        return;
+      }
+
+      const variantId = variantInput.value;
+
+      const quantityInput = document.querySelector(
+        '#{{ product_form_id }} input[name="quantity"]'
+      );
+
+      const quantity = quantityInput
+        ? parseInt(quantityInput.value, 10) || 1
+        : 1;
+
+      const response = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          id: variantId,
+          quantity: quantity
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to add product');
+      }
+
+      window.location.href = '/checkout';
+
+    } catch (error) {
+
+      console.error(error);
+      resetBuyNow();
+      alert('Unable to proceed to checkout. Please try again.');
+
+    }
+
+  });
+
+});
+</script>
+
+{%- endform -%}
+
+</product-form>
+
+{%- else -%}
+
+<div class="product-form">
+  <div class="product-form__buttons form">
+    <button
+      type="submit"
+      name="add"
+      class="product-form__submit button button--full-width button--primary"
+      disabled
+    >
+      {{ 'product.sold_out' | t }}
+    </button>
+  </div>
+</div>
+
+{%- endif -%}

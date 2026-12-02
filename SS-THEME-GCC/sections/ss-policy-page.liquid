@@ -1,0 +1,415 @@
+{%- liquid
+  assign hero_title = section.settings.title
+  if hero_title == blank
+    assign hero_title = page.title
+  endif
+
+  assign nav_count = 0
+  for block in section.blocks
+    if block.type == 'heading' and block.settings.show_in_nav
+      assign nav_count = nav_count | plus: 1
+    endif
+  endfor
+
+  assign show_nav = false
+  if section.settings.show_nav and nav_count > 1
+    assign show_nav = true
+  endif
+
+  assign open_group = ''
+  assign heading_count = 0
+-%}
+
+<div
+  class="ssp ssp--{{ section.settings.hero_style }}"
+  data-ssp
+  style="--ssp-offset: {{ section.settings.sticky_offset }}px;">
+
+  <header class="ssp-hero">
+    <div class="ssp-hero__inner">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="ssp-hero__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      <h1 class="ssp-hero__title">{{ hero_title }}</h1>
+      {%- if section.settings.description != blank -%}
+        <p class="ssp-hero__desc">{{ section.settings.description }}</p>
+      {%- endif -%}
+    </div>
+  </header>
+
+  <div class="ssp-body{% unless show_nav %} ssp-body--no-nav{% endunless %}">
+    {%- if show_nav -%}
+      <nav class="ssp-nav" aria-label="{%- if section.settings.nav_label != blank -%}{{ section.settings.nav_label | escape }}{%- else -%}{%- render 'ss-t', key: 'ss.policy.on_this_page', fallback: 'On this page' -%}{%- endif -%}">
+        <p class="ssp-nav__label">
+          {%- if section.settings.nav_label != blank -%}{{ section.settings.nav_label }}{%- else -%}{%- render 'ss-t', key: 'ss.policy.on_this_page', fallback: 'On this page' -%}{%- endif -%}
+        </p>
+        <ul class="ssp-nav__list">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'heading' and block.settings.show_in_nav -%}
+              {%- liquid
+                assign nav_anchor = block.settings.anchor | handleize
+                if nav_anchor == blank
+                  assign nav_anchor = block.id
+                endif
+                assign nav_text = block.settings.nav_label
+                if nav_text == blank
+                  assign nav_text = block.settings.eyebrow
+                endif
+                if nav_text == blank
+                  assign nav_text = block.settings.heading
+                endif
+              -%}
+              <li><a class="ssp-nav__item" href="#{{ nav_anchor }}" data-ssp-link="{{ nav_anchor }}">{{ nav_text }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="ssp-content">
+      {%- for block in section.blocks -%}
+
+        {%- comment -%} Close a run of grouped blocks (cards, steps, list, faq) when the type changes {%- endcomment -%}
+        {%- if open_group != '' and open_group != block.type -%}
+          {%- case open_group -%}
+            {%- when 'highlight' -%}</div>
+            {%- when 'step' -%}</ol>
+            {%- when 'list_item' -%}</ul>
+            {%- when 'faq' -%}</div>
+          {%- endcase -%}
+          {%- assign open_group = '' -%}
+        {%- endif -%}
+
+        {%- case block.type -%}
+
+          {%- when 'heading' -%}
+            {%- liquid
+              assign h_anchor = block.settings.anchor | handleize
+              if h_anchor == blank
+                assign h_anchor = block.id
+              endif
+              assign heading_count = heading_count | plus: 1
+            -%}
+            {%- if heading_count > 1 -%}<hr class="ssp-divider">{%- endif -%}
+            <div class="ssp-section" id="{{ h_anchor }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.eyebrow != blank -%}<p class="ssp-eyebrow">{{ block.settings.eyebrow }}</p>{%- endif -%}
+              {%- if block.settings.heading != blank -%}<h2 class="ssp-h2">{{ block.settings.heading }}</h2>{%- endif -%}
+              {%- if block.settings.intro != blank -%}<div class="ssp-text">{{ block.settings.intro }}</div>{%- endif -%}
+            </div>
+
+          {%- when 'text' -%}
+            <div class="ssp-text" {{ block.shopify_attributes }}>{{ block.settings.body }}</div>
+
+          {%- when 'highlight' -%}
+            {%- if open_group != 'highlight' -%}<div class="ssp-cards">{%- assign open_group = 'highlight' -%}{%- endif -%}
+            <div class="ssp-card" {{ block.shopify_attributes }}>
+              {%- if block.settings.label != blank -%}<p class="ssp-card__label">{{ block.settings.label }}</p>{%- endif -%}
+              {%- if block.settings.value != blank -%}<p class="ssp-card__value">{{ block.settings.value }}</p>{%- endif -%}
+              {%- if block.settings.sub != blank -%}<p class="ssp-card__sub">{{ block.settings.sub }}</p>{%- endif -%}
+            </div>
+
+          {%- when 'notice' -%}
+            <div class="ssp-notice" role="note" {{ block.shopify_attributes }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <div class="ssp-notice__text">{{ block.settings.text }}</div>
+            </div>
+
+          {%- when 'step' -%}
+            {%- if open_group != 'step' -%}<ol class="ssp-steps">{%- assign open_group = 'step' -%}{%- endif -%}
+            <li class="ssp-step" {{ block.shopify_attributes }}><div class="ssp-step__text">{{ block.settings.text }}</div></li>
+
+          {%- when 'list_item' -%}
+            {%- if open_group != 'list_item' -%}<ul class="ssp-list">{%- assign open_group = 'list_item' -%}{%- endif -%}
+            <li class="ssp-list__item" {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+
+          {%- when 'faq' -%}
+            {%- if open_group != 'faq' -%}<div class="ssp-faq">{%- assign open_group = 'faq' -%}{%- endif -%}
+            <div class="ssp-faq__item" {{ block.shopify_attributes }}>
+              <p class="ssp-faq__q">{{ block.settings.question }}</p>
+              <div class="ssp-faq__a">{{ block.settings.answer }}</div>
+            </div>
+
+          {%- when 'button' -%}
+            {%- if block.settings.link != blank and block.settings.label != blank -%}
+              <p class="ssp-cta-wrap" {{ block.shopify_attributes }}><a class="ssp-cta" href="{{ block.settings.link }}">{{ block.settings.label }}</a></p>
+            {%- endif -%}
+
+        {%- endcase -%}
+      {%- endfor -%}
+
+      {%- case open_group -%}
+        {%- when 'highlight' -%}</div>
+        {%- when 'step' -%}</ol>
+        {%- when 'list_item' -%}</ul>
+        {%- when 'faq' -%}</div>
+      {%- endcase -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .ssp {
+    --ssp-sand: #F2F0EB;
+    --ssp-granite: #2B2B2B;
+    --ssp-willow: #87846D;
+    --ssp-driftwood: #C4BDB4;
+    --ssp-charcoal: #11110F;
+    --ssp-line: #E4E0D8;
+    --ssp-body: #4a4a47;
+    --ssp-muted: #6b6b66;
+    font-family: var(--ss-font, 'Acumin Pro'), Helvetica, Arial, sans-serif;
+    color: var(--ssp-granite);
+    margin: 0;
+  }
+  .ssp *, .ssp *::before, .ssp *::after { box-sizing: border-box; }
+  .ssp p { margin: 0; }
+
+  /* Hero */
+  .ssp-hero { padding: 64px 0; background: var(--ssp-sand); color: var(--ssp-granite); }
+  .ssp--willow .ssp-hero { background: var(--ssp-willow); color: var(--ssp-sand); }
+  .ssp--charcoal .ssp-hero { background: var(--ssp-charcoal); color: var(--ssp-sand); }
+  .ssp-hero__inner { max-width: 1480px; margin: 0 auto; padding: 0 40px; }
+  .ssp-hero__eyebrow { margin-bottom: 10px; font-size: 13px; letter-spacing: var(--letter-spacing-xs, -0.02em); opacity: .8; }
+  .ssp-hero__title { margin: 0 0 12px; font-size: clamp(32px, 4.4vw, 48px); font-weight: 300; line-height: 1.08; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: inherit; text-transform: none; }
+  .ssp-hero__desc { max-width: 560px; font-size: 15px; line-height: 1.65; letter-spacing: var(--letter-spacing-xs, -0.02em); opacity: .85; }
+
+  /* Layout */
+  .ssp-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1480px; margin: 0 auto; background: #fff; }
+  .ssp-body--no-nav { grid-template-columns: minmax(0, 1fr); }
+  .ssp-body--no-nav .ssp-content { max-width: 860px; margin: 0 auto; }
+
+  .ssp-nav { position: sticky; top: var(--ssp-offset, 100px); align-self: start; padding: 48px 24px 48px 40px; }
+  .ssp-nav__label { margin-bottom: 14px; font-size: 13px; color: var(--ssp-muted); letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssp-nav__list { list-style: none; margin: 0; padding: 0; }
+  .ssp-nav__item { display: block; padding: 8px 0; font-size: 14px; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-muted); text-decoration: none; transition: color .15s; }
+  .ssp-nav__item:hover, .ssp-nav__item.is-active { color: var(--ssp-charcoal); }
+  .ssp-nav__item:focus-visible { outline: 1px solid var(--ssp-charcoal); outline-offset: 3px; }
+
+  .ssp-content { padding: 48px 64px 88px 56px; min-width: 0; }
+  .ssp-section { scroll-margin-top: calc(var(--ssp-offset, 100px) + 8px); }
+  .ssp-divider { border: 0; border-top: 1px solid var(--ssp-line); margin: 36px 0; }
+
+  /* Type */
+  .ssp-eyebrow { margin-bottom: 8px; font-size: 13px; color: var(--ssp-willow); letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssp-h2 { margin: 0 0 12px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 300; line-height: 1.2; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: var(--ssp-charcoal); text-transform: none; }
+  .ssp-text, .ssp-text p, .ssp-text li { font-size: 15px; line-height: 1.75; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-body); }
+  .ssp-text { margin-bottom: 14px; }
+  .ssp-text p + p { margin-top: 10px; }
+  .ssp-text ul, .ssp-text ol { margin: 0 0 10px; padding-inline-start: 20px; }
+  .ssp-text strong, .ssp-notice strong, .ssp-step strong, .ssp-faq__a strong { font-weight: 400; color: var(--ssp-charcoal); text-decoration: underline; text-decoration-color: var(--ssp-driftwood); text-underline-offset: 3px; }
+  .ssp a:not(.ssp-cta):not(.ssp-nav__item) { color: var(--ssp-charcoal); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Highlight cards */
+  .ssp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 18px 0 16px; }
+  .ssp-card { padding: 20px; background: var(--ssp-sand); }
+  .ssp-card__label { margin-bottom: 10px; font-size: 13px; color: var(--ssp-muted); letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssp-card__value { margin-bottom: 6px; font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: var(--ssp-charcoal); }
+  .ssp-card__sub { font-size: 13px; color: var(--ssp-body); letter-spacing: var(--letter-spacing-xs, -0.02em); }
+
+  /* Notice */
+  .ssp-notice { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; padding: 16px 18px; background: var(--ssp-sand); color: var(--ssp-charcoal); }
+  .ssp-notice svg { flex: 0 0 auto; margin-top: 3px; color: var(--ssp-willow); }
+  .ssp-notice__text, .ssp-notice__text p { font-size: 14px; line-height: 1.65; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-charcoal); }
+
+  /* Steps */
+  .ssp-steps { counter-reset: ssp-step; list-style: none; margin: 18px 0 0; padding: 0; }
+  .ssp-step { counter-increment: ssp-step; display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-top: 1px solid var(--ssp-line); }
+  .ssp-step:last-child { border-bottom: 1px solid var(--ssp-line); }
+  .ssp-step::before { content: counter(ssp-step); flex: 0 0 26px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--ssp-charcoal); color: var(--ssp-sand); font-size: 12px; margin-top: 1px; }
+  .ssp-step__text, .ssp-step__text p { font-size: 15px; line-height: 1.6; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-body); padding-top: 2px; }
+
+  /* List */
+  .ssp-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ssp-list__item { padding: 12px 14px; background: var(--ssp-sand); font-size: 14px; line-height: 1.4; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-body); }
+  .ssp-list__item::before { content: "\2014"; margin-inline-end: 8px; color: var(--ssp-willow); }
+
+  /* FAQ */
+  .ssp-faq { margin-top: 14px; border-top: 1px solid var(--ssp-line); }
+  .ssp-faq__item { padding: 16px 0; border-bottom: 1px solid var(--ssp-line); }
+  .ssp-faq__q { margin-bottom: 6px; font-size: 15px; line-height: 1.4; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-charcoal); }
+  .ssp-faq__a, .ssp-faq__a p { font-size: 14px; line-height: 1.75; letter-spacing: var(--letter-spacing-xs, -0.02em); color: var(--ssp-body); }
+
+  /* Button */
+  .ssp a.ssp-cta, .ssp a.ssp-cta:link, .ssp a.ssp-cta:visited {
+    display: inline-block; margin-top: 22px; padding: 14px 28px; border-radius: 0;
+    background: var(--ssp-charcoal); color: var(--ssp-sand); text-decoration: none;
+    font-size: 14px; letter-spacing: var(--letter-spacing-xs, -0.02em); transition: background .2s;
+  }
+  .ssp a.ssp-cta:hover, .ssp a.ssp-cta:focus-visible { background: var(--ssp-willow); color: #fff; }
+
+  /* Arabic */
+  html[dir="rtl"] .ssp * { letter-spacing: 0 !important; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .ssp-hero { padding: 44px 0; }
+    .ssp-hero__inner { padding: 0 20px; }
+    .ssp-body { grid-template-columns: minmax(0, 1fr); }
+    .ssp-nav { position: sticky; top: var(--ssp-offset, 60px); z-index: 2; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--ssp-line); }
+    .ssp-nav__label { display: none; }
+    .ssp-nav__list { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+    .ssp-nav__list::-webkit-scrollbar { display: none; }
+    .ssp-nav__item { padding: 16px 0; white-space: nowrap; }
+    .ssp-content { padding: 32px 20px 64px; }
+    .ssp-list { grid-template-columns: minmax(0, 1fr); }
+    .ssp-section { scroll-margin-top: calc(var(--ssp-offset, 60px) + 56px); }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (root.__sspInit) return;
+      root.__sspInit = true;
+      var links = root.querySelectorAll('[data-ssp-link]');
+      if (!links.length) return;
+      var map = {};
+      links.forEach(function (a) { map[a.getAttribute('data-ssp-link')] = a; });
+      function setActive(id) {
+        links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-ssp-link') === id); });
+        var a = map[id];
+        var list = a && a.closest('.ssp-nav__list');
+        if (a && list && list.scrollWidth > list.clientWidth) {
+          list.scrollTo({ left: a.offsetLeft - 20, behavior: 'smooth' });
+        }
+      }
+      links.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var t = document.getElementById(a.getAttribute('data-ssp-link'));
+          if (!t) return;
+          e.preventDefault();
+          t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+          if (history.replaceState) history.replaceState(null, '', '#' + t.id);
+          setActive(t.id);
+        });
+      });
+      var ids = Object.keys(map);
+      var targets = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      if (!targets.length) return;
+      setActive(targets[0].id);
+      if (!('IntersectionObserver' in window)) return;
+      var visible = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+        for (var i = 0; i < targets.length; i++) {
+          if (visible[targets[i].id]) { setActive(targets[i].id); return; }
+        }
+      }, { rootMargin: '-120px 0px -60% 0px' });
+      targets.forEach(function (t) { io.observe(t); });
+    }
+    function boot() { document.querySelectorAll('[data-ssp]').forEach(init); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Policy page",
+  "tag": "section",
+  "class": "ss-policy-section",
+  "settings": [
+    { "type": "header", "content": "Hero" },
+    { "type": "text", "id": "eyebrow", "label": "Small text above the title", "default": "Seissense Care" },
+    { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the page title." },
+    { "type": "textarea", "id": "description", "label": "Description" },
+    {
+      "type": "select",
+      "id": "hero_style",
+      "label": "Hero colour",
+      "options": [
+        { "value": "sand", "label": "Sand" },
+        { "value": "willow", "label": "Willow" },
+        { "value": "charcoal", "label": "Charcoal" }
+      ],
+      "default": "sand"
+    },
+    { "type": "header", "content": "Side navigation" },
+    { "type": "checkbox", "id": "show_nav", "label": "Show \"On this page\" navigation", "default": true, "info": "Built from the Heading blocks that have \"Show in navigation\" on. Hidden when there are fewer than 2." },
+    { "type": "text", "id": "nav_label", "label": "Navigation label", "info": "Leave empty for the translated default." },
+    { "type": "range", "id": "sticky_offset", "min": 0, "max": 200, "step": 4, "unit": "px", "label": "Sticky offset", "default": 100, "info": "Space kept clear under the sticky header when the navigation sticks and when jumping to a section." }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading (new section)",
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Small text", "default": "Overview" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Heading" },
+        { "type": "richtext", "id": "intro", "label": "Intro text" },
+        { "type": "checkbox", "id": "show_in_nav", "label": "Show in navigation", "default": true },
+        { "type": "text", "id": "nav_label", "label": "Navigation label", "info": "Leave empty to use the small text." },
+        { "type": "text", "id": "anchor", "label": "Link ID", "info": "Optional, e.g. how-to-return. Lets you link to #how-to-return." }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "body", "label": "Text", "default": "<p>Write your text here.</p>" }
+      ]
+    },
+    {
+      "type": "highlight",
+      "name": "Highlight card",
+      "settings": [
+        { "type": "paragraph", "content": "Highlight cards placed one after another sit side by side." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Return window" },
+        { "type": "text", "id": "value", "label": "Big text", "default": "30 days" },
+        { "type": "text", "id": "sub", "label": "Small text", "default": "from date of delivery" }
+      ]
+    },
+    {
+      "type": "notice",
+      "name": "Notice",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Important note.</p>" }
+      ]
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "paragraph", "content": "Steps placed one after another are numbered automatically." },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Describe this step.</p>" }
+      ]
+    },
+    {
+      "type": "list_item",
+      "name": "List item",
+      "settings": [
+        { "type": "paragraph", "content": "List items placed one after another form one list." },
+        { "type": "text", "id": "text", "label": "Text", "default": "List item" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "paragraph", "content": "Questions placed one after another form one list." },
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer.</p>" }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Contact us" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Policy page",
+      "blocks": [
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "heading" },
+        { "type": "text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

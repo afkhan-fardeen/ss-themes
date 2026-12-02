@@ -1,0 +1,174 @@
+{% comment %}
+Snippet Arguments
+- collection: Liquid 'collection' or 'search' object
+- items: Paginated 'collection.products' or 'search.results' list. Cannot be pulled from the the 'collection' object passed in above
+- enable_sidebar: boolean
+- filter_style: 'sidebar' or 'drawer'
+- enable_sort: boolean
+- enable_collection_count
+- per_row
+- mobile_flush_grid
+- quick_shop_enable
+{% endcomment %}
+
+{% liquid
+  # Passed to each product card so core colour collections can show their colour's image.
+  assign grid_collection = blank
+  if collection.products
+    assign grid_collection = collection
+  endif
+
+  if collection.products
+    assign count = collection.products_count
+    assign count_label = 'collections.general.items_with_count'
+  endif
+
+  if collection.results
+    assign count = collection.results_count
+    assign count_label = 'general.search.result_count'
+  endif
+
+  assign lbl_gv = 'ss.collection.grid_view' | t
+  if lbl_gv contains 'ranslation missing'
+    assign lbl_gv = 'Grid view'
+  endif
+  assign lbl_g1 = 'ss.collection.grid_1' | t
+  if lbl_g1 contains 'ranslation missing'
+    assign lbl_g1 = 'One per row'
+  endif
+  assign lbl_g2 = 'ss.collection.grid_2' | t
+  if lbl_g2 contains 'ranslation missing'
+    assign lbl_g2 = 'Standard grid'
+  endif
+  assign lbl_g3 = 'ss.collection.grid_3' | t
+  if lbl_g3 contains 'ranslation missing'
+    assign lbl_g3 = 'Gallery view'
+  endif
+
+  assign filters = collection.filters
+  assign sort_by = collection.sort_by
+  assign default_sort_by = collection.default_sort_by
+  assign sort_options = collection.sort_options
+  assign current_filter_size = 0
+
+  for filter in filters
+    assign current_filter_size = current_filter_size | plus: filter.active_values.size
+  endfor
+%}
+
+{%- render 'collection-filter-brand' -%}
+
+<div class="collection-grid__wrapper">
+  <div class="collection-filter">
+    <div class="collection-filter__item collection-filter__item--drawer">
+      {%- unless template.suffix == 'core-colour' -%}
+      <div class="grid-view-toggle" role="group" aria-label="{{ lbl_gv }}" data-grid-view-toggle>
+        <button type="button" class="grid-view-toggle__btn grid-view-toggle__btn--large" data-view="large" aria-label="{{ lbl_g1 }}" title="{{ lbl_g1 }}">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="4" y="2" width="12" height="16"/></svg>
+        </button>
+        <button type="button" class="grid-view-toggle__btn" data-view="default" aria-label="{{ lbl_g2 }}" title="{{ lbl_g2 }}">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="2" y="2" width="7" height="7"/><rect x="11" y="2" width="7" height="7"/><rect x="2" y="11" width="7" height="7"/><rect x="11" y="11" width="7" height="7"/></svg>
+        </button>
+        <button type="button" class="grid-view-toggle__btn" data-view="gallery" aria-label="{{ lbl_g3 }}" title="{{ lbl_g3 }}">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><rect x="2" y="2" width="4.6" height="4.6"/><rect x="7.7" y="2" width="4.6" height="4.6"/><rect x="13.4" y="2" width="4.6" height="4.6"/><rect x="2" y="7.7" width="4.6" height="4.6"/><rect x="7.7" y="7.7" width="4.6" height="4.6"/><rect x="13.4" y="7.7" width="4.6" height="4.6"/><rect x="2" y="13.4" width="4.6" height="4.6"/><rect x="7.7" y="13.4" width="4.6" height="4.6"/><rect x="13.4" y="13.4" width="4.6" height="4.6"/></svg>
+        </button>
+      </div>
+      {%- endunless -%}
+
+      <button
+        type="button"
+        class="js-drawer-open-collection-filters btn btn--tertiary{% unless current_filter_size == 0 %} btn--tertiary-active{% endunless %}"
+        aria-controls="FilterDrawer">
+          <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-filter" viewBox="0 0 64 64"><title>icon-filter</title><path d="M48 42h10"/><path d="M48 42a5 5 0 1 1-5-5 5 5 0 0 1 5 5Z"/><path d="M7 42h31"/><path d="M16 22H6"/><path d="M16 22a5 5 0 1 1 5 5 5 5 0 0 1-5-5Z"/><path d="M57 22H26"/></svg>
+          <span class="filter-btn__label">{{ 'collections.filters.title_tags' | t }}</span>
+          {%- if current_filter_size > 0 -%}
+            <span class="filter-btn__count">{{ current_filter_size }}</span>
+          {%- endif -%}
+      </button>
+    </div>
+
+    <div class="collection-filter__item collection-filter__item--count small--hide">
+      {%- if enable_collection_count -%}
+        {{ count_label | t: count: count }}
+      {%- endif -%}
+    </div>
+
+    {%- unless enable_sidebar and filter_style == 'drawer' -%}
+    <div class="collection-filter__item collection-filter__item--sort">
+        <div class="collection-filter__sort-container">
+        {%- assign sort_by = sort_by | default: default_sort_by -%}
+        <label for="SortBy" class="hidden-label">{{ 'collections.sorting.title' | t }}</label>
+        <select name="SortBy" id="SortBy" data-default-sortby="{{ default_sort_by }}">
+          <option value="title-ascending"{% if sort_by == default_sort_by %} selected="selected"{% endif %}>{{ 'collections.sorting.title' | t }}</option>
+          {%- for option in sort_options -%}
+          <option value="{{ option.value }}"{% if option.value == sort_by %} selected="selected"{% endif %}>{{ option.name }}</option>
+          {%- endfor -%}
+        </select>
+        </div>
+    </div>
+    {%- endunless -%}
+  </div>
+
+  <div class="grid grid--uniform{% if mobile_flush_grid %} small--grid--flush{% endif %}"{% unless enable_collection_count %} data-scroll-to{% endunless %}>
+    {%- for item in items -%}
+      {%- if item.object_type == 'product' -%}
+        {%- render 'product-grid-item',
+          product: item,
+          loop_index: forloop.index,
+          collection: grid_collection,
+          per_row: per_row,
+          quick_shop_enable: quick_shop_enable
+        -%}
+      {%- else -%}
+        {%- render 'search-grid-item',
+          item: item,
+          per_row: per_row
+        %}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{%- if enable_sidebar and filter_style != 'drawer' and collection.filters.size > 0 -%}
+{% comment %}
+  Sidebar enabled but not in drawer mode, only show filter button on mobile
+{% endcomment %}
+{% style %}
+@media screen and (min-width: 769px) {
+  .collection-filter__item--drawer {
+    display: none;
+  }
+  .collection-filter__item--count {
+    text-align: left;
+  }
+  html[dir="rtl"] .collection-filter__item--count {
+    text-align: right;
+  }
+}
+{% endstyle %}
+{%- endif -%}
+
+{%- if enable_sidebar == false or collection.filters.size == 0 -%}
+{% comment %}
+    Disable sidebar & filter features
+{% endcomment %}
+{% style %}
+.collection-filter__item--drawer {
+  display: none;
+}
+.collection-filter__item--count {
+  text-align: left;
+}
+html[dir="rtl"] .collection-filter__item--count {
+  text-align: right;
+}
+{% endstyle %}
+{%- endif -%}
+
+{%- unless enable_sort -%}
+{% style %}
+.collection-filter__sort-container {
+  display: none;
+}
+{% endstyle %}
+{%- endunless -%}

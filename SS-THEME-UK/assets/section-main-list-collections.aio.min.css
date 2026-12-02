@@ -1,0 +1,5 @@
+/*
+Generated time: March 28, 2026 14:21
+This file was created by the app developer. Feel free to contact the original developer with any questions. It was minified (compressed) by AVADA. AVADA do NOT own this script.
+*/
+.main-list-collections__grid{display:grid;gap:var(--grid-spacing)}.main-list-collections__actions{margin-block-start:2.8rem}@media screen and (min-width:575px){.main-list-collections__grid{grid-template-columns:repeat(1,1fr)}}@media screen and (min-width:750px){.main-list-collections__grid{grid-template-columns:repeat(4,1fr)}.main-list-collections__actions{margin-block-start:4rem}}

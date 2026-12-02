@@ -1,0 +1,298 @@
+{% schema %}
+{
+  "name": "PDP Info Split",
+  "class": "pdp-info-split-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "certifications_image",
+      "label": "Certifications Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "accordion_title",
+          "label": "Accordion Title",
+          "default": "Material & Care"
+        },
+        {
+          "type": "richtext",
+          "id": "accordion_content",
+          "label": "Accordion Content"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PDP Info Split"
+    }
+  ]
+}
+{% endschema %}
+
+<section class="pdp-info-split">
+
+  <div class="pdp-info-split__grid">
+
+    <!-- LEFT -->
+
+    <div class="pdp-info-split__left">
+
+      {% if product.description != blank %}
+        <div class="pdp-info-split__description rte">
+          {{ product.description }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.certifications_image != blank %}
+        <div class="pdp-info-split__certifications">
+          <img
+            src="{{ section.settings.certifications_image | image_url: width: 1200 }}"
+            alt="Certifications"
+            loading="lazy"
+          >
+        </div>
+      {% endif %}
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="pdp-info-split__right">
+
+      {% for block in section.blocks %}
+
+        <div class="pdp-accordion" {{ block.shopify_attributes }}>
+
+          <button
+            class="pdp-accordion__trigger"
+            type="button"
+          >
+            <span>{{ block.settings.accordion_title }}</span>
+          </button>
+
+          <div class="pdp-accordion__content">
+            <div class="pdp-accordion__inner rte">
+              {{ block.settings.accordion_content }}
+            </div>
+          </div>
+
+        </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+
+.pdp-info-split {
+  padding: 42px 0;
+}
+
+.pdp-info-split__grid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 64px;
+
+  align-items: flex-start;
+}
+
+/* LEFT */
+
+.pdp-info-split__description {
+  font-size: 15px;
+
+  line-height: 1.75;
+
+  color: #4A4D50;
+
+  letter-spacing: -0.1px;
+
+  max-width: 95%;
+}
+
+.pdp-info-split__description p:last-child {
+  margin-bottom: 0;
+}
+
+.pdp-info-split__certifications {
+  margin-top: 28px;
+}
+
+.pdp-info-split__certifications img {
+  width: 100%;
+
+  max-width: 340px;
+
+  height: auto;
+
+  display: block;
+}
+
+/* RIGHT */
+
+.pdp-info-split__right {
+  border-top: 1px solid #F3ECE3;
+}
+
+.pdp-accordion {
+  border-bottom: 1px solid #F3ECE3;
+}
+
+.pdp-accordion__trigger {
+  width: 100%;
+
+  background: transparent;
+
+  border: none;
+
+  padding: 18px 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  cursor: pointer;
+
+  font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+
+  font-size: 15px;
+
+  font-weight: 500;
+
+  line-height: 1.2;
+
+  letter-spacing: -0.2px;
+
+  color: #2E3133;
+
+  text-align: left;
+
+  position: relative;
+}
+
+.pdp-accordion__trigger::after {
+  content: "+";
+
+  position: absolute;
+
+  right: 0;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  font-size: 18px;
+
+  color: #2E3133;
+}
+
+.pdp-accordion.active .pdp-accordion__trigger::after {
+  content: "−";
+}
+
+.pdp-accordion__content {
+  display: none;
+
+  padding-bottom: 18px;
+}
+
+.pdp-accordion.active .pdp-accordion__content {
+  display: block;
+}
+
+.pdp-accordion__inner {
+  font-size: 14px;
+
+  line-height: 1.7;
+
+  color: #4A4D50;
+
+  letter-spacing: -0.1px;
+
+  max-width: 95%;
+}
+
+/* MOBILE */
+
+@media only screen and (max-width: 768px) {
+
+  .pdp-info-split {
+    padding: 28px 0;
+  }
+
+  .pdp-info-split__grid {
+    grid-template-columns: 1fr;
+
+    gap: 28px;
+  }
+
+  .pdp-info-split__description {
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    max-width: 100%;
+  }
+
+  .pdp-info-split__certifications {
+    margin-top: 22px;
+  }
+
+  .pdp-info-split__certifications img {
+    max-width: 260px;
+  }
+
+  .pdp-accordion__trigger {
+    padding: 16px 0;
+
+    font-size: 14px;
+  }
+
+  .pdp-accordion__inner {
+    font-size: 13px;
+
+    line-height: 1.65;
+
+    max-width: 100%;
+  }
+
+}
+
+</style>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  const accordions = document.querySelectorAll('.pdp-accordion');
+
+  accordions.forEach((accordion) => {
+
+    const trigger = accordion.querySelector('.pdp-accordion__trigger');
+
+    trigger.addEventListener('click', function () {
+
+      accordion.classList.toggle('active');
+
+    });
+
+  });
+
+});
+
+</script>

@@ -1,0 +1,151 @@
+<div id="global-size-guide-modal"
+  style="
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    z-index:2147483647;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  ">
+
+  <!-- MODAL BOX -->
+  <div onclick="event.stopPropagation()"
+    style="
+      position:relative;
+      background:#fff;
+      width:100%;
+      height:100%;
+      max-width:1400px;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    ">
+
+    <!-- CLOSE -->
+    <button onclick="closeSizeGuide()"
+      style="
+        position:absolute;
+        top:16px;
+        right:16px;
+        background:none;
+        border:none;
+        font-size:22px;
+        cursor:pointer;
+        z-index:10;
+      ">
+      ×
+    </button>
+
+    <!-- BODY -->
+    <div style="
+      padding:56px 20px 28px;
+      overflow-y:auto;
+      flex:1;
+    ">
+
+      {% if template contains 'product' and product %}
+
+        {%- comment -%} 🔥 KIDS (STRICT FIRST) {%- endcomment -%}
+        {% if product.tags contains 'gender:kids' %}
+
+          {% if product.tags contains 'type:kids-top' %}
+            {% render 'size-guide-kids-tops' %}
+
+          {% elsif product.tags contains 'type:kids-bottom' %}
+            {% render 'size-guide-kids-bottoms' %}
+
+          {% else %}
+            <p style="font-size:14px;">Kids size guide coming soon.</p>
+          {% endif %}
+
+
+        {%- comment -%} WOMEN {%- endcomment -%}
+        {% elsif product.tags contains 'gender:women' %}
+
+          {% if product.tags contains 'type:bra' %}
+            {% render 'size-guide-womens-bras' %}
+
+          {% elsif product.tags contains 'type:dress' %}
+            {% render 'size-guide-womens-dresses' %}
+
+          {% elsif product.tags contains 'type:tee'
+            or product.tags contains 'type:tank'
+            or product.tags contains 'type:hoodie'
+            or product.tags contains 'type:jacket'
+            or product.tags contains 'type:swim-top'
+            or product.tags contains 'type:one-piece' %}
+            {% render 'size-guide-womens-tops' %}
+
+          {% elsif product.tags contains 'type:legging'
+            or product.tags contains 'type:shorts'
+            or product.tags contains 'type:jogger'
+            or product.tags contains 'type:swim-bottom' %}
+            {% render 'size-guide-womens-bottoms' %}
+
+          {% else %}
+            <p style="font-size:14px;">Size guides are being updated.</p>
+          {% endif %}
+
+
+        {%- comment -%} MEN {%- endcomment -%}
+        {% elsif product.tags contains 'gender:men' %}
+
+          {% if product.tags contains 'type:tee'
+            or product.tags contains 'type:tank'
+            or product.tags contains 'type:hoodie'
+            or product.tags contains 'type:jacket'
+            or product.tags contains 'type:dress'
+            or product.tags contains 'type:swim-top'
+            or product.tags contains 'type:one-piece' %}
+            {% render 'size-guide-mens-tops' %}
+
+          {% elsif product.tags contains 'type:legging'
+            or product.tags contains 'type:shorts'
+            or product.tags contains 'type:jogger'
+            or product.tags contains 'type:swim-bottom' %}
+            {% render 'size-guide-mens-bottoms' %}
+
+          {% else %}
+            <p style="font-size:14px;">Size guides are being updated.</p>
+          {% endif %}
+
+
+        {% else %}
+          <p style="font-size:14px;">Size guides are being updated.</p>
+        {% endif %}
+
+      {% endif %}
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+window.openSizeGuide = function() {
+  var modal = document.getElementById('global-size-guide-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+};
+
+window.closeSizeGuide = function() {
+  var modal = document.getElementById('global-size-guide-modal');
+  if (!modal) return;
+  modal.style.display = 'none';
+  document.body.style.overflow = '';
+};
+
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('global-size-guide-modal');
+  if (modal && e.target === modal) closeSizeGuide();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSizeGuide();
+});
+</script>

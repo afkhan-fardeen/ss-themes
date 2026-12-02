@@ -1,0 +1,20 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(() => {
+        var count = 0, stepDone = 0;
+        var addCustomClass = setInterval(() => {
+            if (count > 5) {
+                clearInterval(addCustomClass);
+            }
+            count++;
+            if (document.getElementsByClassName('globo-swatch-product-detail').length > 0) {
+                [].forEach.call(document.querySelectorAll('.globo-swatch-product-detail'), function (e) {
+                    e.classList.add('notranslate')
+                });
+                stepDone++;
+                clearInterval(addCustomClass);
+            }
+        }, 500);
+    }, 500);
+});
+</script>

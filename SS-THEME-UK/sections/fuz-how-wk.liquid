@@ -1,0 +1,154 @@
+<section class="fuze-two-col">
+  <div class="page-width">
+
+    {% if section.settings.heading != blank %}
+      <h2 class="fuze-title section__heading h6">{{ section.settings.heading }}</h2>
+    {% endif %}
+
+    <div class="fuze-wrapper">
+
+      <!-- Column 1 -->
+      <div class="fuze-col">
+
+        {% if section.settings.img1 %}
+          <img  loading="lazy" src="{{ section.settings.img1 | img_url: 'master' }}" alt="">
+        {% endif %}
+
+        <p>{{ section.settings.text1 }}</p>
+
+      </div>
+
+      <!-- Column 2 -->
+      <div class="fuze-col">
+
+        {% if section.settings.img2 %}
+          <img  loading="lazy" src="{{ section.settings.img2 | img_url: 'master' }}" alt="">
+        {% endif %}
+
+        
+        <p>{{ section.settings.text2 }}</p>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+
+
+.fuze-title {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+.fuze-wrapper{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:50px;
+}
+
+.fuze-col {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 11px;
+}
+
+.fuze-col img {
+    max-width: 48%;
+    margin-bottom: 0px;
+}
+
+.fuze-col h3{
+  font-size:22px;
+  margin-bottom:10px;
+}
+
+.fuze-col p {
+    color: #8C8C8C;
+    line-height: 1.6;
+    width: 45%;
+    font-family: 'IBMPlexSans-Light';
+}
+.fuze-two-col {
+    padding: 15px 0 0;
+}
+@media screen and (min-width:1300px){
+.fuze-two-col {
+    padding: 15px 0 0;
+    max-width: 1223px;
+    margin: 0 auto;
+}
+}
+/* Mobile */
+@media(max-width:768px){
+  .fuze-wrapper{
+    grid-template-columns:1fr;
+  }
+  .fuze-col {
+    flex-direction: column;
+}
+.fuze-col p {
+    width: 100%;
+}
+.fuze-col img {
+    max-width: 100%;
+}
+}
+</style>
+
+{% schema %}
+{
+  "name": "Fuze Two Columns",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Lets look at how FUZE™ works"
+    },
+
+    {
+      "type": "header",
+      "content": "Column 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "img1",
+      "label": "Image"
+    },
+   
+    {
+      "type": "textarea",
+      "id": "text1",
+      "label": "Description",
+      "default": "FUZE™ is applied as a light, water-based mist and adheres to any material, product or surface."
+    },
+
+    {
+      "type": "header",
+      "content": "Column 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "img2",
+      "label": "Image"
+    },
+   
+    {
+      "type": "textarea",
+      "id": "text2",
+      "label": "Description",
+      "default": "As they move, they contact FUZE™ particles that help control odor."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fuze Two Column"
+    }
+  ]
+}
+{% endschema %}

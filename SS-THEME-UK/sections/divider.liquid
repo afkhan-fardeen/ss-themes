@@ -1,0 +1,73 @@
+
+
+<div class="hr-{{section.id}}"></div>
+
+
+
+<style>
+.hr-{{section.id}}{
+width: {{ section.settings.width }}%;
+height: {{ section.settings.weight }}px;
+background-color: {{ section.settings.color }};
+display: block !important;
+margin: 0 auto;
+    padding: 0 var(--page-gutter);
+    max-width: var(--page-width);
+    margin-top:{{ section.settings.margin_top }}px;
+    margin-bottom:{{ section.settings.margin_bottom }}px;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Divider",
+  "settings": [
+    {
+      "type": "range",
+      "id": "weight",
+      "label": "Weight",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Width",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Margin Bottom",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Margin Top",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Divider"
+    }
+  ]
+}
+{% endschema %}

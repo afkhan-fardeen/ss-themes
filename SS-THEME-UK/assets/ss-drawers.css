@@ -1,0 +1,431 @@
+/* Side panels: cart, search, menu, country selector.
+   Calm and quiet: hairlines, sharp corners, no gradients, no decorative shadows.
+   The cart drawer is the reference for type scale and spacing. */
+
+:root {
+  --ss-panel-bg: #f2f0eb;
+  --ss-panel-text: #2b2b2b;
+  --ss-panel-muted: rgba(43, 43, 43, 0.7);
+  --ss-panel-line: rgba(196, 189, 180, 0.6);
+  --ss-panel-accent: #11110f;
+  --ss-panel-overlay: rgba(17, 17, 15, 0.4);
+  --ss-panel-font: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+  --ss-panel-width: clamp(360px, 30vw, 480px);
+}
+
+/* ---------- SHELL ---------- */
+
+.cart-drawer__inner,
+html.js .drawer__content,
+html.no-js .drawer__container[open] {
+  background: var(--ss-panel-bg) !important;
+  background-image: none !important;
+  color: var(--ss-panel-text);
+  font-family: var(--ss-panel-font);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cart-drawer__inner,
+html.js .drawer__content {
+  width: var(--ss-panel-width);
+  max-width: 100%;
+}
+
+html.js .drawer--start > .drawer__container > .drawer__content {
+  max-width: 100%;
+}
+
+@media (max-width: 749px) {
+  .cart-drawer__inner,
+  html.js .drawer__content {
+    width: 100%;
+  }
+}
+
+/* the colour-scheme wrapper around the drawers must not repaint the shell */
+.cart-drawer__inner.gradient,
+.drawer__content.gradient {
+  background-image: none !important;
+}
+
+.cart-drawer__inner,
+html.js .drawer__content {
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}
+
+/* ---------- OVERLAY ---------- */
+
+cart-drawer.is-visible .cart-drawer::before,
+.drawer__button::after {
+  background: var(--ss-panel-overlay);
+}
+
+/* ---------- HEADER + BODY PADDING ---------- */
+
+.cart-drawer__head {
+  padding: 16px 20px 8px;
+}
+
+.cart-drawer__top,
+.cart-drawer__main,
+.cart-drawer__bottom {
+  padding: 8px 20px 32px;
+}
+
+html.js .drawer__content,
+html.js .drawer__content--nav {
+  padding: 16px 20px 32px;
+}
+
+@media (min-width: 750px) {
+  html.js .drawer__content {
+    padding: 16px 20px 32px;
+  }
+}
+
+@media (min-width: 990px) {
+  html.js .drawer__content {
+    padding-inline: 20px;
+  }
+
+  .drawer__nav-link,
+  .drawer__submenu-link,
+  .drawer__subnav-link {
+    padding-inline: 20px;
+    margin-inline: -20px;
+  }
+}
+
+/* drawer content has no separate header, so leave room for the close button */
+html.js .drawer__content > .drawer__row:first-of-type,
+html.js .drawer__content > .drawer__title:first-child {
+  padding-block-start: 44px;
+}
+
+/* ---------- TITLES ---------- */
+
+.cart-drawer__title,
+.drawer__title,
+.cart-drawer__empty-text,
+.cart-drawer__empty-text h2 {
+  font-family: var(--ss-panel-font);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--letter-spacing-xxs, -0.04em);
+  text-transform: none;
+  color: var(--ss-panel-text);
+  margin: 0;
+}
+
+.cart-drawer__title-counter {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  opacity: 0.7;
+}
+
+.drawer__row .drawer__title {
+  margin-block-end: 16px;
+}
+
+.search-drawer__title,
+.drawer__subs-title {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  margin: 0 0 12px;
+}
+
+/* ---------- BODY TEXT ---------- */
+
+.cart-drawer__inner,
+.drawer__content {
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+}
+
+.cart-item__title,
+.cart-item__title a,
+.cart-item__price,
+.cart-item__total-price,
+.cart-drawer__summary-content span,
+.cart-drawer__total-price {
+  font-family: var(--ss-panel-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+}
+
+.cart-item__property,
+.cart-item__details,
+.cart-item__plan,
+.cart-drawer__summary-tax,
+.cart-drawer__terms label,
+.cart-drawer__empty-desc,
+.cart-drawer__summary-discounts {
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  color: var(--ss-panel-muted);
+}
+
+.cart-drawer__summary-total {
+  font-size: 14px;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+}
+
+.cart-drawer__total-price {
+  font-weight: 400;
+}
+
+/* ---------- HAIRLINES ---------- */
+
+.cart-drawer__information-bar,
+.cart-drawer__summary::before,
+.drawer__row--gutter-lg,
+.drawer__row--bottom,
+.drawer__menu-item + .drawer__menu-item,
+.drawer__submenu-first::after {
+  border-color: var(--ss-panel-line);
+}
+
+.cart-drawer__summary::before,
+.drawer__submenu-first::after {
+  background: var(--ss-panel-line);
+}
+
+.cart-item {
+  border-color: var(--ss-panel-line);
+}
+
+.quantity__wrapper {
+  border: 1px solid var(--ss-panel-line);
+  border-radius: 0;
+}
+
+.quantity__wrapper input,
+.quantity__wrapper button {
+  font-size: 14px;
+  background: transparent;
+}
+
+/* ---------- PRODUCT THUMBNAILS ---------- */
+
+.cart-item__media {
+  width: 68px;
+  flex: 0 0 68px;
+}
+
+.cart-item__media .media,
+.cart-item__media img {
+  aspect-ratio: auto !important;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+/* ---------- CLOSE BUTTON ---------- */
+
+.cart-drawer__close,
+.drawer__button-close {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  background: transparent;
+  color: var(--ss-panel-text);
+  border: 0;
+  border-radius: 0;
+}
+
+.drawer__button-close {
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+}
+
+.cart-drawer__close svg,
+.drawer__button-close svg {
+  stroke-width: 1;
+}
+
+/* ---------- CONTROLS ---------- */
+
+.cart-drawer .button,
+.cart-drawer__inner .button,
+.drawer__content .button {
+  min-height: 40px;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+  box-shadow: none;
+}
+
+/* primary: checkout */
+.cart-drawer .cart-summary__button,
+.cart-drawer__inner .cart-summary__button,
+.cart-drawer__inner button[name='checkout'] {
+  background: var(--ss-panel-accent);
+  color: var(--ss-panel-bg);
+  border: 1px solid var(--ss-panel-accent);
+  width: 100%;
+  min-height: 44px;
+}
+
+/* secondary: outlined and text actions */
+.cart-drawer__inner .button--outlined,
+.drawer__content .button--outlined {
+  background: transparent;
+  color: var(--ss-panel-text);
+  border: 1px solid var(--ss-panel-line);
+}
+
+.cart-drawer__inner .button--text,
+.cart-item__remove,
+.cart-item__actions .link {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* inputs: the theme styles these globally, hence !important */
+.cart-drawer__inner input[type='text'],
+.cart-drawer__inner input[type='email'],
+.cart-drawer__inner textarea,
+.drawer__content input[type='search'],
+.drawer__content input[type='text'],
+.drawer__content select,
+.search__controls input {
+  border: 0 !important;
+  border-bottom: 1px solid var(--ss-panel-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 10px 0 !important;
+  min-height: 44px;
+  font-family: var(--ss-panel-font);
+  font-size: 16px !important; /* 16px minimum stops iOS zoom on focus */
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  color: var(--ss-panel-text);
+}
+
+.search__button {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- SEARCH ---------- */
+
+.predictive-search__collections-title,
+.predictive-search__results h3 {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xxs, -0.04em);
+  text-transform: none;
+}
+
+.predictive-search__links-link,
+.predictive-search__card-product .card-product__title {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+}
+
+.search-drawer__suggestions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- MENU ---------- */
+
+.drawer__nav-link,
+.menu-link.h4 {
+  font-family: var(--ss-panel-font);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xxs, -0.04em);
+  text-transform: none;
+}
+
+.drawer__submenu-btn,
+.drawer__submenu-first > .drawer__menu {
+  font-family: var(--ss-panel-font);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+}
+
+.drawer__subnav-link,
+.drawer__submenu-link,
+.drawer__subs-link,
+.drawer__subs-items .drawer__button-text {
+  font-family: var(--ss-panel-font);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+  text-transform: none;
+}
+
+/* ---------- COUNTRY SELECTOR ---------- */
+
+.zw-country-option,
+.zw-country-button {
+  min-height: 44px;
+  border-radius: 0;
+  font-size: 14px;
+  letter-spacing: var(--letter-spacing-xs, -0.02em);
+}
+
+.zw-country-button {
+  border: 0;
+  border-bottom: 1px solid var(--ss-panel-line);
+  background: transparent;
+}
+
+.zw-country-button.active {
+  background: transparent;
+  box-shadow: inset 2px 0 0 var(--ss-panel-accent);
+}
+
+.zw-country-currency {
+  font-size: 13px;
+  color: var(--ss-panel-muted);
+}
+
+/* ---------- FOCUS ---------- */
+
+.cart-drawer__inner a:focus-visible,
+.cart-drawer__inner button:focus-visible,
+.cart-drawer__inner input:focus-visible,
+.drawer__content a:focus-visible,
+.drawer__content button:focus-visible,
+.drawer__content input:focus-visible,
+.drawer__content select:focus-visible {
+  outline: 1px solid var(--ss-panel-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer__inner,
+  html.js .drawer__content,
+  .drawer__button::after,
+  .drawer__nav-link svg,
+  .drawer__submenu-layer {
+    transition: none !important;
+    animation: none !important;
+  }
+}

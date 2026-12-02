@@ -1,0 +1,229 @@
+{% doc %}
+  Product page accordions: Description, Features, Size & Fit, Materials & Care,
+  Composition, Washing & Care, Shipping & Returns. Every panel reads from the product
+  and hides itself when its data is empty.
+  @param {product} product
+  @param {boolean} [description_in_accordion] - put the description in an accordion instead of above them
+  @param {boolean} [open_first] - first panel starts open
+  @param {boolean} [single_open] - opening one closes the others
+  @param {boolean} [show_shipping]
+  @param {string} [shipping_text]
+  @param {string} [returns_url]
+{% enddoc %}
+{%- liquid
+  assign p_desc = product.description
+  assign p_features = product.metafields.custom.product_features.value
+  assign p_size_fit = product.metafields.custom.size_fit.value
+  assign p_fit = product.metafields.custom.fit.value
+  assign p_materials = product.metafields.custom.materials_care.value
+  assign p_composition = product.metafields.custom.composition
+  assign p_washing = product.metafields.custom.washing_care
+
+  assign has_size_fit = false
+  if p_size_fit != blank or p_fit != blank
+    assign has_size_fit = true
+  endif
+
+  assign index = 0
+-%}
+
+{%- if p_desc != blank and description_in_accordion != true -%}
+  <div class="ss-acc-desc ss-acc-rte">{{ p_desc }}</div>
+{%- endif -%}
+
+<div class="ss-acc" data-ss-acc{% if single_open %} data-single{% endif %}>
+
+  {%- if p_desc != blank and description_in_accordion -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.description', fallback: 'Description' -%}{%- endcapture -%}
+    {%- capture acc_body -%}<div class="ss-acc-rte">{{ p_desc }}</div>{%- endcapture -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: open_first, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if p_features != blank and p_features.size > 0 -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.features', fallback: 'Features' -%}{%- endcapture -%}
+    {%- capture acc_body -%}
+      <ul class="ss-acc-feats">
+        {%- for feature in p_features -%}
+          {%- assign f_icon = feature.icon.value -%}
+          {%- assign f_label = feature.short_label.value -%}
+          {%- assign f_title = feature.title.value -%}
+          <li class="ss-acc-feat">
+            {%- if f_icon -%}
+              <img src="{{ f_icon | image_url: width: 80 }}" alt="" width="32" height="32" loading="lazy">
+            {%- endif -%}
+            <span class="ss-acc-feat__text">
+              {%- if f_label != blank -%}<span class="ss-acc-feat__label">{{ f_label }}</span>{%- endif -%}
+              {%- if f_title != blank -%}<span class="ss-acc-feat__sub">{{ f_title }}</span>{%- endif -%}
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if has_size_fit -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.size_fit', fallback: 'Size & Fit' -%}{%- endcapture -%}
+    {%- capture acc_body -%}
+      <div class="ss-acc-rte">
+        {%- if p_fit != blank -%}<p>{{ p_fit }}</p>{%- endif -%}
+        {%- if p_size_fit != blank -%}{{ p_size_fit }}{%- endif -%}
+      </div>
+    {%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if p_materials != blank -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.materials_care', fallback: 'Materials & Care' -%}{%- endcapture -%}
+    {%- capture acc_body -%}<div class="ss-acc-rte"><p>{{ p_materials | newline_to_br }}</p></div>{%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if p_composition != blank -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.composition', fallback: 'Composition' -%}{%- endcapture -%}
+    {%- capture acc_body -%}<div class="ss-acc-rte">{{ p_composition | metafield_tag }}</div>{%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if p_washing != blank -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.washing_care', fallback: 'Washing & Care' -%}{%- endcapture -%}
+    {%- capture acc_body -%}<div class="ss-acc-rte">{{ p_washing | metafield_tag }}</div>{%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+    {%- assign index = index | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if show_shipping -%}
+    {%- capture acc_label -%}{%- render 'ss-t', key: 'ss.pdp.shipping_returns', fallback: 'Shipping & Returns' -%}{%- endcapture -%}
+    {%- capture acc_body -%}
+      <div class="ss-acc-rte">
+        {%- if shipping_text != blank and shipping_text != '<p>Free shipping on all orders.</p>' -%}
+          {{ shipping_text }}
+        {%- else -%}
+          <p>{%- render 'ss-t', key: 'ss.pdp.shipping_note', fallback: 'Free shipping on all orders' -%}</p>
+        {%- endif -%}
+        {%- if returns_url != blank -%}
+          {%- assign returns_href = returns_url -%}
+        {%- else -%}
+          {%- assign returns_href = routes.root_url | append: '/' | replace: '//', '/' | append: 'pages/returns-and-refund' -%}
+        {%- endif -%}
+        <p><a class="ss-acc-link" href="{{ returns_href }}">{%- render 'ss-t', key: 'ss.pdp.return_policy', fallback: 'Return policy' -%} &rarr;</a></p>
+      </div>
+    {%- endcapture -%}
+    {%- liquid
+      assign is_open = false
+      if open_first and index == 0
+        assign is_open = true
+      endif
+    -%}
+    {%- render 'ss-pdp-accordion-item', label: acc_label, body: acc_body, open: is_open, index: index -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .ss-acc-desc { margin-bottom: 20px; }
+  .ss-acc { width: 100%; font-family: var(--typeBasePrimary), 'Acumin Pro', Helvetica, Arial, sans-serif; color: #2B2B2B; }
+  /* Type follows the product page hierarchy: 15px section headings (row titles), 14px body (same as the description above), 13px notes. Regular, -0.02em, Granite. */
+  .ss-acc__item { border-top: 1px solid rgba(196, 189, 180, 0.6); }
+  .ss-acc__item:last-child { border-bottom: 1px solid rgba(196, 189, 180, 0.6); }
+  .ss-acc__trigger {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    width: 100%; margin: 0; padding: 16px 0; border: 0; border-radius: 0; background: none;
+    color: #2B2B2B; font: inherit; font-size: 15px; font-weight: 400; letter-spacing: var(--letter-spacing-xs, -0.02em);
+    line-height: 1.3; text-align: start; text-transform: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+  }
+  .ss-acc__trigger:focus-visible { outline: 1px solid #2B2B2B; outline-offset: 2px; }
+  .ss-acc__icon { position: relative; flex: 0 0 12px; width: 12px; height: 12px; }
+  .ss-acc__icon::before, .ss-acc__icon::after {
+    content: ''; position: absolute; inset-inline-start: 0; top: 50%; width: 12px; height: 1px;
+    background: currentColor; transition: transform .25s ease;
+  }
+  .ss-acc__icon::after { transform: rotate(90deg); }
+  .ss-acc__trigger[aria-expanded="true"] .ss-acc__icon::after { transform: rotate(0deg); }
+  .ss-acc__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .ss-acc__panel.is-open { grid-template-rows: 1fr; }
+  .ss-acc__inner { overflow: hidden; min-height: 0; }
+  .ss-acc__content { padding: 0 0 20px; }
+  .ss-acc__panel:not(.is-open) .ss-acc__inner { visibility: hidden; }
+  .ss-acc-rte, .ss-acc-rte p, .ss-acc-rte li, .ss-acc-rte div {
+    font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: var(--letter-spacing-xs, -0.02em); color: #2B2B2B;
+  }
+  .ss-acc-rte p, .ss-acc-rte div { margin: 0 0 10px; }
+  .ss-acc-rte > :last-child { margin-bottom: 0; }
+  .ss-acc-rte ul, .ss-acc-rte ol { margin: 0 0 10px; padding-inline-start: 18px; }
+  .ss-acc-rte li { margin-bottom: 4px; }
+  .ss-acc-rte strong, .ss-acc-rte b { font-weight: 400; color: #2B2B2B; }
+  .ss-acc-rte h1, .ss-acc-rte h2, .ss-acc-rte h3, .ss-acc-rte h4 {
+    margin: 0 0 6px; font-size: 15px; font-weight: 400; color: #2B2B2B; letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+  .ss-acc-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .ss-acc-feat { display: flex; align-items: center; gap: 14px; margin: 0; }
+  .ss-acc-feat img { width: 32px; height: 32px; object-fit: contain; flex: 0 0 auto; }
+  .ss-acc-feat__text { display: flex; flex-direction: column; gap: 2px; }
+  .ss-acc-feat__label { font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: var(--letter-spacing-xs, -0.02em); color: #2B2B2B; }
+  .ss-acc-feat__sub { font-size: 13px; line-height: 1.4; letter-spacing: var(--letter-spacing-xs, -0.02em); color: rgba(43, 43, 43, 0.7); }
+  .ss-acc-link { color: #2B2B2B; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  @media (max-width: 749px) {
+    .ss-acc__trigger { padding: 15px 0; }
+  }
+  html[dir="rtl"] .ss-acc *, html[dir="rtl"] .ss-acc-desc * { letter-spacing: 0 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-acc__panel, .ss-acc__icon::before, .ss-acc__icon::after { transition: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.ss-acc__trigger');
+    if (!btn) return;
+    var wrap = btn.closest('[data-ss-acc]');
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    if (open && wrap && wrap.hasAttribute('data-single')) {
+      wrap.querySelectorAll('.ss-acc__trigger[aria-expanded="true"]').forEach(function (other) {
+        if (other === btn) return;
+        other.setAttribute('aria-expanded', 'false');
+        var op = document.getElementById(other.getAttribute('aria-controls'));
+        if (op) op.classList.remove('is-open');
+      });
+    }
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    panel.classList.toggle('is-open', open);
+  });
+{% endjavascript %}

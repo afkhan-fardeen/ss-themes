@@ -1,0 +1,1171 @@
+{% doc %}
+  @prompt
+    Create a hero banner slide block with the following features:
+    
+    TEXT FIELDS (separate for desktop and mobile):
+    - Desktop heading field and Mobile heading field
+    - Desktop subheading field and Mobile subheading field
+    - Desktop button text fields (2 buttons) and Mobile button text fields (2 buttons)
+    
+    VIDEO SUPPORT:
+    - Desktop video upload field (Shopify file picker)
+    - Mobile video upload field (Shopify file picker)
+    - Videos should autoplay, loop, and be muted by default
+    
+    BUTTONS:
+    - 2 buttons displayed side-by-side under the subheading
+    - Separate button text and link fields for desktop (2 buttons)
+    - Separate button text and link fields for mobile (2 buttons)
+    - Button links for both desktop and mobile versions
+    
+    FULL SLIDE LINKS:
+    - Desktop full slide link field (makes entire slide clickable on desktop)
+    - Mobile full slide link field (makes entire slide clickable on mobile)
+    - These work even without buttons being added
+    
+    RESPONSIVE BEHAVIOR:
+    - Use CSS media queries to show desktop fields on desktop screens (typically >768px)
+    - Show mobile fields on mobile screens (typically ≤768px)
+    - Mobile height should be 800px
+    - Desktop and mobile content should be completely separate
+    
+    The block should allow merchants to customize all text, videos, buttons, and links independently for desktop and mobile experiences., add pictures for desktop & MOBILE , ADD A FULL SLIDE LINK FOR BOTH. Make sure that the picture is not cropped , full slide link is not clickable , the banner is very small now and it is not clickable , also video should be uploaded from Shopify directly , now it's perfect clickable , please add those : Button 1 style
+    Background color
+    
+    #000000
+    Text color
+    
+    #FFFFFF
+    Hover background color
+    
+    #333333
+    Hover text color
+    
+    #FFFFFF
+    Border color
+    
+    #000000
+    Hover border color
+    
+    #333333
+    Button 2 style
+    Background color
+    
+    #FFFFFF
+    Text color
+    
+    #000000
+    Hover background color
+    
+    #F0F0F0
+    Hover text color
+    
+    #000000
+    Border color
+    
+    #000000
+    Hover border color
+    
+    #000000
+    Button settings
+    Gap between buttons
+    
+    16
+    Border width
+    
+    0
+    Border radius
+    
+    0
+    Font size
+    
+    16
+    Font weight
+    
+    Semi bold
+    Semi bold
+    Vertical padding
+    
+    14
+    Horizontal padding
+    
+    32
+    Typography
+    Desktop heading size
+    
+    48
+    Mobile heading size
+    
+    32
+    Heading color
+    
+    #FFFFFF
+    Heading weight
+    
+    Bold
+    Bold
+    Heading spacing
+    
+    16
+    Desktop subheading size
+    
+    18
+    Mobile subheading size
+    
+    16
+    Subheading color
+    
+    #FFFFFF
+    Subheading spacing
+    
+    24
+    Layout
+    Desktop minimum height
+    
+    800
+    Mobile minimum height
+    
+    650
+    Content maximum width
+    
+    1200
+    Vertical alignment
+    
+    Top
+    
+    Center
+    
+    Bottom
+    Horizontal alignment
+    
+    Left
+    
+    Center
+    
+    Right
+    Text alignment
+    
+    Left
+    
+    Center
+    
+    Right
+    Desktop top padding
+    
+    60
+    Desktop bottom padding
+    
+    60
+    Desktop horizontal padding
+    
+    40
+    Mobile top padding
+    
+    40
+    Mobile bottom padding
+    
+    40
+    Mobile horizontal padding
+    
+    20
+    Desktop width
+    
+    100, there is a very big white gap , above and under the banner , make the picture fill the space , still white gaps there , now the full slide link on desktop is not clickable 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-hero-banner-{{ ai_gen_id }} {
+    position: relative;
+    width: {{ block.settings.desktop_width_percent }}%;
+    overflow: hidden;
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 0;
+  }
+
+  .ai-hero-banner-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    min-height: {{ block.settings.desktop_min_height }}px;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-container-{{ ai_gen_id }} {
+      min-height: {{ block.settings.mobile_min_height }}px;
+    }
+  }
+
+  .ai-hero-banner-media-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
+  .ai-hero-banner-video-{{ ai_gen_id }},
+  .ai-hero-banner-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-hero-banner-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: {{ block.settings.placeholder_bg_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-hero-banner-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 500px;
+    max-height: 500px;
+    opacity: 0.3;
+  }
+
+  .ai-hero-banner-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+    line-height: 1.4;
+  }
+
+  .ai-hero-banner-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: {{ block.settings.overlay_gradient }};
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .ai-hero-banner-content-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: {{ block.settings.content_vertical_alignment }};
+    align-items: {{ block.settings.content_horizontal_alignment }};
+    padding: {{ block.settings.desktop_padding_top }}px {{ block.settings.desktop_padding_horizontal }}px {{ block.settings.desktop_padding_bottom }}px;
+    z-index: 2;
+    text-align: {{ block.settings.text_alignment }};
+    pointer-events: none;
+    line-height: normal;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-content-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_padding_top }}px {{ block.settings.mobile_padding_horizontal }}px {{ block.settings.mobile_padding_bottom }}px;
+    }
+  }
+
+  .ai-hero-banner-text-wrapper-{{ ai_gen_id }} {
+    max-width: {{ block.settings.content_max_width }}px;
+  }
+
+  .ai-hero-banner-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size_desktop }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 {{ block.settings.heading_spacing }}px;
+    font-weight: {{ block.settings.heading_weight }};
+    line-height: 1.2;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size_mobile }}px;
+    }
+  }
+
+  .ai-hero-banner-subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size_desktop }}px;
+    color: {{ block.settings.subheading_color }};
+    margin: 0 0 {{ block.settings.subheading_spacing }}px;
+    line-height: 1.5;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-subheading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subheading_size_mobile }}px;
+    }
+  }
+
+  .ai-hero-banner-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.button_gap }}px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ai-hero-banner-button-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: {{ block.settings.button_padding_vertical }}px {{ block.settings.button_padding_horizontal }}px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+    transition: all 0.3s ease;
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .ai-hero-banner-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-hero-banner-button-secondary-{{ ai_gen_id }} {
+    background-color: {{ block.settings.button_secondary_bg_color }};
+    color: {{ block.settings.button_secondary_text_color }};
+    border-color: {{ block.settings.button_secondary_border_color }};
+  }
+
+  .ai-hero-banner-button-secondary-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_secondary_hover_bg_color }};
+    color: {{ block.settings.button_secondary_hover_text_color }};
+    border-color: {{ block.settings.button_secondary_hover_border_color }};
+  }
+
+  .ai-hero-banner-full-link-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    text-indent: -9999px;
+    overflow: hidden;
+  }
+
+  .ai-hero-banner-desktop-{{ ai_gen_id }} {
+    display: block;
+  }
+
+  .ai-hero-banner-mobile-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-desktop-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-hero-banner-mobile-{{ ai_gen_id }} {
+      display: block;
+    }
+  }
+{% endstyle %}
+
+<hero-banner-{{ ai_gen_id }} class="ai-hero-banner-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-hero-banner-container-{{ ai_gen_id }}">
+    <div class="ai-hero-banner-desktop-{{ ai_gen_id }}">
+      <div class="ai-hero-banner-media-{{ ai_gen_id }}">
+        {% if block.settings.desktop_video %}
+          {{
+            block.settings.desktop_video
+            | video_tag:
+              autoplay: true,
+              loop: true,
+              muted: true,
+              controls: false,
+              class: 'ai-hero-banner-video-' | append: ai_gen_id
+          }}
+        {% elsif block.settings.desktop_image %}
+          <img
+            src="{{ block.settings.desktop_image | image_url: width: 2400 }}"
+            alt="{{ block.settings.desktop_image.alt | escape }}"
+            class="ai-hero-banner-image-{{ ai_gen_id }}"
+            loading="lazy"
+            width="{{ block.settings.desktop_image.width }}"
+            height="{{ block.settings.desktop_image.height }}"
+          >
+        {% else %}
+          <div class="ai-hero-banner-image-placeholder-{{ ai_gen_id }}">
+            {{ 'hero-apparel-1' | placeholder_svg_tag }}
+            <div class="ai-hero-banner-empty-state-{{ ai_gen_id }}">
+              Add a desktop image or video
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="ai-hero-banner-overlay-{{ ai_gen_id }}"></div>
+
+      {% if block.settings.desktop_full_link != blank %}
+        <a
+          href="{{ block.settings.desktop_full_link }}"
+          class="ai-hero-banner-full-link-{{ ai_gen_id }}"
+          aria-label="{% if block.settings.desktop_heading != blank %}{{ block.settings.desktop_heading | strip_html }}{% else %}View content{% endif %}"
+        >
+          Link
+        </a>
+      {% endif %}
+
+      <div class="ai-hero-banner-content-{{ ai_gen_id }}">
+        <div class="ai-hero-banner-text-wrapper-{{ ai_gen_id }}">
+          {% if block.settings.desktop_heading != blank %}
+            <h2 class="ai-hero-banner-heading-{{ ai_gen_id }}">
+              {{ block.settings.desktop_heading }}
+            </h2>
+          {% endif %}
+
+          {% if block.settings.desktop_subheading != blank %}
+            <div class="ai-hero-banner-subheading-{{ ai_gen_id }}">
+              {{ block.settings.desktop_subheading }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.desktop_button_1_text != blank or block.settings.desktop_button_2_text != blank %}
+            <div class="ai-hero-banner-buttons-{{ ai_gen_id }}">
+              {% if block.settings.desktop_button_1_text != blank %}
+                <a
+                  href="{{ block.settings.desktop_button_1_link }}"
+                  class="ai-hero-banner-button-{{ ai_gen_id }}"
+                >
+                  {{ block.settings.desktop_button_1_text }}
+                </a>
+              {% endif %}
+
+              {% if block.settings.desktop_button_2_text != blank %}
+                <a
+                  href="{{ block.settings.desktop_button_2_link }}"
+                  class="ai-hero-banner-button-{{ ai_gen_id }} ai-hero-banner-button-secondary-{{ ai_gen_id }}"
+                >
+                  {{ block.settings.desktop_button_2_text }}
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-hero-banner-mobile-{{ ai_gen_id }}">
+      <div class="ai-hero-banner-media-{{ ai_gen_id }}">
+        {% if block.settings.mobile_video %}
+          {{
+            block.settings.mobile_video
+            | video_tag:
+              autoplay: true,
+              loop: true,
+              muted: true,
+              controls: false,
+              class: 'ai-hero-banner-video-' | append: ai_gen_id
+          }}
+        {% elsif block.settings.mobile_image %}
+          <img
+            src="{{ block.settings.mobile_image | image_url: width: 1200 }}"
+            alt="{{ block.settings.mobile_image.alt | escape }}"
+            class="ai-hero-banner-image-{{ ai_gen_id }}"
+            loading="lazy"
+            width="{{ block.settings.mobile_image.width }}"
+            height="{{ block.settings.mobile_image.height }}"
+          >
+        {% else %}
+          <div class="ai-hero-banner-image-placeholder-{{ ai_gen_id }}">
+            {{ 'hero-apparel-1' | placeholder_svg_tag }}
+            <div class="ai-hero-banner-empty-state-{{ ai_gen_id }}">
+              Add a mobile image or video
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="ai-hero-banner-overlay-{{ ai_gen_id }}"></div>
+
+      {% if block.settings.mobile_full_link != blank %}
+        <a
+          href="{{ block.settings.mobile_full_link }}"
+          class="ai-hero-banner-full-link-{{ ai_gen_id }}"
+          aria-label="{% if block.settings.mobile_heading != blank %}{{ block.settings.mobile_heading | strip_html }}{% else %}View content{% endif %}"
+        >
+          Link
+        </a>
+      {% endif %}
+
+      <div class="ai-hero-banner-content-{{ ai_gen_id }}">
+        <div class="ai-hero-banner-text-wrapper-{{ ai_gen_id }}">
+          {% if block.settings.mobile_heading != blank %}
+            <h2 class="ai-hero-banner-heading-{{ ai_gen_id }}">
+              {{ block.settings.mobile_heading }}
+            </h2>
+          {% endif %}
+
+          {% if block.settings.mobile_subheading != blank %}
+            <div class="ai-hero-banner-subheading-{{ ai_gen_id }}">
+              {{ block.settings.mobile_subheading }}
+            </div>
+          {% endif %}
+
+          {% if block.settings.mobile_button_1_text != blank or block.settings.mobile_button_2_text != blank %}
+            <div class="ai-hero-banner-buttons-{{ ai_gen_id }}">
+              {% if block.settings.mobile_button_1_text != blank %}
+                <a
+                  href="{{ block.settings.mobile_button_1_link }}"
+                  class="ai-hero-banner-button-{{ ai_gen_id }}"
+                >
+                  {{ block.settings.mobile_button_1_text }}
+                </a>
+              {% endif %}
+
+              {% if block.settings.mobile_button_2_text != blank %}
+                <a
+                  href="{{ block.settings.mobile_button_2_link }}"
+                  class="ai-hero-banner-button-{{ ai_gen_id }} ai-hero-banner-button-secondary-{{ ai_gen_id }}"
+                >
+                  {{ block.settings.mobile_button_2_text }}
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</hero-banner-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class HeroBanner{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.videos = this.querySelectorAll('.ai-hero-banner-video-{{ ai_gen_id }}');
+        this.initVideos();
+      }
+
+      initVideos() {
+        this.videos.forEach((video) => {
+          video.muted = true;
+          video.setAttribute('playsinline', '');
+          video.play().catch(() => {});
+        });
+      }
+    }
+
+    customElements.define('hero-banner-{{ ai_gen_id }}', HeroBanner{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero banner slide",
+  "tag": null,
+  "class": "ai-hero-banner-block",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Desktop content"
+    },
+    {
+      "type": "text",
+      "id": "desktop_heading",
+      "label": "Heading",
+      "default": "Welcome to Our Store"
+    },
+    {
+      "type": "textarea",
+      "id": "desktop_subheading",
+      "label": "Subheading",
+      "default": "Discover our latest collection"
+    },
+    {
+      "type": "header",
+      "content": "Desktop media"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "desktop_video",
+      "label": "Video"
+    },
+    {
+      "type": "url",
+      "id": "desktop_full_link",
+      "label": "Full slide link"
+    },
+    {
+      "type": "header",
+      "content": "Desktop buttons"
+    },
+    {
+      "type": "text",
+      "id": "desktop_button_1_text",
+      "label": "Button 1 text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "desktop_button_1_link",
+      "label": "Button 1 link"
+    },
+    {
+      "type": "text",
+      "id": "desktop_button_2_text",
+      "label": "Button 2 text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "desktop_button_2_link",
+      "label": "Button 2 link"
+    },
+    {
+      "type": "header",
+      "content": "Mobile content"
+    },
+    {
+      "type": "text",
+      "id": "mobile_heading",
+      "label": "Heading",
+      "default": "Welcome"
+    },
+    {
+      "type": "textarea",
+      "id": "mobile_subheading",
+      "label": "Subheading",
+      "default": "Shop our collection"
+    },
+    {
+      "type": "header",
+      "content": "Mobile media"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Video"
+    },
+    {
+      "type": "url",
+      "id": "mobile_full_link",
+      "label": "Full slide link"
+    },
+    {
+      "type": "header",
+      "content": "Mobile buttons"
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_1_text",
+      "label": "Button 1 text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_1_link",
+      "label": "Button 1 link"
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_2_text",
+      "label": "Button 2 text",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_2_link",
+      "label": "Button 2 link"
+    },
+    {
+      "type": "header",
+      "content": "Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "desktop_min_height",
+      "label": "Desktop minimum height",
+      "min": 400,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "mobile_min_height",
+      "label": "Mobile minimum height",
+      "min": 400,
+      "max": 1000,
+      "step": 50,
+      "unit": "px",
+      "default": 650
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_vertical_alignment",
+      "label": "Vertical alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_horizontal_alignment",
+      "label": "Horizontal alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content maximum width",
+      "min": 400,
+      "max": 1400,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_horizontal",
+      "label": "Desktop horizontal padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_horizontal",
+      "label": "Mobile horizontal padding",
+      "min": 0,
+      "max": 60,
+      "step": 10,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Desktop heading size",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Heading spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_desktop",
+      "label": "Desktop subheading size",
+      "min": 14,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "subheading_size_mobile",
+      "label": "Mobile subheading size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "subheading_spacing",
+      "label": "Subheading spacing",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Overlay"
+    },
+    {
+      "type": "color_background",
+      "id": "overlay_gradient",
+      "label": "Overlay gradient"
+    },
+    {
+      "type": "header",
+      "content": "Button settings"
+    },
+    {
+      "type": "range",
+      "id": "button_gap",
+      "label": "Gap between buttons",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "600",
+          "label": "Semi bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "label": "Vertical padding",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal",
+      "label": "Horizontal padding",
+      "min": 16,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Button 1 style"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Hover border color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Button 2 style"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_hover_text_color",
+      "label": "Hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_secondary_hover_border_color",
+      "label": "Hover border color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Other"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_bg_color",
+      "label": "Placeholder background",
+      "default": "#f4f4f4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner slide"
+    }
+  ]
+}
+{% endschema %}

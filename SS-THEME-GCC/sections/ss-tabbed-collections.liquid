@@ -1,0 +1,996 @@
+{%- liquid
+  assign women_collection = collections[section.settings.women_collection]
+  assign men_collection   = collections[section.settings.men_collection]
+  assign product_limit    = section.settings.product_count
+  assign per_row          = 5
+  assign fallback         = '39vw'
+-%}
+
+<div class="ss-tfc index-section" id="ss-tfc-{{ section.id }}" data-section-id="{{ section.id }}">
+
+  <style>
+    #ss-tfc-{{ section.id }} {
+      --ss-tfc-gap: 0px;
+      --ss-tfc-pad: clamp(24px, 5vw, 60px);
+      --ss-tfc-meta-inset: clamp(10px, 1.8vw, 16px);
+      --ss-tfc-visible: 5;
+      --ss-tfc-card-w: calc((100vw - (var(--ss-tfc-gap) * (var(--ss-tfc-visible) - 1))) / var(--ss-tfc-visible));
+      width: 100vw;
+      max-width: 100vw;
+      margin: 0;
+      margin-inline-start: calc(-50vw + 50%);
+      padding-top: {{ section.settings.padding_top_desktop }}px;
+      padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+      background: #F2F0EB;
+      overflow-x: visible;
+      overflow-y: visible;
+    }
+
+    .shopify-section:has(#ss-tfc-{{ section.id }}),
+    .index-section:has(#ss-tfc-{{ section.id }}) {
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+    }
+
+    #ss-tfc-{{ section.id }},
+    #ss-tfc-{{ section.id }} * {
+      box-sizing: border-box;
+    }
+
+    /* ── Header ── */
+    #ss-tfc-{{ section.id }} .ss-tfc__header {
+      padding: {{ section.settings.header_padding_top }}px var(--ss-tfc-pad) clamp(24px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__label {
+      display: block;
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: #2B2B2B;
+      line-height: 1;
+      margin-bottom: {{ section.settings.label_heading_gap }}px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      width: 100%;
+      gap: 24px;
+      margin-bottom: {{ section.settings.heading_subheading_gap }}px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__heading {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: var(--letter-spacing-xs);
+      color: #2B2B2B;
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__header-link {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: #2B2B2B;
+      text-decoration: none;
+      border-bottom: 0.5px solid #11110f;
+      padding-bottom: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__header-link:hover {
+      opacity: 0.55;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__subheading {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 400;
+      line-height: 1.6;
+      color: #2B2B2B;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__tabs {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-top: {{ section.settings.subheading_tabs_gap }}px;
+      width: 100%;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__tab {
+      background: none;
+      border: 0;
+      padding: 0 0 6px;
+      cursor: pointer;
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: capitalize;
+      color: #2B2B2B;
+      opacity: 0.4;
+      border-bottom: 1px solid transparent;
+      transition: opacity 0.2s ease;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__tab.active {
+      opacity: 1;
+      border-bottom: 1px solid #11110f;
+    }
+
+    @media (max-width: 749px) {
+      #ss-tfc-{{ section.id }} .ss-tfc__header {
+        padding-top: {{ section.settings.header_padding_top_mobile }}px;
+        padding-bottom: clamp(20px, 4vw, 28px);
+      }
+
+      #ss-tfc-{{ section.id }} .ss-tfc__heading {
+        font-size: clamp(22px, 6.5vw, 30px);
+      }
+
+      #ss-tfc-{{ section.id }} .ss-tfc__tab {
+        font-size: 14px;
+      }
+
+      #ss-tfc-{{ section.id }} {
+        padding-top: {{ section.settings.padding_top_mobile }}px;
+        padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+      }
+    }
+
+    /* ── Panels ── */
+    #ss-tfc-{{ section.id }} .ss-tfc__panel {
+      display: none;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__panel.active {
+      display: block;
+    }
+
+    /* ── Carousel ── */
+    #ss-tfc-{{ section.id }} .ss-tfc__carousel {
+      position: relative;
+      width: 100%;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__nav-btn {
+      display: none;
+      position: absolute;
+      top: 38%;
+      z-index: 6;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0.5px solid rgba(255,255,255,0.45);
+      border-radius: 0;
+      background: rgba(255,255,255,0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #2B2B2B;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 2px 12px rgba(17,17,15,0.08);
+      transition: opacity 0.28s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__nav-btn svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__nav-btn--prev {
+      inset-inline-start: clamp(10px, 1.8vw, 18px);
+      transform: translateY(-50%);
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__nav-btn--next {
+      inset-inline-end: clamp(10px, 1.8vw, 18px);
+      transform: translateY(-50%);
+    }
+
+    @media (min-width: 991px) {
+      #ss-tfc-{{ section.id }} .ss-tfc__nav-btn {
+        display: inline-flex;
+      }
+
+      #ss-tfc-{{ section.id }}:hover .ss-tfc__nav-btn.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @media (hover: hover) {
+        #ss-tfc-{{ section.id }} .ss-tfc__nav-btn.is-visible:hover {
+          background: rgba(255,255,255,0.72);
+          border-color: rgba(17,17,15,0.12);
+        }
+
+        #ss-tfc-{{ section.id }} .ss-tfc__nav-btn--prev.is-visible:hover {
+          transform: translateY(-50%) translateX(-1px);
+        }
+
+        #ss-tfc-{{ section.id }} .ss-tfc__nav-btn--next.is-visible:hover {
+          transform: translateY(-50%) translateX(1px);
+        }
+      }
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__viewport {
+      overflow-x: auto;
+      overflow-y: visible;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+      touch-action: pan-x pan-y;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    #ss-tfc-{{ section.id }} .grid,
+    #ss-tfc-{{ section.id }} .grid--uniform {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      gap: var(--ss-tfc-gap) !important;
+      width: max-content !important;
+      min-width: 100%;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      list-style: none;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap {
+      flex: 0 0 var(--ss-tfc-card-w);
+      width: var(--ss-tfc-card-w);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap .grid__item,
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap .grid__item.grid-product,
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap [class*="one-quarter"],
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap [class*="one-third"],
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap [class*="one-half"],
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap [class*="one-fifth"],
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap [class*="one-sixth"] {
+      flex: none !important;
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      float: none !important;
+      margin: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__item-wrap .grid__item.grid-product {
+      border: none !important;
+      padding: 0 !important;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__content {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100%;
+      overflow: visible;
+      position: relative;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item-image-wrapper {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__image-mask {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__content > .grid-product__tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      left: auto !important;
+      z-index: 4;
+      margin: 0 !important;
+      padding: 4px !important;
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__tag--sold-out,
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__tag--sale {
+      background: rgba(17,17,15,0.82);
+      color: #F2F0EB;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__tag--custom {
+      background: rgba(244,243,238,0.92);
+      color: #2B2B2B;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link {
+      text-decoration: none;
+      display: block;
+      width: 100%;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__image-mask img,
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__image-mask .image-element {
+      transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__meta {
+      padding: 8px 0 0 var(--ss-tfc-meta-inset);
+      margin: 0;
+      border: none;
+      width: 100%;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__title {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: #2B2B2B;
+      letter-spacing: 0;
+      margin: 0 0 3px !important;
+      line-height: 1.4;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__vendor {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 10px;
+      color: #2B2B2B;
+      font-weight: 300;
+      margin: 0 0 4px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__price {
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: #2B2B2B;
+      margin-top: 2px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__price--original {
+      text-decoration: line-through;
+      color: #C4BDB4;
+      margin-inline-end: 6px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__link .grid-product__price--savings {
+      font-size: 10px;
+      color: #2B2B2B;
+      margin-inline-start: 4px;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__best-seller-tag {
+      display: block;
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: #2B2B2B;
+      margin: 4px 0 0 0;
+      line-height: 1;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__best-seller-tag::before {
+      content: '— ';
+      letter-spacing: 0;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 0 0 0;
+      margin: 0 0 0 12px;
+      width: 100%;
+    }
+
+    @media (max-width: 749px) {
+      #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors {
+        margin-inline-start: 8px;
+      }
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch,
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch--small {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 0.5px solid rgba(0,0,0,0.12);
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.35s ease;
+    }
+
+    @media (hover: hover) {
+      #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch:hover,
+      #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch--small:hover {
+        transform: scale(1.12);
+        border-color: rgba(17,17,15,0.35);
+      }
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch.active,
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid__item.grid-product > .grid-product__colors .color-swatch--small.active {
+      box-shadow: 0 0 0 1.5px #F2F0EB, 0 0 0 2.5px #11110f;
+    }
+
+    /* this section has its own colour swatches under each card (swatch images, hover preview): no second row */
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__swatch-row { display: none !important; }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .grid-product__colors .ss-tfc__swatch--hidden {
+      display: none !important;
+    }
+
+    #ss-tfc-{{ section.id }} .ss-tfc__products .ss-tfc__swatch-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif;
+      font-size: 9px;
+      font-weight: 400;
+      color: #2B2B2B;
+    }
+
+    /* ── Breakpoints ── */
+    @media (max-width: 990px) {
+      #ss-tfc-{{ section.id }} { --ss-tfc-visible: 3; }
+    }
+
+    @media (max-width: 749px) {
+      #ss-tfc-{{ section.id }} { --ss-tfc-visible: 1.5; }
+    }
+  </style>
+
+  <!-- Header -->
+  <div class="ss-tfc__header">
+
+    {%- if section.settings.label != blank -%}
+      <span class="ss-tfc__label">{{ section.settings.label }}</span>
+    {%- endif -%}
+
+    <div class="ss-tfc__heading-row">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="ss-tfc__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.view_all -%}
+        {%- if women_collection != blank -%}
+          <a href="{{ women_collection.url }}" class="ss-tfc__header-link" data-view-all-link>{{ 'collections.general.all_of_collection' | t }}</a>
+        {%- elsif men_collection != blank -%}
+          <a href="{{ men_collection.url }}" class="ss-tfc__header-link" data-view-all-link>{{ 'collections.general.all_of_collection' | t }}</a>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="ss-tfc__subheading">{{ section.settings.subheading }}</p>
+    {%- endif -%}
+
+    <div class="ss-tfc__tabs">
+      <button class="ss-tfc__tab active" data-tab="women" type="button">Women</button>
+      <button class="ss-tfc__tab" data-tab="men" type="button">Men</button>
+    </div>
+
+  </div>
+
+  <!-- Women panel -->
+  <div class="ss-tfc__panel active" data-panel="women" data-collection-url="{{ women_collection.url }}">
+    <div class="ss-tfc__carousel">
+      <button type="button" class="ss-tfc__nav-btn ss-tfc__nav-btn--prev" aria-label="Previous products" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="ss-tfc__viewport" tabindex="0" role="region" aria-label="Women's products">
+        <div class="ss-tfc__products grid grid--uniform">
+          {%- if women_collection == blank or women_collection.products_count == 0 -%}
+            {%- for i in (1..product_limit) -%}
+              <div class="ss-tfc__item-wrap">
+                <div class="grid__item grid-product">
+                  <div class="grid-product__content">
+                    <div class="grid__item-image-wrapper">
+                      <div class="grid-product__image-mask">
+                        <div class="grid__image-ratio grid__image-ratio--square">
+                          {{ 'product-' | append: forloop.index | placeholder_svg_tag: 'placeholder-svg' }}
+                        </div>
+                      </div>
+                      <a href="#" class="grid-product__link">
+                        <div class="grid-product__meta">
+                          <div class="grid-product__title">Sample product</div>
+                          <div class="grid-product__price">BHD 19.900</div>
+                        </div>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for product in women_collection.products limit: product_limit -%}
+              {%- assign is_best_seller = false -%}
+              {%- if product.tags contains 'best-seller' or product.tags contains 'Best Seller' or product.tags contains 'bestseller' -%}
+                {%- assign is_best_seller = true -%}
+              {%- endif -%}
+              <div class="ss-tfc__item-wrap" data-best-seller="{{ is_best_seller }}">
+                {%- render 'product-grid-item',
+                  product: product,
+                  collection: women_collection,
+                  per_row: per_row,
+                  quick_shop_enable: false,
+                  fallback: fallback,
+                  loading: 'eager'
+                -%}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      <button type="button" class="ss-tfc__nav-btn ss-tfc__nav-btn--next" aria-label="Next products">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Men panel -->
+  <div class="ss-tfc__panel" data-panel="men" data-collection-url="{{ men_collection.url }}">
+    <div class="ss-tfc__carousel">
+      <button type="button" class="ss-tfc__nav-btn ss-tfc__nav-btn--prev" aria-label="Previous products" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="ss-tfc__viewport" tabindex="0" role="region" aria-label="Men's products">
+        <div class="ss-tfc__products grid grid--uniform">
+          {%- if men_collection == blank or men_collection.products_count == 0 -%}
+            {%- for i in (1..product_limit) -%}
+              <div class="ss-tfc__item-wrap">
+                <div class="grid__item grid-product">
+                  <div class="grid-product__content">
+                    <div class="grid__item-image-wrapper">
+                      <div class="grid-product__image-mask">
+                        <div class="grid__image-ratio grid__image-ratio--square">
+                          {{ 'product-' | append: forloop.index | placeholder_svg_tag: 'placeholder-svg' }}
+                        </div>
+                      </div>
+                      <a href="#" class="grid-product__link">
+                        <div class="grid-product__meta">
+                          <div class="grid-product__title">Sample product</div>
+                          <div class="grid-product__price">BHD 19.900</div>
+                        </div>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for product in men_collection.products limit: product_limit -%}
+              {%- assign is_best_seller = false -%}
+              {%- if product.tags contains 'best-seller' or product.tags contains 'Best Seller' or product.tags contains 'bestseller' -%}
+                {%- assign is_best_seller = true -%}
+              {%- endif -%}
+              <div class="ss-tfc__item-wrap" data-best-seller="{{ is_best_seller }}">
+                {%- render 'product-grid-item',
+                  product: product,
+                  collection: men_collection,
+                  per_row: per_row,
+                  quick_shop_enable: false,
+                  fallback: fallback,
+                  loading: 'eager'
+                -%}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      <button type="button" class="ss-tfc__nav-btn ss-tfc__nav-btn--next" aria-label="Next products">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('ss-tfc-{{ section.id }}');
+  if (!root) return;
+
+  var SWATCH_MAX = 4;
+
+  function forceEagerLoad(scope) {
+    (scope || root).querySelectorAll('img[loading="lazy"], img[data-src], img[data-srcset]').forEach(function (img) {
+      img.setAttribute('loading', 'eager');
+      if (img.dataset.src)    { img.src = img.dataset.src; delete img.dataset.src; }
+      if (img.dataset.srcset) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
+    });
+    (scope || root).querySelectorAll('[data-aos]').forEach(function (el) {
+      el.removeAttribute('data-aos');
+      el.classList.remove('aos-init');
+      el.classList.add('aos-animate');
+    });
+  }
+
+  function initBestSellerTags(scope) {
+    (scope || root).querySelectorAll('.ss-tfc__item-wrap[data-best-seller="true"]').forEach(function (wrap) {
+      if (wrap.querySelector('.ss-tfc__best-seller-tag')) return;
+      var title = wrap.querySelector('.grid-product__title') || wrap.querySelector('[class*="product__title"]');
+      if (!title) return;
+      var tag = document.createElement('span');
+      tag.className = 'ss-tfc__best-seller-tag';
+      tag.textContent = 'Best Seller';
+      title.insertAdjacentElement('afterend', tag);
+    });
+  }
+
+  function initSwatchOverflow(scope) {
+    (scope || root).querySelectorAll('.ss-tfc__products .grid-product__colors').forEach(function (wrap) {
+      var existingMore = wrap.querySelector('.ss-tfc__swatch-more');
+      if (existingMore) existingMore.remove();
+      wrap.querySelectorAll('.ss-tfc__swatch--hidden').forEach(function (s) { s.classList.remove('ss-tfc__swatch--hidden'); });
+      var swatches = wrap.querySelectorAll('.color-swatch, .color-swatch--small');
+      if (swatches.length <= SWATCH_MAX) return;
+      var extra = swatches.length - SWATCH_MAX;
+      for (var i = SWATCH_MAX; i < swatches.length; i++) { swatches[i].classList.add('ss-tfc__swatch--hidden'); }
+      var more = document.createElement('span');
+      more.className = 'ss-tfc__swatch-more';
+      more.textContent = '+' + extra;
+      more.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(more);
+    });
+  }
+
+  function initSwatchImages(scope) {
+    (scope || root).querySelectorAll('.grid__item.grid-product').forEach(function (item) {
+      var mask = item.querySelector('.grid-product__image-mask');
+      if (!mask) return;
+      var primaryImg = mask.querySelector('img.grid-product__image, .image-wrap img, .grid__image-ratio img, .image-element');
+      if (!primaryImg) return;
+      var originalSrc    = primaryImg.currentSrc || primaryImg.src;
+      var originalSrcset = primaryImg.getAttribute('srcset');
+      var fadeMs = 400;
+      item.querySelectorAll('.color-swatch[data-variant-image]:not(.ss-tfc__swatch--hidden), .color-swatch--small[data-variant-image]:not(.ss-tfc__swatch--hidden)').forEach(function (swatch) {
+        swatch.addEventListener('mouseenter', function () {
+          var url = swatch.getAttribute('data-variant-image');
+          if (!url || primaryImg.dataset.activeVariant === url) return;
+          primaryImg.dataset.activeVariant = url;
+          primaryImg.style.opacity = '0';
+          window.setTimeout(function () {
+            if (primaryImg.dataset.activeVariant !== url) return;
+            primaryImg.onload = function () { primaryImg.style.opacity = '1'; primaryImg.onload = null; };
+            primaryImg.src = url;
+            primaryImg.removeAttribute('srcset');
+            if (primaryImg.complete) primaryImg.style.opacity = '1';
+          }, fadeMs * 0.4);
+        });
+        swatch.addEventListener('mouseleave', function () {
+          delete primaryImg.dataset.activeVariant;
+          primaryImg.style.opacity = '0';
+          window.setTimeout(function () {
+            if (primaryImg.dataset.activeVariant) return;
+            primaryImg.onload = function () { primaryImg.style.opacity = '1'; primaryImg.onload = null; };
+            primaryImg.src = originalSrc;
+            if (originalSrcset) primaryImg.setAttribute('srcset', originalSrcset);
+            else primaryImg.removeAttribute('srcset');
+            if (primaryImg.complete) primaryImg.style.opacity = '1';
+          }, fadeMs * 0.4);
+        });
+      });
+    });
+  }
+
+  function initCarouselNav(panel) {
+    var viewport = panel.querySelector('.ss-tfc__viewport');
+    var prevBtn  = panel.querySelector('.ss-tfc__nav-btn--prev');
+    var nextBtn  = panel.querySelector('.ss-tfc__nav-btn--next');
+    if (!viewport || !prevBtn || !nextBtn) return;
+    var desktopMq = window.matchMedia('(min-width: 991px)');
+    function getStep() {
+      var card = viewport.querySelector('.ss-tfc__item-wrap');
+      return card ? card.offsetWidth : viewport.clientWidth * 0.2;
+    }
+    function updateNav() {
+      if (!desktopMq.matches) {
+        prevBtn.classList.remove('is-visible');
+        nextBtn.classList.remove('is-visible');
+        prevBtn.hidden = true;
+        nextBtn.hidden = true;
+        return;
+      }
+      var max = viewport.scrollWidth - viewport.clientWidth;
+      var pos = Math.abs(viewport.scrollLeft); // scrollLeft is negative in RTL
+      var canScroll = max > 4;
+      prevBtn.hidden = !canScroll;
+      nextBtn.hidden = !canScroll;
+      prevBtn.classList.toggle('is-visible', canScroll && pos > 4);
+      nextBtn.classList.toggle('is-visible', canScroll && pos < max - 4);
+      prevBtn.disabled = pos <= 4;
+      nextBtn.disabled = pos >= max - 4;
+    }
+    function dirSign() { return getComputedStyle(viewport).direction === 'rtl' ? -1 : 1; }
+    prevBtn.addEventListener('click', function () { viewport.scrollBy({ left: -dirSign() * getStep(), behavior: 'smooth' }); });
+    nextBtn.addEventListener('click', function () { viewport.scrollBy({ left: dirSign() * getStep(), behavior: 'smooth' }); });
+    viewport.addEventListener('scroll', updateNav, { passive: true });
+    window.addEventListener('resize', updateNav, { passive: true });
+    desktopMq.addEventListener('change', updateNav);
+    updateNav();
+  }
+
+  function initTabs() {
+    var tabs        = root.querySelectorAll('.ss-tfc__tab');
+    var panels      = root.querySelectorAll('.ss-tfc__panel');
+    var viewAllLink = root.querySelector('[data-view-all-link]');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = this.dataset.tab;
+
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        this.classList.add('active');
+
+        panels.forEach(function (panel) {
+          var isTarget = panel.dataset.panel === target;
+          panel.classList.toggle('active', isTarget);
+          if (isTarget) {
+            var vp = panel.querySelector('.ss-tfc__viewport');
+            if (vp) vp.scrollLeft = 0;
+          }
+        });
+
+        var activePanel = root.querySelector('.ss-tfc__panel.active');
+        var colUrl = activePanel ? activePanel.dataset.collectionUrl : '';
+        if (viewAllLink && colUrl) viewAllLink.href = colUrl;
+      });
+    });
+  }
+
+  function initSection() {
+    forceEagerLoad();
+    initBestSellerTags();
+    initSwatchOverflow();
+    initSwatchImages();
+    root.querySelectorAll('.ss-tfc__panel').forEach(function (panel) {
+      initCarouselNav(panel);
+    });
+    initTabs();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSection);
+  } else {
+    initSection();
+  }
+
+  document.addEventListener('shopify:section:load', function (e) {
+    if (e.detail && e.detail.sectionId === '{{ section.id }}') initSection();
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SS Tabbed Collection",
+  "class": "index-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "New In",
+      "placeholder": "e.g. New Arrivals"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the Collection",
+      "placeholder": "e.g. Shop the Collection"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Our most-loved styles, updated weekly",
+      "placeholder": "e.g. Our most-loved styles, updated weekly"
+    },
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "collection",
+      "id": "women_collection",
+      "label": "Women — Collection"
+    },
+    {
+      "type": "collection",
+      "id": "men_collection",
+      "label": "Men — Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_count",
+      "label": "Products per tab",
+      "default": 16,
+      "min": 4,
+      "max": 24,
+      "step": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "view_all",
+      "label": "Show View all link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Header spacing"
+    },
+    {
+      "type": "range",
+      "id": "header_padding_top",
+      "label": "Header top padding — desktop",
+      "default": 48,
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "header_padding_top_mobile",
+      "label": "Header top padding — mobile",
+      "default": 32,
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "label_heading_gap",
+      "label": "Gap — label to heading",
+      "default": 8,
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_subheading_gap",
+      "label": "Gap — heading to subheading",
+      "default": 6,
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "subheading_tabs_gap",
+      "label": "Gap — subheading to tabs",
+      "default": 20,
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding top — desktop",
+      "default": 0,
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding bottom — desktop",
+      "default": 0,
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top — mobile",
+      "default": 0,
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom — mobile",
+      "default": 0,
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Tabbed Collection",
+      "category": "Products"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["footer", "header", "custom.popups"]
+  }
+}
+{% endschema %}

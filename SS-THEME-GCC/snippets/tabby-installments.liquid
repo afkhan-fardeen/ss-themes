@@ -1,0 +1,53 @@
+{% if localization.country.iso_code == 'AE' %}
+{%- assign lang = localization.language.iso_code -%}
+{%- assign currency = cart.currency.iso_code -%}
+<div id="TabbyPromo"></div>
+<script>
+  (function () {
+    const productData = {{ product | json }};
+    const currency = '{{ currency }}';
+    const lang = '{{ lang }}';
+    const publicKey = 'pk_019eef21-5159-e46c-5c68-8810d9da8e33';
+    function getSelectedVariantPrice() {
+      const variantId = document.querySelector('[name="id"]')?.value;
+      if (!variantId) return null;
+      const variant = productData.variants.find(v => v.id == variantId);
+      if (!variant) return null;
+      return variant.price / 100.0;
+    }
+    function refreshTabby() {
+      const price = getSelectedVariantPrice();
+      if (!price) return;
+      const promo = document.getElementById('TabbyPromo');
+      if (promo) promo.innerHTML = '';
+      const config = {
+        selector: '#TabbyPromo',
+        currency: 'AED',
+        merchantCode: 'default',
+        price,
+        lang,
+        publicKey
+      };
+      new TabbyPromo(config);
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.tabby.ai/tabby-promo.js';
+    script.async = true;
+    script.onload = () => {
+      refreshTabby();
+      const variantSelector = document.querySelector('form[action*="/cart/add"] select');
+      if (variantSelector) {
+        variantSelector.addEventListener('change', refreshTabby);
+      }
+      const variantInput = document.querySelector('input[name="id"]');
+      if (variantInput) {
+        const observer = new MutationObserver(() => {
+          refreshTabby();
+        });
+        observer.observe(variantInput, { attributes: true, attributeFilter: ['value'] });
+      }
+    };
+    document.body.appendChild(script);
+  })();
+</script>
+{% endif %}

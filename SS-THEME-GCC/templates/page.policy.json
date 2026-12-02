@@ -1,0 +1,258 @@
+{
+  "sections": {
+    "main": {
+      "type": "ss-policy-page",
+      "blocks": {
+        "heading_01": {
+          "type": "heading",
+          "settings": {
+            "eyebrow": "Overview",
+            "heading": "30-day hassle-free returns.",
+            "anchor": "overview",
+            "show_in_nav": true,
+            "intro": "<p>You have <strong>30 days</strong> from the date of delivery to start a return. Once we receive your item, refunds are processed within <strong>10–15 business days</strong> back to your <strong>original payment method</strong>. Return shipping is at the customer's expense, and original shipping charges are non-refundable.</p>"
+          }
+        },
+        "highlight_02": {
+          "type": "highlight",
+          "settings": {
+            "label": "Return window",
+            "value": "30 days",
+            "sub": "from date of delivery"
+          }
+        },
+        "highlight_03": {
+          "type": "highlight",
+          "settings": {
+            "label": "Refund processing",
+            "value": "10–15 days",
+            "sub": "once item is received"
+          }
+        },
+        "notice_04": {
+          "type": "notice",
+          "settings": {
+            "text": "<p><strong>End of Season Sale items are final sale</strong> — they cannot be returned, refunded, or exchanged.</p>"
+          }
+        },
+        "heading_05": {
+          "type": "heading",
+          "settings": {
+            "eyebrow": "How to Return",
+            "heading": "Five steps. Start to finish.",
+            "anchor": "how-to-return",
+            "show_in_nav": true
+          }
+        },
+        "step_06": {
+          "type": "step",
+          "settings": {
+            "text": "<p>Log in to your account and locate your order</p>"
+          }
+        },
+        "step_07": {
+          "type": "step",
+          "settings": {
+            "text": "<p>Select <strong>Request Return</strong>, choose the item(s) and a return reason</p>"
+          }
+        },
+        "step_08": {
+          "type": "step",
+          "settings": {
+            "text": "<p>Our team reviews and responds within <strong>5–7 business days</strong></p>"
+          }
+        },
+        "step_09": {
+          "type": "step",
+          "settings": {
+            "text": "<p>Once approved, repack securely and attach the return label sent to your email</p>"
+          }
+        },
+        "step_10": {
+          "type": "step",
+          "settings": {
+            "text": "<p>Drop off at the designated carrier — tracking updates follow by email</p>"
+          }
+        },
+        "heading_11": {
+          "type": "heading",
+          "settings": {
+            "eyebrow": "Return Guidelines",
+            "heading": "To keep the process smooth.",
+            "anchor": "guidelines",
+            "show_in_nav": true,
+            "intro": "<p>Items must be <strong>unworn, unwashed, with all tags attached</strong>, and returned with proof of purchase within 30 days of delivery. Items that don't meet these conditions may be sent back to you at your expense.</p>"
+          }
+        },
+        "heading_12": {
+          "type": "heading",
+          "settings": {
+            "eyebrow": "Non-Returnable Items",
+            "heading": "A short, firm list.",
+            "anchor": "non-returnable",
+            "show_in_nav": true
+          }
+        },
+        "list_item_13": {
+          "type": "list_item",
+          "settings": {
+            "text": "Headwear"
+          }
+        },
+        "list_item_14": {
+          "type": "list_item",
+          "settings": {
+            "text": "Bodysuits"
+          }
+        },
+        "list_item_15": {
+          "type": "list_item",
+          "settings": {
+            "text": "Swimwear with hygiene liner removed"
+          }
+        },
+        "list_item_16": {
+          "type": "list_item",
+          "settings": {
+            "text": "Gift cards"
+          }
+        },
+        "list_item_17": {
+          "type": "list_item",
+          "settings": {
+            "text": "Sale or markdown items"
+          }
+        },
+        "list_item_18": {
+          "type": "list_item",
+          "settings": {
+            "text": "End of Season Sale items"
+          }
+        },
+        "heading_19": {
+          "type": "heading",
+          "settings": {
+            "eyebrow": "Common Questions",
+            "heading": "We're happy to help.",
+            "anchor": "questions",
+            "show_in_nav": true
+          }
+        },
+        "faq_20": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you offer exchanges?",
+            "answer": "<p>We don't offer direct exchanges. Return your item and place a new order for the size or style you need.</p>"
+          }
+        },
+        "faq_21": {
+          "type": "faq",
+          "settings": {
+            "question": "I used a promo code — what happens to my refund?",
+            "answer": "<p>Refunds reflect the <strong>discounted amount paid</strong>. Promo codes are single-use and can't be reinstated.</p>"
+          }
+        },
+        "faq_22": {
+          "type": "faq",
+          "settings": {
+            "question": "I can't select an item in the return portal",
+            "answer": "<p>The item may be excluded from returns, or the return window may have expired. Contact us if you think this is an error.</p>"
+          }
+        },
+        "faq_23": {
+          "type": "faq",
+          "settings": {
+            "question": "I lost my return label",
+            "answer": "<p>Check your return confirmation email — the label can be downloaded again from there.</p>"
+          }
+        },
+        "faq_24": {
+          "type": "faq",
+          "settings": {
+            "question": "My item has a manufacturing defect",
+            "answer": "<p>Contact us directly — we stand behind our quality and will find a solution. This doesn't cover normal wear, improper care, or accidental damage.</p>"
+          }
+        },
+        "faq_25": {
+          "type": "faq",
+          "settings": {
+            "question": "Need help?",
+            "answer": "<p>Email us at <a href=\"mailto:wecare@seissense.com\">wecare@seissense.com</a> — we're always happy to help.</p>"
+          }
+        },
+        "button_26": {
+          "type": "button",
+          "settings": {
+            "label": "Contact us →",
+            "link": "/pages/contact"
+          }
+        }
+      },
+      "block_order": [
+        "heading_01",
+        "highlight_02",
+        "highlight_03",
+        "notice_04",
+        "heading_05",
+        "step_06",
+        "step_07",
+        "step_08",
+        "step_09",
+        "step_10",
+        "heading_11",
+        "heading_12",
+        "list_item_13",
+        "list_item_14",
+        "list_item_15",
+        "list_item_16",
+        "list_item_17",
+        "list_item_18",
+        "heading_19",
+        "faq_20",
+        "faq_21",
+        "faq_22",
+        "faq_23",
+        "faq_24",
+        "faq_25",
+        "button_26"
+      ],
+      "settings": {
+        "eyebrow": "Seissense Care",
+        "title": "Returns & Refunds",
+        "description": "We want you to love every purchase. If something isn't right, here's everything you need to know — clear terms, no runaround.",
+        "hero_style": "sand",
+        "show_nav": true,
+        "nav_label": "",
+        "sticky_offset": 100
+      }
+    },
+    "advanced_content_footer": {
+      "type": "advanced-content",
+      "blocks": {
+        "liquid_VaPjxj": {
+          "type": "liquid",
+          "settings": {
+            "code": "<section class=\"ss-final\">\n  <div class=\"ss-final-inner\">\n    <div class=\"ss-final__logo-wrap\">\n      <img class=\"ss-final-logo\" src=\"https://cdn.shopify.com/s/files/1/0788/4469/0661/files/seissense_logo_white.svg?v=1778150301\" alt=\"Seissense\" loading=\"lazy\">\n    </div>\n  </div>\n\n  <div class=\"ss-marquee-wrap\">\n    <div class=\"ss-marquee-track\">\n      <span class=\"ss-marquee-item\">Every Move Matters</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Build your capsule. Wear with intention.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Performance without compromise starts here.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Every Move Matters</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Build your capsule. Wear with intention.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Performance without compromise starts here.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Every Move Matters</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Build your capsule. Wear with intention.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n      <span class=\"ss-marquee-item\">Performance without compromise starts here.</span>\n      <span class=\"ss-marquee-sep\" aria-hidden=\"true\">·</span>\n    </div>\n  </div>\n</section>\n\n<style>\n  .ss-final {\n    position: relative;\n    background: #11110F;\n    overflow: hidden;\n    padding: clamp(28px, 4vw, 48px) 0 0;\n    text-align: center;\n    display: block;\n    font-family: 'Acumin Pro', 'Acumin-RPro', Helvetica, Arial, sans-serif;\n    -webkit-font-smoothing: antialiased;\n  }\n\n  .ss-final-inner {\n    position: relative;\n    z-index: 2;\n    max-width: 920px;\n    margin: 0 auto;\n    padding: 0 24px clamp(20px, 3vw, 32px);\n  }\n\n  .ss-final__logo-wrap {\n    display: inline-block;\n  }\n\n  .ss-final-logo {\n    display: block;\n    margin: 0 auto;\n  }\n\n  /* ── Marquee ── */\n  .ss-marquee-wrap {\n    width: 100%;\n    overflow: hidden;\n    border-top: 0.5px solid rgba(244, 243, 238, 0.1);\n    padding: clamp(16px, 2.5vw, 28px) 0 clamp(24px, 3.5vw, 40px);\n    mask-image: linear-gradient(\n      to right,\n      transparent 0%,\n      #11110F 6%,\n      #11110F 94%,\n      transparent 100%\n    );\n    -webkit-mask-image: linear-gradient(\n      to right,\n      transparent 0%,\n      #11110F 6%,\n      #11110F 94%,\n      transparent 100%\n    );\n  }\n\n  .ss-marquee-track {\n    display: flex;\n    align-items: center;\n    white-space: nowrap;\n    width: max-content;\n    animation: ssMarquee 32s linear infinite;\n  }\n\n  .ss-marquee-wrap:hover .ss-marquee-track {\n    animation-play-state: paused;\n  }\n\n  .ss-marquee-item {\n    font-family: 'Acumin Pro', 'Acumin-RPro', Helvetica, Arial, sans-serif;\n    font-size: clamp(32px, 4.5vw, 72px);\n    font-weight: 400;\n    line-height: 0.94;\n    letter-spacing: -0.065em;\n    color: #F4F3EE;\n    white-space: nowrap;\n    padding: 0 12px;\n  }\n\n  .ss-marquee-sep {\n    font-size: clamp(20px, 3vw, 48px);\n    color: #87846D;\n    padding: 0 6px;\n    flex-shrink: 0;\n    letter-spacing: 0;\n  }\n\n  @keyframes ssMarquee {\n    0%   { transform: translateX(0); }\n    100% { transform: translateX(-33.333%); }\n  }\n\n  @media (max-width: 749px) {\n    .ss-final { padding-top: 20px; }\n    .ss-final-inner { padding-bottom: 14px; }\n    .ss-marquee-wrap { padding: 14px 0 24px; }\n    .ss-marquee-track { animation-duration: 22s; }\n  }\n</style>",
+            "width": "100%",
+            "alignment": "center"
+          }
+        }
+      },
+      "block_order": [
+        "liquid_VaPjxj"
+      ],
+      "custom_css": [
+        ".custom__item {padding-bottom: 0 !important; margin-bottom: -5px !important;}"
+      ],
+      "name": "t:sections.advanced-content.presets.custom_content.name",
+      "settings": {
+        "full_width": true,
+        "space_around": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "advanced_content_footer"
+  ]
+}

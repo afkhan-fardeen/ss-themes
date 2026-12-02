@@ -1,0 +1,212 @@
+{%- comment -%}
+  [ZW] Enhanced with emoji flags for better currency identification
+  Accepts:
+  - section {Section}
+  - button_class {String}
+  - button_prepend_text {String}
+  - append_id {String}
+{%- endcomment -%}
+
+{% liquid
+  comment
+    [ZW] Force display with flag - ignore theme settings for better UX
+  endcomment
+  assign button_text = localization.country.currency.iso_code | append: ' ' | append: localization.country.currency.symbol
+%}
+
+{%- if button_prepend_text -%}
+  {%- assign button_text = button_text | prepend: ' ' | prepend: button_prepend_text -%}
+{%- endif -%}
+
+{%- comment -%} [ZW] Get current country flag {%- endcomment -%}
+{%- assign current_country_code = localization.country.iso_code -%}
+{%- capture current_flag -%}
+  {%- case current_country_code -%}
+    {%- when 'US' -%}🇺🇸
+    {%- when 'CA' -%}🇨🇦
+    {%- when 'GB' -%}🇬🇧
+    {%- when 'AU' -%}🇦🇺
+    {%- when 'NZ' -%}🇳🇿
+    {%- when 'DE' -%}🇩🇪
+    {%- when 'FR' -%}🇫🇷
+    {%- when 'IT' -%}🇮🇹
+    {%- when 'ES' -%}🇪🇸
+    {%- when 'NL' -%}🇳🇱
+    {%- when 'BE' -%}🇧🇪
+    {%- when 'CH' -%}🇨🇭
+    {%- when 'AT' -%}🇦🇹
+    {%- when 'SE' -%}🇸🇪
+    {%- when 'NO' -%}🇳🇴
+    {%- when 'DK' -%}🇩🇰
+    {%- when 'FI' -%}🇫🇮
+    {%- when 'PL' -%}🇵🇱
+    {%- when 'CZ' -%}🇨🇿
+    {%- when 'IE' -%}🇮🇪
+    {%- when 'PT' -%}🇵🇹
+    {%- when 'JP' -%}🇯🇵
+    {%- when 'KR' -%}🇰🇷
+    {%- when 'CN' -%}🇨🇳
+    {%- when 'IN' -%}🇮🇳
+    {%- when 'SG' -%}🇸🇬
+    {%- when 'BR' -%}🇧🇷
+    {%- when 'MX' -%}🇲🇽
+    {%- when 'ZA' -%}🇿🇦
+    {%- when 'AE' -%}🇦🇪
+    {%- when 'SA' -%}🇸🇦
+    {%- when 'IL' -%}🇮🇱
+    {%- when 'TR' -%}🇹🇷
+    {%- when 'RU' -%}🇷🇺
+    {%- when 'HK' -%}🇭🇰
+    {%- when 'TW' -%}🇹🇼
+    {%- else -%}🌍
+  {%- endcase -%}
+{%- endcapture -%}
+
+<details id="Country-drawer-{{- append_id -}}" class="country-drawer drawer__container">
+  <summary
+    class="drawer__button drawer__button--text text--link {{ button_class }}"
+    id="Country-drawer-button-{{- append_id -}}"
+    aria-label="{{- 'theme.localization.country' | t -}}"
+  >
+    <span class="drawer__button-flag" style="font-size: 18px; margin-right: 6px;">{{- current_flag -}}</span>
+    <span class="drawer__button-text">{{- button_text -}}</span>
+    <noscript>
+      {%- render 'icon', icon_name: 'theme-arrow' -%}
+    </noscript>
+  </summary>
+
+  <div class="drawer__content js-drawer color-{{ settings.color_scheme_for_drawers }} gradient" id="Country-menu-drawer-{{- append_id -}}" tabindex="-1">
+    <button
+      class="drawer__button-close text-current button-reset no-js-hidden js-btn-close-drawer"
+      aria-label="{{- 'theme.actions.close' | t -}}"
+      aria-controls="Country-menu-drawer-{{- append_id -}}"
+      aria-expanded="false"
+    >
+      {%- render 'icon', icon_name: 'theme-close' -%}
+    </button>
+
+    <div class="drawer__row drawer__row--gutter-sm">
+      {%- if settings.show_country_drawer_title -%}
+        <h2 class="drawer__title">
+          {{- 'theme.localization.change_country' | t -}}
+        </h2>
+      {%- endif -%}
+      {%- if settings.show_country_drawer_content -%}
+        <p>{{- 'theme.localization.content' | t -}}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+      <div class="drawer__row">
+        <localization-form>
+          {% form 'localization', id: append_id %}
+            {%- if localization.available_countries.size > 1 -%}
+              <div class="form-row">
+                <div class="select-input">
+                  <label for="country-drawer-selector-{{- append_id -}}" class="select-input__label visually-hidden">
+                    {{- 'theme.localization.change_currency' | t -}}
+                  </label>
+
+                  <div class="select-input__wrapper">
+                    <select
+                      name="country_code"
+                      id="country-drawer-selector-{{- append_id -}}"
+                      class="select-input__el"
+                      aria-describedby="a11y-refresh-page-message"
+                    >
+                      {%- for country in localization.available_countries -%}
+                        {%- assign country_code = country.iso_code -%}
+                        {%- capture country_flag -%}
+                          {%- case country_code -%}
+                            {%- when 'US' -%}🇺🇸
+                            {%- when 'CA' -%}🇨🇦
+                            {%- when 'GB' -%}🇬🇧
+                            {%- when 'AU' -%}🇦🇺
+                            {%- when 'NZ' -%}🇳🇿
+                            {%- when 'DE' -%}🇩🇪
+                            {%- when 'FR' -%}🇫🇷
+                            {%- when 'IT' -%}🇮🇹
+                            {%- when 'ES' -%}🇪🇸
+                            {%- when 'NL' -%}🇳🇱
+                            {%- when 'BE' -%}🇧🇪
+                            {%- when 'CH' -%}🇨🇭
+                            {%- when 'AT' -%}🇦🇹
+                            {%- when 'SE' -%}🇸🇪
+                            {%- when 'NO' -%}🇳🇴
+                            {%- when 'DK' -%}🇩🇰
+                            {%- when 'FI' -%}🇫🇮
+                            {%- when 'PL' -%}🇵🇱
+                            {%- when 'CZ' -%}🇨🇿
+                            {%- when 'IE' -%}🇮🇪
+                            {%- when 'PT' -%}🇵🇹
+                            {%- when 'JP' -%}🇯🇵
+                            {%- when 'KR' -%}🇰🇷
+                            {%- when 'CN' -%}🇨🇳
+                            {%- when 'IN' -%}🇮🇳
+                            {%- when 'SG' -%}🇸🇬
+                            {%- when 'BR' -%}🇧🇷
+                            {%- when 'MX' -%}🇲🇽
+                            {%- when 'ZA' -%}🇿🇦
+                            {%- when 'AE' -%}🇦🇪
+                            {%- when 'SA' -%}🇸🇦
+                            {%- when 'IL' -%}🇮🇱
+                            {%- when 'TR' -%}🇹🇷
+                            {%- when 'RU' -%}🇷🇺
+                            {%- when 'HK' -%}🇭🇰
+                            {%- when 'TW' -%}🇹🇼
+                            {%- else -%}🌍
+                          {%- endcase -%}
+                        {%- endcapture -%}
+                        {%- capture option_text -%}
+                          {{- country_flag -}} {{- country.name -}} ({{- country.currency.iso_code -}} {{- country.currency.symbol -}})
+                        {%- endcapture -%}
+
+                        <option value="{{- country.iso_code -}}"{% if localization.country.iso_code == country.iso_code %} selected{% endif %}>
+                          {{- option_text -}}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                    {%- render 'icon', icon_name: 'theme-chevron-down', class: 'icon' -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+
+            {%- if localization.available_languages.size > 1 -%}
+              <div class="form-row">
+                <div class="select-input">
+                  <label for="country-drawer-language-{{- append_id -}}" class="select-input__label visually-hidden">
+                    {{- 'theme.localization.change_language' | t -}}
+                  </label>
+
+                  <div class="select-input__wrapper">
+                    <select
+                      name="language_code"
+                      id="country-drawer-language-{{- append_id -}}"
+                      class="select-input__el"
+                      aria-describedby="a11y-refresh-page-message"
+                    >
+                      {%- for language in localization.available_languages -%}
+                        <option value="{{- language.iso_code -}}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                          {{- language.endonym_name | capitalize -}}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+
+                    {% render 'icon', icon_name: 'theme-chevron-down', class: 'icon' %}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+
+            <div class="form-row no-js">
+              <button type="submit" class="button button--outlined button--full no-js">
+                {{- 'theme.localization.submit' | t -}}
+              </button>
+            </div>
+          {% endform %}
+        </localization-form>
+      </div>
+    {%- endif -%}
+  </div>
+</details>

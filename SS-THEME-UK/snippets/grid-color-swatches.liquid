@@ -1,0 +1,58 @@
+{% comment %}
+Grid Color Swatches
+Lightweight swatch renderer for product cards / grids.
+
+Why this exists:
+The theme's main swatch system depends on block.settings
+and product form context which do not exist in product grids.
+
+This snippet safely renders color swatches using variant data only.
+
+Safe:
+• does not affect PDP
+• does not affect variant picker
+• only renders when color option exists
+{% endcomment %}
+
+{% unless product.has_only_default_variant %}
+
+{% assign color_option_index = nil %}
+
+{% for option in product.options %}
+  {% assign option_downcase = option | downcase %}
+  {% if option_downcase == 'color' or option_downcase == 'colour' %}
+    {% assign color_option_index = forloop.index0 %}
+  {% endif %}
+{% endfor %}
+
+{% if color_option_index != nil %}
+
+<div class="grid-color-swatches">
+
+{% assign rendered_colors = '' %}
+
+{% for variant in product.variants %}
+
+  {% assign color_value = variant.options[color_option_index] %}
+
+  {% unless rendered_colors contains color_value %}
+
+    <a
+      href="{{ variant.url }}"
+      class="grid-swatch"
+      title="{{ color_value }}"
+      aria-label="{{ color_value }}"
+      style="background: {{ color_value | downcase }};"
+    ></a>
+
+    {% assign rendered_colors = rendered_colors | append: color_value %}
+
+  {% endunless %}
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+{% endunless %}

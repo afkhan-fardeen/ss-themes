@@ -1,0 +1,19 @@
+/**
+ * [ZW] Mobile Touch Target Density Fix
+ * Page 5 - UX Audit Recommendation
+ * Simple horizontal spacing between touch targets
+ */
+
+@media screen and (max-width: 749px) {
+  /* Add horizontal spacing only */
+  .header__utils-items {
+    gap: 1.2rem;
+  }
+  
+  /* Remove default tap highlight */
+  .header__utils-item a,
+  .header__utils-item button,
+  .header__utils-item summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

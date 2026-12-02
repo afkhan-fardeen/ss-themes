@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "main": {
+      "type": "ss-pdp",
+      "settings": {
+        "open_bag": false
+      }
+    },
+    "why": {
+      "type": "ss-pdp-why",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "title": "PFAS Free",
+            "text": "No forever chemicals. In any piece. Ever."
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "title": "OEKO-TEX Certified",
+            "text": "Independently tested. Safe for your skin."
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "title": "Recycled Materials",
+            "text": "Fishing nets. Plastic bottles. Built to perform."
+          }
+        },
+        "p4": {
+          "type": "point",
+          "settings": {
+            "title": "FUZE Technology",
+            "text": "Antimicrobial protection. Lasts a lifetime."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settings": {
+        "heading": "Why Seissense",
+        "eyebrow": "Every Move Matters"
+      }
+    },
+    "reviews": {
+      "type": "apps",
+      "blocks": {
+        "judge_me_reviews_review_widget_GBitMn": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "real_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "other_products_reviews"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_GBitMn"
+      ],
+      "settings": {
+        "full_width": false,
+        "space_around": true
+      }
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "product_recommendations_heading": "You may also like",
+        "related_count": 5,
+        "products_per_row": 5
+      }
+    }
+  },
+  "order": [
+    "main",
+    "why",
+    "reviews",
+    "product-recommendations"
+  ]
+}

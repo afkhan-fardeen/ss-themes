@@ -1,0 +1,11 @@
+{% doc %}
+  Empty bag: a short message and two ways in. Used by the cart drawer and the cart page.
+{% enddoc %}
+
+<div class="ss-cart-empty">
+  <p class="ss-cart-empty__title">{{ 'cart.empty_bag' | t }}</p>
+  <div class="ss-cart-empty__actions">
+    <a href="{{ routes.collections_url }}/women" class="ss-cart-empty__cta">{{ 'cart.shop_women' | t }}</a>
+    <a href="{{ routes.collections_url }}/men" class="ss-cart-empty__cta">{{ 'cart.shop_men' | t }}</a>
+  </div>
+</div>

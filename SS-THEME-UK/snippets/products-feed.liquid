@@ -1,0 +1,282 @@
+{% comment %}
+    Renders a product feed
+
+    Accepts:
+    - section: {Object} Section object used for default, title and button settings
+    - section_classes: {String} Classes to be added to the section element
+    - element?: {String} Custom element, default is 'card-product-slider'
+    - attr?: {String} Data attributes
+    - products_array: {Array[Objects]} Product objects array
+    - url: {String} URL, if there are recommendations
+
+    Usage:
+    {%- render 'products-feed', products_array: collection.products -%}
+{% endcomment %}
+
+{%- liquid
+  assign element = element | default: 'card-product-slider'
+  assign products_array = products_array | default: nil
+  assign attr = attr | default: ''
+  assign url = url | default: nil
+  assign products_limit = section.settings.max_products | default: 50
+  assign section_name = section_name | default: 'products-feed'
+  assign section_blocks = section_blocks | default: nil
+-%}
+
+{%- if products_array != nil or url -%}
+
+  {%- style -%}
+    #shopify-section-{{ section.id }} > div {
+      padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+      padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+    }
+    .product-feed.section {
+      padding: 0;
+    }
+
+    /* ── Heading ─────────────────────────────────────────────── */
+    #shopify-section-{{ section.id }} .section__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-end: 2rem;
+    }
+
+    #shopify-section-{{ section.id }} .section__head-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    #shopify-section-{{ section.id }} .section__heading {
+      margin: 0;
+      letter-spacing: normal;
+      text-transform: capitalize;
+      font-weight: 400;
+    }
+
+    #shopify-section-{{ section.id }} .h6.rte {
+      letter-spacing: 0.04em;
+      text-transform: capitalize;
+      opacity: 0.5;
+      font-size: 1.1rem;
+    }
+
+    /* ── Slider offset fix (matches theme's -6px margin) ─────── */
+    #shopify-section-{{ section.id }} .card-product-slider {
+      padding-left: 0 !important;
+      margin-left: -6px !important;
+    }
+
+    /* ── No gap between slides ───────────────────────────────── */
+    #shopify-section-{{ section.id }} .swiper-wrapper {
+      gap: 0 !important;
+    }
+
+    #shopify-section-{{ section.id }} .swiper-slide {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* ── Product card content padding ────────────────────────── */
+    #shopify-section-{{ section.id }} .product-card .product-card__content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-2);
+      padding-left: 5px;
+    }
+
+    /* ── Chevron buttons — overlaid on images, desktop only ──── */
+    #shopify-section-{{ section.id }} .section__body {
+      position: relative;
+    }
+
+    #shopify-section-{{ section.id }} .card-slider__buttons {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+      padding: 0;
+    }
+
+    #shopify-section-{{ section.id }} .swiper-button {
+      width: 3.6rem;
+      height: 3.6rem;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: all;
+      transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    #shopify-section-{{ section.id }} .swiper-button:hover {
+      background: rgba(255, 255, 255, 1);
+      transform: scale(1.06);
+    }
+
+    #shopify-section-{{ section.id }} .swiper-button.swiper-button-disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #shopify-section-{{ section.id }} .swiper-button svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      display: block;
+    }
+
+    /* prev arrow points left, next points right */
+    #shopify-section-{{ section.id }} .swiper-button--prev-{{ section.id }} svg {
+      transform: rotate(180deg);
+    }
+
+    #shopify-section-{{ section.id }} .swiper-button--next-{{ section.id }} svg {
+      transform: rotate(0deg);
+    }
+
+    /* ── Hide chevrons on mobile ─────────────────────────────── */
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} .card-slider__buttons {
+        display: none !important;
+      }
+    }
+
+    /* ── Section foot ────────────────────────────────────────── */
+    #shopify-section-{{ section.id }} .section__foot {
+      margin-block-start: 1.6rem;
+    }
+
+    #shopify-section-{{ section.id }} .section__head--buttons {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  {%- endstyle -%}
+
+  {{- 'component-card-product-slider.aio.min.css' | asset_url | stylesheet_tag -}}
+  {{- 'component-card-product.aio.min.css' | asset_url | stylesheet_tag -}}
+
+  <script src="{{- 'card-product-slider.js' | asset_url -}}" defer="defer"></script>
+
+  {%- if element == 'recently-viewed-products' -%}
+    <script src="{{- 'recently-viewed-products.js' | asset_url -}}" defer="defer"></script>
+  {%- endif -%}
+
+  {%- assign section_additional_classes = '' -%}
+  {%- if url and recommendations.performed and recommendations.products_count > 0 -%}
+    {%- assign products_array = recommendations.products -%}
+    {%- assign section_additional_classes = section_additional_classes | append: ' hidden' -%}
+  {%- endif -%}
+
+  {%- assign section_button = blank -%}
+  {%- if section.settings.button_label != blank -%}
+    {%- capture section_button -%}
+      {%- render 'button',
+        type: 'link',
+        class: 'button custom_class',
+        button_style: section.settings.button_style,
+        value: section.settings.button_label,
+        href: section.settings.button_link
+      -%}
+    {%- endcapture -%}
+  {%- endif -%}
+
+  <div class="color-{{ section.settings.color_scheme }} gradient">
+    <div class="section product-feed overflow-hidden js-animation-fade-in {{ section.settings.layout }} {{ section_additional_classes | strip }}" data-section-id="{{- section.id -}}">
+      <div class="container {{ section.settings.section_width }}">
+
+        {%- if section.settings.heading != blank or section_button != blank -%}
+          <div class="section__head">
+            <div class="section__head-title">
+              {%- if section.settings.subheading != blank -%}
+                <span class="h6 rte">{{- section.settings.subheading -}}</span>
+              {%- endif -%}
+              {%- if section.settings.heading != blank -%}
+                <h2 class="section__heading {{ section.settings.heading_size }}">{{- section.settings.heading -}}</h2>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="section__body">
+
+          {%- capture data_swiper_options -%}
+            {
+              "spaceBetweenDesktop": 0,
+              "spaceBetweenMobile": 0,
+              "slidesPerViewMobile": 2,
+              {% if section.settings.show_navigation_arrows %}
+                "navigation": {
+                  "prevEl": ".swiper-button--prev-{{ section.id }}",
+                  "nextEl": ".swiper-button--next-{{ section.id }}"
+                },
+              {% endif %}
+              {% if section.settings.slider_autoplay > 0 %}
+                "autoplay": {
+                  "delay": {{ section.settings.slider_autoplay | times: 1000 }}
+                },
+              {% endif %}
+              "swiperName": "products-feed"
+            }
+          {%- endcapture -%}
+
+          <{{ element }}
+            data-init-quick-cart
+            class="swiper card-product-slider {% if section.settings.enable_slideshow_overflow %}overflow-unset{% endif %}"
+            data-section-id="{{- section.id -}}"
+            data-swiper-options='{{ data_swiper_options | strip_newlines | replace: " ", "" }}'
+            {% if url %}data-url="{{- url -}}"{% endif %}
+            {{ attr }}
+          >
+            <div class="swiper-wrapper card-product-slider__wrapper">
+              {%- if products_array -%}
+                {%- unless section.settings.show_unavailable_products -%}
+                  {%- assign products_array = products_array | where: 'available' -%}
+                {%- endunless -%}
+
+                {%- for product in products_array limit: products_limit -%}
+                  <div class="swiper-slide card-product-slider__slide">
+                    {% render 'card-product', product_ref: product, section_id: section.id, image_per_view: 1 %}
+                  </div>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          </{{ element }}>
+
+          {%- if section.settings.show_navigation_arrows -%}
+            <div class="card-slider__buttons no-js-hidden">
+              <button class="swiper-button swiper-button--prev-{{ section.id }}" aria-label="{{- 'theme.actions.previous' | t -}}">
+                {%- render 'icon', icon_name: 'theme-chevron' -%}
+              </button>
+              <button class="swiper-button swiper-button--next-{{ section.id }}" aria-label="{{- 'theme.actions.next' | t -}}">
+                {%- render 'icon', icon_name: 'theme-chevron' -%}
+              </button>
+            </div>
+          {%- endif -%}
+
+        </div>
+
+        {%- if section_button != blank -%}
+          <div class="section__foot">
+            <div class="section__head--buttons">
+              {{ section_button | replace_first: 'custom_class' }}
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+
+{%- endif -%}

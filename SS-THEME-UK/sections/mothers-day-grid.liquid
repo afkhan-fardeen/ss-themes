@@ -1,0 +1,139 @@
+{% comment %}
+Mother's Day Products Grid
+• Gift card first
+• Show 12 products initially
+• Load more button
+• Uses theme card-product snippet
+{% endcomment %}
+
+{{ 'component-card-product.aio.min.css' | asset_url | stylesheet_tag }}
+
+<style>
+.mothers-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:24px;
+}
+
+@media(max-width:1024px){
+.mothers-grid{grid-template-columns:repeat(3,1fr);}
+}
+
+@media(max-width:768px){
+.mothers-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+.mothers-product-hidden{
+display:none;
+}
+
+.mothers-load-more{
+text-align:center;
+margin-top:40px;
+}
+
+.mothers-load-more button{
+padding:12px 28px;
+cursor:pointer;
+}
+</style>
+
+
+
+<section class="section section-mothers-products">
+
+<div class="container max-w-page">
+
+<div id="mothers-grid" class="mothers-grid">
+
+{% comment %} Gift Card First {% endcomment %}
+
+{% assign gift_card = all_products['seissense-gift-card'] %}
+
+{% if gift_card %}
+{% render 'card-product', product_ref: gift_card, section_id: section.id %}
+{% endif %}
+
+
+
+{% comment %} All Products {% endcomment %}
+
+{% assign index = 0 %}
+
+{% for product in collections.all.products %}
+
+{% unless product.handle == 'seissense-gift-card' %}
+
+{% assign index = index | plus: 1 %}
+
+<div class="{% if index > 13 %}mothers-product-hidden{% endif %} mothers-product">
+
+{% render 'card-product', product_ref: product, section_id: section.id %}
+
+</div>
+
+{% endunless %}
+
+{% endfor %}
+
+</div>
+
+
+
+{% comment %} Load More Button {% endcomment %}
+
+<div class="mothers-load-more">
+
+<button id="mothers-load-more-btn">
+Show More
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+let products = document.querySelectorAll(".mothers-product-hidden");
+let button = document.getElementById("mothers-load-more-btn");
+
+let step = 12;
+let current = 0;
+
+button.addEventListener("click", function(){
+
+for(let i=current; i < current + step && i < products.length; i++){
+products[i].style.display = "block";
+}
+
+current += step;
+
+if(current >= products.length){
+button.style.display = "none";
+}
+
+});
+
+});
+
+</script>
+
+
+
+{% schema %}
+{
+"name": "Mother's Day Products",
+"settings": [],
+"presets":[
+{
+"name":"Mother's Day Products"
+}
+]
+}
+{% endschema %}

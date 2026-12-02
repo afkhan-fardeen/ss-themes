@@ -1,0 +1,200 @@
+{%- comment -%}
+  [ZW] Delivery & Returns Info + Estimated Delivery (Pages 52-53)
+  
+  TO USE:
+  1. Copy ALL of this file content
+  2. In Shopify Theme Editor → Product page
+  3. Add block → Custom Liquid
+  4. Paste this code
+  5. Position it after "Buy buttons"
+  
+  TO CUSTOMIZE:
+  - Edit text/icons directly below (lines 30-80)
+  - Change delivery days in line 75: data-min-days="3" data-max-days="5"
+{%- endcomment -%}
+
+<style>
+  .zw-delivery-section {
+    margin-top: 20px;
+    padding: 20px 0;
+    border-top: 1px solid #e0e0e0;
+  }
+  
+  .zw-delivery-info {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .zw-delivery-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .zw-delivery-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 30px;
+    text-align: center;
+  }
+  
+  .zw-delivery-content {
+    flex: 1;
+  }
+  
+  .zw-delivery-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 4px;
+  }
+  
+  .zw-delivery-text {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+  }
+  
+  .zw-delivery-text a {
+    color: #000;
+    text-decoration: underline;
+  }
+  
+  .zw-estimated-delivery {
+    margin-top: 15px;
+    padding: 15px;
+    background: #e8f5e9;
+    border-left: 4px solid #28a745;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .zw-estimated-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  
+  .zw-estimated-content {
+    flex: 1;
+  }
+  
+  .zw-estimated-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 4px;
+  }
+  
+  .zw-estimated-date {
+    font-size: 16px;
+    font-weight: 700;
+    color: #28a745;
+  }
+  
+  @media screen and (max-width: 749px) {
+    .zw-delivery-section {
+      padding: 15px 0;
+    }
+    
+    .zw-delivery-item {
+      gap: 10px;
+    }
+    
+    .zw-delivery-icon {
+      font-size: 20px;
+      width: 24px;
+    }
+  }
+</style>
+
+<div class="zw-delivery-section">
+  {%- comment -%} [ZW] Page 52: Delivery & Returns Info - Delete any section you don't want {%- endcomment -%}
+  <div class="zw-delivery-info">
+    
+    <div class="zw-delivery-item">
+      <div class="zw-delivery-icon">🚚</div>
+      <div class="zw-delivery-content">
+        <div class="zw-delivery-title">Free Shipping</div>
+        <div class="zw-delivery-text">
+          On orders over $50. Standard delivery in 3-5 business days.
+        </div>
+      </div>
+    </div>
+    
+    <div class="zw-delivery-item">
+      <div class="zw-delivery-icon">↩️</div>
+      <div class="zw-delivery-content">
+        <div class="zw-delivery-title">Easy Returns</div>
+        <div class="zw-delivery-text">
+          30-day return policy. <a href="/pages/returns">View return policy</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="zw-delivery-item">
+      <div class="zw-delivery-icon">📦</div>
+      <div class="zw-delivery-content">
+        <div class="zw-delivery-title">Order Tracking</div>
+        <div class="zw-delivery-text">
+          Track your order from warehouse to your door.
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  {%- comment -%} [ZW] Page 53: Estimated Delivery Date {%- endcomment -%}
+  <div class="zw-estimated-delivery">
+    <div class="zw-estimated-icon">📅</div>
+    <div class="zw-estimated-content">
+      <div class="zw-estimated-title">Estimated Delivery:</div>
+      <div class="zw-estimated-date" id="zw-estimated-date" data-min-days="3" data-max-days="5">
+        Loading...
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // [ZW] Ensure body scroll is never locked
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+    
+    const dateElement = document.getElementById('zw-estimated-date');
+    if (!dateElement) return;
+    
+    // Get customizable delivery days from settings
+    const minDays = parseInt(dateElement.getAttribute('data-min-days')) || 3;
+    const maxDays = parseInt(dateElement.getAttribute('data-max-days')) || 5;
+    
+    // Calculate estimated delivery date
+    function calculateDeliveryDate(daysToAdd) {
+      const today = new Date();
+      let businessDays = 0;
+      let currentDate = new Date(today);
+      
+      while (businessDays < daysToAdd) {
+        currentDate.setDate(currentDate.getDate() + 1);
+        const dayOfWeek = currentDate.getDay();
+        // Skip weekends (0 = Sunday, 6 = Saturday)
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+          businessDays++;
+        }
+      }
+      
+      return currentDate;
+    }
+    
+    // Format date
+    const options = { weekday: 'short', month: 'short', day: 'numeric' };
+    const minDate = calculateDeliveryDate(minDays);
+    const maxDate = calculateDeliveryDate(maxDays);
+    
+    // Update the estimated delivery date
+    dateElement.textContent = minDate.toLocaleDateString('en-US', options) + ' - ' + maxDate.toLocaleDateString('en-US', options);
+  })();
+</script>

@@ -1,0 +1,422 @@
+{% comment %}
+  Image Text Section with customizable layout and blocks
+{% endcomment %}
+
+<div class="it-{{ section.id }}-image-text-section">
+  <div class="it-{{ section.id }}-container">
+    <div class="it-{{ section.id }}-grid it-{{ section.id }}-desktop-{{ section.settings.desktop_layout }} it-{{ section.id }}-mobile-{{ section.settings.mobile_layout }}">
+      
+      <!-- Image Column -->
+      <div class="it-{{ section.id }}-image-column">
+        {% if section.settings.video != blank %}
+          <video   preload="none"  preload="none"
+                      class="it-{{ section.id }}-image"
+                      autoplay 
+                      muted 
+                      loop 
+                      playsinline
+                      
+                      poster="{{ section.settings.video.preview_image | img_url: '600x' }}"
+                    >
+                      <source src="{{ section.settings.video.sources[1].url }}" type="video/mp4">
+                      Your browser does not support the video tag.
+                    </video>
+          {% else %}          
+          <img  loading="lazy" 
+            src="{{ section.settings.image | img_url: '1200x1200' }}" 
+            alt="{{ section.settings.image.alt | escape }}"
+            class="it-{{ section.id }}-image"
+           
+          >
+        
+        {% endif %}
+      </div>
+
+      <!-- Text Column -->
+      <div class="it-{{ section.id }}-text-column it-{{ section.id }}-text-align-{{ section.settings.text_alignment }}">
+        <div class="it-{{ section.id }}-text-content">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              
+              {% when 'subheading' %}
+                {% if block.settings.subheading != blank %}
+                  <p class="it-{{ section.id }}-subheading" {{ block.shopify_attributes }}>
+                    {{ block.settings.subheading }}
+                  </p>
+                {% endif %}
+
+              {% when 'heading' %}
+                {% if block.settings.heading != blank %}
+                  <h2 class="it-{{ section.id }}-heading" {{ block.shopify_attributes }}>
+                    {{ block.settings.heading }}
+                  </h2>
+                {% endif %}
+
+              {% when 'text' %}
+                {% if block.settings.text != blank %}
+                  <div class="it-{{ section.id }}-text" {{ block.shopify_attributes }}>
+                    {{ block.settings.text }}
+                  </div>
+                {% endif %}
+
+              {% when 'button' %}
+                {% if block.settings.button_text != blank %}
+                  <div class="it-{{ section.id }}-button-wrapper" {{ block.shopify_attributes }}>
+                    {% if block.settings.button_link != blank %}
+                      <a href="{{ block.settings.button_link }}" class="it-{{ section.id }}-button">
+                        {{ block.settings.button_text }}
+                      </a>
+                    {% else %}
+                      <span class="it-{{ section.id }}-button">
+                        {{ block.settings.button_text }}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+            {% endcase %}
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .it-{{ section.id }}-image-text-section {
+    padding: 60px 0;
+    
+  }
+
+  .it-{{ section.id }}-container {
+    max-width: var(--page-width);
+    padding: 0 var(--page-gutter);
+    margin: 0 auto;
+  }
+  .it-{{ section.id }}-image{
+  width: 100%;
+  }
+
+  .it-{{ section.id }}-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    min-height: 500px;
+  }
+
+  /* Desktop Layout Options */
+  .it-{{ section.id }}-desktop-image_first .it-{{ section.id }}-image-column {
+    order: 1;
+  }
+  .it-{{ section.id }}-desktop-image_first .it-{{ section.id }}-text-column {
+    order: 2;
+  }
+
+  .it-{{ section.id }}-desktop-image_second .it-{{ section.id }}-image-column {
+    order: 2;
+  }
+  .it-{{ section.id }}-desktop-image_second .it-{{ section.id }}-text-column {
+    order: 1;
+  }
+
+  /* Image Styles */
+  .it-{{ section.id }}-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    max-height: 600px;
+  }
+
+  .it-{{ section.id }}-placeholder {
+    width: 100%;
+    height: 400px;
+    background-color: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  .it-{{ section.id }}-placeholder-icon {
+    width: 60px;
+    height: 60px;
+    color: #999;
+  }
+
+  /* Text Content */
+  .it-{{ section.id }}-text-content {
+    max-width: 500px;
+  }
+
+  /* Text Alignment */
+  .it-{{ section.id }}-text-align-left .it-{{ section.id }}-text-content {
+    margin-right: auto;
+    text-align: left;
+  }
+
+  .it-{{ section.id }}-text-align-center .it-{{ section.id }}-text-content {
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .it-{{ section.id }}-text-align-right .it-{{ section.id }}-text-content {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  /* Typography */
+  .it-{{ section.id }}-subheading {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #000;
+    margin: 0 0 12px 0;
+  }
+
+  .it-{{ section.id }}-heading {
+    font-size: 3.2rem;
+    line-height: 1.1;
+    color: #000;
+    margin: 0 0 24px 0;
+  }
+
+  .it-{{ section.id }}-text {
+    font-size: 1.6rem;
+    line-height: 1.8;
+    color: #8C8C8C;
+    margin: 0 0 32px 0;
+  }
+
+  .it-{{ section.id }}-text p {
+    margin: 0 0 16px 0;
+  }
+
+  .it-{{ section.id }}-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Button */
+  .it-{{ section.id }}-button-wrapper {
+    margin-top: 32px;
+  }
+
+  .it-{{ section.id }}-button {
+    display: inline-block;
+    background-color: #000;
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 1.1rem;
+    font-weight: 400;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  
+
+  /* Mobile Styles */
+  @media (max-width: 768px) {
+    .it-{{ section.id }}-image-text-section {
+      padding: 40px 0;
+    }
+
+    .it-{{ section.id }}-container {
+      padding: 0 16px;
+    }
+
+    .it-{{ section.id }}-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    /* Mobile Layout Options */
+    .it-{{ section.id }}-mobile-image_above .it-{{ section.id }}-image-column {
+      order: 1;
+    }
+    .it-{{ section.id }}-mobile-image_above .it-{{ section.id }}-text-column {
+      order: 2;
+    }
+
+    .it-{{ section.id }}-mobile-image_below .it-{{ section.id }}-image-column {
+      order: 2;
+    }
+    .it-{{ section.id }}-mobile-image_below .it-{{ section.id }}-text-column {
+      order: 1;
+    }
+
+    .it-{{ section.id }}-heading {
+      font-size: 36px;
+    }
+
+    .it-{{ section.id }}-text-content {
+      max-width: none;
+    }
+
+    .it-{{ section.id }}-image {
+      max-height: 400px;
+    }
+
+    .it-{{ section.id }}-placeholder {
+      height: 300px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .it-{{ section.id }}-heading {
+      font-size: 28px;
+    }
+
+    .it-{{ section.id }}-text {
+      font-size: 15px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Image with Text",
+  "tag": "section",
+  "class": "image-text-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop Layout",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "Image First"
+        },
+        {
+          "value": "image_second",
+          "label": "Image Second"
+        }
+      ],
+      "default": "image_first"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile Layout",
+      "options": [
+        {
+          "value": "image_above",
+          "label": "Image Above Text"
+        },
+        {
+          "value": "image_below",
+          "label": "Image Below Text"
+        }
+      ],
+      "default": "image_above"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "FIRM COMPRESSION"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Designed for running"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>When you're pushing your pace, your gear needs to keep up. Our running collection features our most advanced performance leggings. Crafted to stay put, breathe well, and manage sweat even during your toughest sessions.</p><p>These leggings are engineered with thoughtful, run-ready details like adjustable waistbands, reflective accents, secure key pockets, and weather-resistant fabrics to help you train in all conditions.</p><p>A standout favourite: the Lall Compression Legging. Made from ultra-light, high-stretch fabric, it contours to your legs while offering just the right compression. The result? A fast, powerful feel that keeps you focused from start to finish.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Shop Running Leggings"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with Text",
+      "blocks": [
+        {
+          "type": "subheading"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,779 @@
+{% comment %} CSS Styles {% endcomment %}
+<style>
+  .mu-cards-{{ section.id }}-section {
+    background-color: {{ section.settings.section_bg_color }};
+    padding-top: {{ section.settings.section_padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.section_padding_bottom_mobile }}px;
+    margin-top: {{ section.settings.section_margin_top_mobile }}px;
+    margin-bottom: {{ section.settings.section_margin_bottom_mobile }}px;
+  }
+
+  @media (min-width: 768px) {
+    .mu-cards-{{ section.id }}-section {
+      padding-top: {{ section.settings.section_padding_top_desktop }}px;
+      padding-bottom: {{ section.settings.section_padding_bottom_desktop }}px;
+      margin-top: {{ section.settings.section_margin_top_desktop }}px;
+      margin-bottom: {{ section.settings.section_margin_bottom_desktop }}px;
+    }
+  }
+
+  .mu-cards-{{ section.id }}-container {
+    max-width: {{ section.settings.section_max_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .mu-cards-{{ section.id }}-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .mu-cards-{{ section.id }}-section-heading {
+    color: {{ section.settings.section_heading_color }};
+    font-size: {{ section.settings.section_heading_size_mobile }}px;
+    margin: 0 0 10px 0;
+    
+  }
+
+  @media (min-width: 768px) {
+    .mu-cards-{{ section.id }}-section-heading {
+      font-size: {{ section.settings.section_heading_size_desktop }}px;
+    }
+  }
+
+  .mu-cards-{{ section.id }}-section-subheading {
+    color: {{ section.settings.section_subheading_color }};
+    font-size: {{ section.settings.section_subheading_size_mobile }}px;
+    margin: 0;
+   
+  }
+
+  @media (min-width: 768px) {
+    .mu-cards-{{ section.id }}-section-subheading {
+      font-size: {{ section.settings.section_subheading_size_desktop }}px;
+    }
+  }
+
+  .mu-cards-{{ section.id }}-carousel-wrapper {
+    position: relative;
+  }
+
+  .mu-cards-{{ section.id }}-carousel {
+    overflow: hidden;
+  }
+
+  .mu-cards-{{ section.id }}-card {
+    background-color: var(--card-bg-color);
+    border-radius: {{ section.settings.card_border_radius }}px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mu-cards-{{ section.id }}-media-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: {{ section.settings.image_aspect_ratio }}%;
+    overflow: hidden;
+  }
+
+  .mu-cards-{{ section.id }}-media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mu-cards-{{ section.id }}-content {
+    padding: {{ section.settings.card_content_padding }}px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mu-cards-{{ section.id }}-title {
+    font-size: var(--title-size-mobile);
+    color: var(--title-color);
+    margin: 0 0 15px 0;
+    
+  }
+
+  @media (min-width: 768px) {
+    .mu-cards-{{ section.id }}-title {
+      font-size: var(--title-size-desktop);
+    }
+  }
+
+  .mu-cards-{{ section.id }}-description {
+    font-size: var(--content-size-mobile);
+    color: var(--content-color);
+    margin: 0 0 20px 0;
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  @media (min-width: 768px) {
+    .mu-cards-{{ section.id }}-description {
+      font-size: var(--content-size-desktop);
+    }
+  }
+
+  .mu-cards-{{ section.id }}-description p {
+    margin: 0 0 10px 0;
+  }
+
+  .mu-cards-{{ section.id }}-description p:last-child {
+    margin-bottom: 0;
+  }
+
+  .mu-cards-{{ section.id }}-cta-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: var(--button-bg-color);
+    color: var(--button-text-color);
+    text-decoration: none;
+    border-radius: var(--button-border-radius);
+    
+    text-align: center;
+    transition: opacity 0.3s ease;
+  }
+
+  .mu-cards-{{ section.id }}-cta-button:hover {
+    opacity: 0.85;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: {{ section.settings.nav_button_bg_color }};
+    border: none;
+    border-radius: {{ section.settings.nav_button_border_radius }}px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button:hover {
+    opacity: 0.85;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button.prev {
+    left: -25px;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button.next {
+    right: -25px;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mu-cards-{{ section.id }}-nav-button.prev svg {
+    transform: rotate(180deg);
+  }
+
+  .splide__track {
+    overflow: visible;
+  }
+
+  .splide__slide {
+    padding: 0 {{ section.settings.card_spacing | divided_by: 2 }}px;
+  }
+
+  .splide__list {
+    display: flex;
+  }
+</style>
+
+{% comment %} Section HTML {% endcomment %}
+<div class="mu-cards-{{ section.id }}-section section">
+  <div class="mu-cards-{{ section.id }}-container container">
+    {% if section.settings.section_heading != blank or section.settings.section_subheading != blank %}
+      <div class="mu-cards-{{ section.id }}-header mu-card-header">
+        {% if section.settings.section_heading != blank %}
+          <h2 class="mu-cards-{{ section.id }}-section-heading section-heading">
+            {{ section.settings.section_heading }}
+          </h2>
+        {% endif %}
+        {% if section.settings.section_subheading != blank %}
+          <p class="mu-cards-{{ section.id }}-section-subheading section-subheading">
+            {{ section.settings.section_subheading }}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="mu-cards-{{ section.id }}-carousel-wrapper carousel-wrapper">
+      <div class="mu-cards-{{ section.id }}-carousel splide" id="mu-cards-carousel-{{ section.id }}">
+        <div class="splide__track">
+          <ul class="splide__list">
+            {% for block in section.blocks %}
+              <li class="splide__slide" 
+                  style="--card-bg-color: {{ block.settings.card_bg_color }};
+                         --title-color: {{ block.settings.title_color }};
+                         --title-size-mobile: {{ block.settings.title_size_mobile }}px;
+                         --title-size-desktop: {{ block.settings.title_size_desktop }}px;
+                         --content-color: {{ block.settings.content_color }};
+                         --content-size-mobile: {{ block.settings.content_size_mobile }}px;
+                         --content-size-desktop: {{ block.settings.content_size_desktop }}px;
+                         --button-bg-color: {{ block.settings.button_bg_color }};
+                         --button-text-color: {{ block.settings.button_text_color }};
+                         --button-border-radius: {{ block.settings.button_border_radius }}px;">
+                <div class="mu-cards-{{ section.id }}-card card" {{ block.shopify_attributes }}>
+                  <div class="mu-cards-{{ section.id }}-media-wrapper media-wrapper">
+                    {% if block.settings.video != blank %}
+                      <video   preload="none"
+                        class="mu-cards-{{ section.id }}-media media"
+                        autoplay 
+                        muted 
+                        loop 
+                        playsinline
+                        poster="{{ block.settings.image | image_url: width: 800 }}">
+                        <source src="{{ block.settings.video }}" type="video/mp4">
+                        {% if block.settings.image != blank %}
+                          <img  loading="lazy"  
+                            src="{{ block.settings.image | image_url: width: 800 }}" 
+                            alt="{{ block.settings.title }}"
+                            class="mu-cards-{{ section.id }}-media media">
+                        {% endif %}
+                      </video>
+                    {% elsif block.settings.image != blank %}
+                      <img 
+                        src="{{ block.settings.image | image_url: width: 800 }}" 
+                        alt="{{ block.settings.title }}"
+                        class="mu-cards-{{ section.id }}-media media"
+                        loading="lazy">
+                    {% else %}
+                      <div style="background-color: #f0f0f0; width: 100%; height: 100%;"></div>
+                    {% endif %}
+                  </div>
+
+                  <div class="mu-cards-{{ section.id }}-content content">
+                    {% if block.settings.title != blank %}
+                      <h3 class="mu-cards-{{ section.id }}-title title">
+                        {{ block.settings.title }}
+                      </h3>
+                    {% endif %}
+
+                    {% if block.settings.content != blank %}
+                      <div class="mu-cards-{{ section.id }}-description description">
+                        {{ block.settings.content }}
+                      </div>
+                    {% endif %}
+
+                    {% if block.settings.button_text != blank and block.settings.button_url != blank %}
+                      <a href="{{ block.settings.button_url }}" 
+                         class="mu-cards-{{ section.id }}-cta-button cta-button">
+                        {{ block.settings.button_text }}
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <button class="mu-cards-{{ section.id }}-nav-button nav-button prev" id="mu-cards-prev-{{ section.id }}">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 6L15 12L9 18" stroke="{{ section.settings.nav_button_icon_color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="mu-cards-{{ section.id }}-nav-button nav-button next" id="mu-cards-next-{{ section.id }}">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 6L15 12L9 18" stroke="{{ section.settings.nav_button_icon_color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+{% comment %} Splide JS {% endcomment %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var splide = new Splide('#mu-cards-carousel-{{ section.id }}', {
+      type: 'loop',
+      perPage: {{ section.settings.cards_per_row_desktop }},
+      perMove: 1,
+      gap: '{{ section.settings.card_spacing }}px',
+      padding: { left: 0, right: 0 },
+      arrows: false,
+      pagination: false,
+      breakpoints: {
+        767: {
+          perPage: {{ section.settings.cards_per_row_mobile }},
+        },
+        1024: {
+          perPage: {{ section.settings.cards_per_row_tablet }},
+        },
+      },
+    });
+
+    splide.mount();
+
+    document.getElementById('mu-cards-prev-{{ section.id }}').addEventListener('click', function() {
+      splide.go('<');
+    });
+
+    document.getElementById('mu-cards-next-{{ section.id }}').addEventListener('click', function() {
+      splide.go('>');
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Cards Carousel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "section_heading",
+      "label": "Section Heading",
+      "default": "Recycled Nylon"
+    },
+    {
+      "type": "color",
+      "id": "section_heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "section_heading_size_mobile",
+      "label": "Heading Size (Mobile)",
+      "min": 16,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "section_heading_size_desktop",
+      "label": "Heading Size (Desktop)",
+      "min": 16,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "header",
+      "content": "Section Subheading"
+    },
+    {
+      "type": "richtext",
+      "id": "section_subheading",
+      "label": "Section Subheading",
+      "default": "<p>Sustainable materials for a better future</p>"
+    },
+    {
+      "type": "color",
+      "id": "section_subheading_color",
+      "label": "Subheading Color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "section_subheading_size_mobile",
+      "label": "Subheading Size (Mobile)",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "section_subheading_size_desktop",
+      "label": "Subheading Size (Desktop)",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Cards Layout"
+    },
+    {
+      "type": "range",
+      "id": "cards_per_row_mobile",
+      "label": "Cards Per Row (Mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "cards_per_row_tablet",
+      "label": "Cards Per Row (Tablet)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "cards_per_row_desktop",
+      "label": "Cards Per Row (Desktop)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "card_spacing",
+      "label": "Spacing Between Cards",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card Border Radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding",
+      "label": "Card Content Padding",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Image Settings"
+    },
+    {
+      "type": "range",
+      "id": "image_aspect_ratio",
+      "label": "Image Aspect Ratio",
+      "info": "100 = Square, 75 = 4:3, 56.25 = 16:9, 133 = 3:4",
+      "min": 50,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Navigation Buttons"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_bg_color",
+      "label": "Button Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_icon_color",
+      "label": "Button Icon Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "nav_button_border_radius",
+      "label": "Button Border Radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "range",
+      "id": "section_max_width",
+      "label": "Section Max Width",
+      "min": 600,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top_mobile",
+      "label": "Section Padding Top (Mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom_mobile",
+      "label": "Section Padding Bottom (Mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top_desktop",
+      "label": "Section Padding Top (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom_desktop",
+      "label": "Section Padding Bottom (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Section Margin Top (Mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Section Margin Bottom (Mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Section Margin Top (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Section Margin Bottom (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Media"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Used as fallback if video is not supported"
+        },
+        {
+          "type": "url",
+          "id": "video",
+          "label": "Video URL",
+          "info": "Direct link to MP4 video file"
+        },
+        {
+          "type": "header",
+          "content": "Card Background"
+        },
+        {
+          "type": "color",
+          "id": "card_bg_color",
+          "label": "Card Background Color",
+          "default": "#f5f5f5"
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Recycled Nylon"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title Color",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "title_size_mobile",
+          "label": "Title Size (Mobile)",
+          "min": 14,
+          "max": 48,
+          "step": 2,
+          "unit": "px",
+          "default": 20
+        },
+        {
+          "type": "range",
+          "id": "title_size_desktop",
+          "label": "Title Size (Desktop)",
+          "min": 14,
+          "max": 48,
+          "step": 2,
+          "unit": "px",
+          "default": 24
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Sourced from pre-consumer textile waste and regenerated fishing nets.</p>"
+        },
+        {
+          "type": "color",
+          "id": "content_color",
+          "label": "Content Color",
+          "default": "#666666"
+        },
+        {
+          "type": "range",
+          "id": "content_size_mobile",
+          "label": "Content Size (Mobile)",
+          "min": 12,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "content_size_desktop",
+          "label": "Content Size (Desktop)",
+          "min": 12,
+          "max": 32,
+          "step": 2,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "header",
+          "content": "CTA Button"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Learn More"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Button URL"
+        },
+        {
+          "type": "color",
+          "id": "button_bg_color",
+          "label": "Button Background Color",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Button Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "range",
+          "id": "button_border_radius",
+          "label": "Button Border Radius",
+          "min": 0,
+          "max": 50,
+          "step": 2,
+          "unit": "px",
+          "default": 4
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cards Carousel",
+      "blocks": [
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        },
+        {
+          "type": "card"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

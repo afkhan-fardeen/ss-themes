@@ -1,0 +1,1685 @@
+{% comment %}
+  ─── SEISSENSE HEADER ─────────────────────────────────────────────────────────
+  Custom header section — center logo, split nav, mega menu, mobile drawer
+  Version: 1.0
+  ─────────────────────────────────────────────────────────────────────────────
+{% endcomment %}
+
+{%- liquid
+  assign header_bg       = section.settings.header_bg
+  assign header_text     = section.settings.header_text
+  assign accent          = section.settings.accent_color
+  assign logo_dark       = section.settings.logo_dark
+  assign logo_light      = section.settings.logo_light
+  assign logo_width_d    = section.settings.logo_width_desktop
+  assign logo_width_m    = section.settings.logo_width_mobile
+  assign is_transparent  = section.settings.transparent_on_homepage
+  assign sticky          = section.settings.sticky
+  assign overlay_color   = section.settings.mega_overlay_color
+-%}
+
+<style>
+/* ── FONTS ────────────────────────────────────────────────────────────────── */
+:root {
+  --sei-hdr-bg:       {{ header_bg }};
+  --sei-hdr-text:     {{ header_text }};
+  --sei-accent:       {{ accent }};
+  --sei-hdr-height-d: {{ section.settings.header_height_desktop }}px;
+  --sei-hdr-height-m: {{ section.settings.header_height_mobile }}px;
+  --sei-logo-w-d:     {{ logo_width_d }}px;
+  --sei-logo-w-m:     {{ logo_width_m }}px;
+}
+
+/* ── RESET ────────────────────────────────────────────────────────────────── */
+#sei-header * { box-sizing: border-box; }
+#sei-header a { text-decoration: none; }
+#sei-header ul { list-style: none; margin: 0; padding: 0; }
+#sei-header button { background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; }
+
+/* ── HEADER WRAPPER ───────────────────────────────────────────────────────── */
+#sei-header {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9000;
+  transition: transform .35s cubic-bezier(.22,.61,.36,1), background .3s ease;
+  font-family: var(--font-body-family, 'Acumin Pro', sans-serif);
+}
+
+#sei-header.sei-hdr-hidden {
+  transform: translateY(-100%);
+}
+
+/* ── INNER BAR ────────────────────────────────────────────────────────────── */
+.sei-hdr-bar {
+  width: 100%;
+  height: var(--sei-hdr-height-d);
+  background: var(--sei-hdr-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  position: relative;
+  transition: height .3s ease, background .3s ease, border-color .3s ease;
+  border-bottom: .5px solid rgba(255,255,255,0.08);
+}
+
+/* Transparent homepage mode */
+{% if is_transparent %}
+body.template-index:not(.sei-scrolled) #sei-header .sei-hdr-bar {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+body.template-index:not(.sei-scrolled) #sei-header .sei-hdr-nav-link,
+body.template-index:not(.sei-scrolled) #sei-header .sei-hdr-util-btn,
+body.template-index:not(.sei-scrolled) #sei-header .sei-hdr-logo-text {
+  color: #fff;
+}
+body.template-index:not(.sei-scrolled) #sei-header .sei-logo-dark { display: none; }
+body.template-index:not(.sei-scrolled) #sei-header .sei-logo-light { display: block; }
+{% endif %}
+body.sei-scrolled #sei-header .sei-logo-dark { display: block; }
+body.sei-scrolled #sei-header .sei-logo-light { display: none; }
+
+/* Scrolled: compact */
+body.sei-scrolled .sei-hdr-bar {
+  background: var(--sei-hdr-bg);
+}
+
+/* ── THREE COLUMNS ────────────────────────────────────────────────────────── */
+.sei-hdr-left,
+.sei-hdr-right {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+}
+
+.sei-hdr-right { justify-content: flex-end; }
+
+.sei-hdr-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sei-hdr-center a { pointer-events: all; }
+
+/* ── LOGO ─────────────────────────────────────────────────────────────────── */
+.sei-hdr-logo { display: flex; align-items: center; }
+
+.sei-hdr-logo img {
+  width: var(--sei-logo-w-d);
+  height: auto;
+  display: block;
+  transition: opacity .2s;
+}
+
+.sei-logo-light { display: none; }
+.sei-logo-dark  { display: block; }
+
+.sei-hdr-logo-text {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .28em;
+  color: var(--sei-hdr-text);
+  text-transform: uppercase;
+}
+
+/* ── NAV LINKS ────────────────────────────────────────────────────────────── */
+.sei-hdr-nav {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 0;
+}
+
+.sei-hdr-nav-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.sei-hdr-nav-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: .1em;
+  color: var(--sei-hdr-text);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color .15s;
+  position: relative;
+}
+
+.sei-hdr-nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  height: 1.5px;
+  background: var(--sei-accent);
+  transform: scaleX(0);
+  transition: transform .2s ease;
+  transform-origin: left;
+}
+
+.sei-hdr-nav-item:hover .sei-hdr-nav-link::after,
+.sei-hdr-nav-item.sei-mega-open .sei-hdr-nav-link::after {
+  transform: scaleX(1);
+}
+
+.sei-hdr-nav-link.sei-nav-promo {
+  color: var(--sei-accent);
+  font-weight: 500;
+}
+
+/* ── UTILS ────────────────────────────────────────────────────────────────── */
+.sei-hdr-utils {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sei-hdr-util-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 7px;
+  color: var(--sei-hdr-text);
+  font-size: 11px;
+  letter-spacing: .05em;
+  border-radius: 3px;
+  transition: background .15s;
+  position: relative;
+}
+
+.sei-hdr-util-btn:hover { background: rgba(255,255,255,0.07); }
+
+.sei-hdr-util-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sei-hdr-sep {
+  width: .5px;
+  height: 14px;
+  background: rgba(255,255,255,0.18);
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Cart badge */
+.sei-cart-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 15px;
+  height: 15px;
+  background: var(--sei-accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Currency flag */
+.sei-cur-flag {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── MEGA MENU ────────────────────────────────────────────────────────────── */
+.sei-mega-wrap {
+  position: fixed;
+  top: var(--sei-hdr-height-d);
+  left: 0;
+  right: 0;
+  z-index: 8999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.sei-mega-wrap.sei-mega-visible {
+  pointer-events: all;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sei-mega-panel {
+  background: #fff;
+  border-top: .5px solid #e8e4de;
+  padding: 36px 48px 40px;
+  display: none;
+}
+
+.sei-mega-panel.sei-panel-active {
+  display: grid;
+}
+
+/* Women/Men: 4 columns */
+.sei-mega-panel.sei-panel-4col {
+  grid-template-columns: 1fr 1fr 1fr 200px;
+  gap: 48px;
+}
+
+/* New Arrivals: 2 large tiles */
+.sei-mega-panel.sei-panel-2tile {
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Accessories: 2 col */
+.sei-mega-panel.sei-panel-acc {
+  grid-template-columns: 1fr 200px;
+  gap: 48px;
+}
+
+/* About: simple */
+.sei-mega-panel.sei-panel-about {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+}
+
+/* Column header */
+.sei-mega-col-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: .5px solid #e8e4de;
+}
+
+.sei-mega-col-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--sei-accent);
+}
+
+.sei-mega-showall {
+  font-size: 9px;
+  color: var(--sei-accent);
+  letter-spacing: .06em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: opacity .15s;
+}
+.sei-mega-showall:hover { opacity: .7; }
+
+/* Links */
+.sei-mega-link {
+  display: block;
+  font-size: 12.5px;
+  color: #1a1814;
+  padding: 5px 0;
+  letter-spacing: .02em;
+  font-family: var(--font-body-family, 'Acumin Pro', sans-serif);
+  transition: color .12s, transform .12s;
+}
+
+.sei-mega-link:hover {
+  color: var(--sei-accent);
+  transform: translateX(3px);
+}
+
+/* Brand highlights */
+.sei-mega-highlight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--sei-accent);
+  padding: 5px 0;
+  font-weight: 400;
+  letter-spacing: .02em;
+  transition: opacity .12s;
+}
+.sei-mega-highlight:hover { opacity: .75; }
+.sei-mega-highlight::before {
+  content: '✦';
+  font-size: 8px;
+}
+
+/* Featured image tiles */
+.sei-mega-tile {
+  display: block;
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 3/4;
+  background: #f0ede8;
+  margin-bottom: 10px;
+  transition: opacity .2s;
+}
+.sei-mega-tile:hover { opacity: .9; }
+.sei-mega-tile:last-child { margin-bottom: 0; }
+
+.sei-mega-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sei-mega-tile-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.9);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #1a1814;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.sei-mega-tile-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--sei-accent);
+  color: #fff;
+  font-size: 8px;
+  letter-spacing: .1em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+/* New Arrivals tile */
+.sei-arrival-tile {
+  display: block;
+  aspect-ratio: 2/3;
+  background: #f0ede8;
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+  transition: opacity .2s;
+}
+.sei-arrival-tile:hover { opacity: .9; }
+.sei-arrival-tile img { width: 100%; height: 100%; object-fit: cover; }
+.sei-arrival-tile-footer {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 16px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.5));
+}
+.sei-arrival-tile-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  display: block;
+}
+.sei-arrival-tile-cta {
+  font-size: 10px;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+  display: block;
+}
+
+/* ── OVERLAY DIM ──────────────────────────────────────────────────────────── */
+.sei-mega-overlay {
+  position: fixed;
+  inset: 0;
+  top: var(--sei-hdr-height-d);
+  background: {{ overlay_color }};
+  z-index: 8998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+.sei-mega-overlay.sei-overlay-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── MOBILE HEADER ────────────────────────────────────────────────────────── */
+.sei-hdr-bar-mobile {
+  display: none;
+  width: 100%;
+  height: var(--sei-hdr-height-m);
+  background: var(--sei-hdr-bg);
+  align-items: center;
+  padding: 0 16px;
+  justify-content: space-between;
+  border-bottom: .5px solid rgba(255,255,255,0.08);
+}
+
+.sei-mob-left,
+.sei-mob-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.sei-mob-right { justify-content: flex-end; }
+
+.sei-mob-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--sei-hdr-text);
+  border-radius: 3px;
+  transition: background .15s;
+  position: relative;
+}
+
+.sei-mob-btn:hover { background: rgba(255,255,255,0.07); }
+
+.sei-mob-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sei-mob-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sei-mob-logo img { width: var(--sei-logo-w-m); height: auto; }
+
+/* ── MOBILE DRAWER ────────────────────────────────────────────────────────── */
+.sei-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+.sei-drawer-overlay.sei-drawer-open { opacity: 1; pointer-events: all; }
+
+.sei-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(360px, 85vw);
+  background: #fff;
+  z-index: 9101;
+  transform: translateX(-100%);
+  transition: transform .35s cubic-bezier(.22,.61,.36,1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sei-drawer.sei-drawer-open { transform: translateX(0); }
+
+/* Drawer header */
+.sei-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: .5px solid #e8e4de;
+  background: var(--sei-hdr-bg);
+  flex-shrink: 0;
+}
+
+.sei-drawer-head-logo {
+  font-size: 11px;
+  letter-spacing: .2em;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+.sei-drawer-close {
+  color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  transition: color .15s;
+}
+
+.sei-drawer-close:hover { color: #fff; }
+
+.sei-drawer-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* Drawer body */
+.sei-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Drawer top items */
+.sei-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: .5px solid #f0ede8;
+  font-size: 12px;
+  font-weight: 400;
+  color: #1a1814;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .12s;
+  font-family: var(--font-body-family, 'Acumin Pro', sans-serif);
+}
+
+.sei-drawer-item:hover { background: #faf9f5; }
+
+.sei-drawer-item.sei-promo { color: var(--sei-accent); font-weight: 500; }
+
+.sei-drawer-chevron {
+  width: 14px;
+  height: 14px;
+  stroke: #928B64;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: transform .2s;
+}
+
+.sei-drawer-item.sei-acc-open .sei-drawer-chevron {
+  transform: rotate(90deg);
+}
+
+/* Accordion sub */
+.sei-drawer-sub {
+  display: none;
+  background: #faf9f5;
+  border-bottom: .5px solid #f0ede8;
+}
+
+.sei-drawer-sub.sei-sub-open { display: block; }
+
+.sei-drawer-sub-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 20px 11px 32px;
+  font-size: 12px;
+  color: #444;
+  letter-spacing: .04em;
+  border-bottom: .5px solid #f0ede8;
+  transition: color .12s;
+  font-family: var(--font-body-family, 'Acumin Pro', sans-serif);
+}
+
+.sei-drawer-sub-item:last-child { border-bottom: none; }
+.sei-drawer-sub-item:hover { color: var(--sei-accent); }
+
+.sei-drawer-sub-link {
+  display: block;
+  padding: 10px 20px 10px 32px;
+  font-size: 12px;
+  color: #444;
+  letter-spacing: .04em;
+  border-bottom: .5px solid #f0ede8;
+  transition: color .12s;
+  font-family: var(--font-body-family, 'Acumin Pro', sans-serif);
+}
+
+.sei-drawer-sub-link:last-child { border-bottom: none; }
+.sei-drawer-sub-link:hover { color: var(--sei-accent); }
+
+/* Drawer footer */
+.sei-drawer-footer {
+  padding: 16px 20px;
+  border-top: .5px solid #e8e4de;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.sei-drawer-footer-link {
+  font-size: 11px;
+  color: #928B64;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────────── */
+@media screen and (max-width: 989px) {
+  .sei-hdr-bar { display: none; }
+  .sei-hdr-bar-mobile { display: flex; position: relative; }
+  .sei-mega-wrap, .sei-mega-overlay { display: none; }
+}
+
+@media screen and (min-width: 990px) {
+  .sei-hdr-bar-mobile { display: none; }
+  .sei-drawer, .sei-drawer-overlay { display: none; }
+}
+
+/* ── BODY OFFSET ─────────────────────────────────────────────────────────── */
+body {
+  padding-top: var(--sei-hdr-height-d);
+}
+
+@media screen and (max-width: 989px) {
+  body { padding-top: var(--sei-hdr-height-m); }
+}
+
+/* ── RTL ──────────────────────────────────────────────────────────────────── */
+[dir="rtl"] .sei-hdr-right { justify-content: flex-start; }
+[dir="rtl"] .sei-mega-link:hover { transform: translateX(-3px); }
+[dir="rtl"] .sei-drawer { left: auto; right: 0; transform: translateX(100%); }
+[dir="rtl"] .sei-drawer.sei-drawer-open { transform: translateX(0); }
+</style>
+
+<!-- ── MEGA OVERLAY ─────────────────────────────────────────────────────── -->
+<div class="sei-mega-overlay" id="seiMegaOverlay"></div>
+
+<!-- ── DESKTOP HEADER ───────────────────────────────────────────────────── -->
+<div class="sei-hdr-bar" id="seiHdrBar">
+
+  <!-- LEFT NAV -->
+  <div class="sei-hdr-left">
+    <nav class="sei-hdr-nav" aria-label="Primary navigation left">
+      <ul style="display:flex;align-items:center;height:100%;gap:0;">
+
+        {%- comment -%} Sale / Promo {%- endcomment -%}
+        <li class="sei-hdr-nav-item">
+          <a href="{{ section.settings.sale_link }}" class="sei-hdr-nav-link sei-nav-promo">
+            {{ section.settings.sale_label }}
+          </a>
+        </li>
+
+        {%- comment -%} New Arrivals {%- endcomment -%}
+        <li class="sei-hdr-nav-item" data-mega="new-arrivals">
+          <a href="/collections/new-arrivals" class="sei-hdr-nav-link">New In</a>
+        </li>
+
+        {%- comment -%} Women {%- endcomment -%}
+        <li class="sei-hdr-nav-item" data-mega="women">
+          <a href="/collections/women" class="sei-hdr-nav-link">Women</a>
+        </li>
+
+        {%- comment -%} Men {%- endcomment -%}
+        <li class="sei-hdr-nav-item" data-mega="men">
+          <a href="/collections/men" class="sei-hdr-nav-link">Men</a>
+        </li>
+
+        {%- comment -%} Kids {%- endcomment -%}
+        <li class="sei-hdr-nav-item">
+          <a href="/collections/kids" class="sei-hdr-nav-link">Kids</a>
+        </li>
+
+      </ul>
+    </nav>
+  </div>
+
+  <!-- CENTER LOGO -->
+  <div class="sei-hdr-center">
+    <a href="{{ routes.root_url }}" class="sei-hdr-logo" aria-label="{{ shop.name }}">
+      {%- if logo_dark != blank -%}
+        <img src="{{ logo_dark | image_url: width: 300 }}"
+             alt="{{ shop.name }}"
+             width="{{ logo_width_d }}"
+             class="sei-logo-dark"
+             loading="eager">
+      {%- endif -%}
+      {%- if logo_light != blank -%}
+        <img src="{{ logo_light | image_url: width: 300 }}"
+             alt="{{ shop.name }}"
+             width="{{ logo_width_d }}"
+             class="sei-logo-light"
+             loading="eager">
+      {%- else -%}
+        <span class="sei-hdr-logo-text">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+  </div>
+
+  <!-- RIGHT NAV + UTILS -->
+  <div class="sei-hdr-right">
+    <nav class="sei-hdr-nav" aria-label="Primary navigation right">
+      <ul style="display:flex;align-items:center;height:100%;gap:0;">
+
+        {%- comment -%} Accessories {%- endcomment -%}
+        <li class="sei-hdr-nav-item" data-mega="accessories">
+          <a href="/collections/accessories" class="sei-hdr-nav-link">Accessories</a>
+        </li>
+
+        {%- comment -%} About {%- endcomment -%}
+        <li class="sei-hdr-nav-item" data-mega="about">
+          <a href="/pages/why-every-move-matters" class="sei-hdr-nav-link">About</a>
+        </li>
+
+      </ul>
+    </nav>
+
+    <div class="sei-hdr-sep" aria-hidden="true"></div>
+
+    <!-- UTILS -->
+    <div class="sei-hdr-utils">
+
+      {%- comment -%} Currency — BUCKS embed {%- endcomment -%}
+      <div class="sei-hdr-util-btn" style="padding:4px 6px;">
+        <div class='buckscc-currency-box'></div>
+      </div>
+
+      <div class="sei-hdr-sep" aria-hidden="true"></div>
+
+      {%- comment -%} Language {%- endcomment -%}
+      {%- if localization.available_languages.size > 1 -%}
+        <div class="sei-hdr-util-btn" style="padding:4px 0;">
+          {%- form 'localization' -%}
+            <select
+              name="locale_code"
+              onchange="this.form.submit()"
+              aria-label="Select language"
+              style="background:transparent;border:none;color:var(--sei-hdr-text);font-size:11px;font-family:inherit;letter-spacing:.08em;cursor:pointer;padding:0;text-transform:uppercase;appearance:none;-webkit-appearance:none;outline:none;">
+              {%- for language in localization.available_languages -%}
+                <option value="{{ language.iso_code }}"
+                  {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+                  {{ language.iso_code | upcase }}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endform -%}
+        </div>
+        <div class="sei-hdr-sep" aria-hidden="true"></div>
+      {%- endif -%}
+
+      {%- comment -%} Search {%- endcomment -%}
+      <button class="sei-hdr-util-btn" aria-label="Search" onclick="seiOpenSearch()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+
+      {%- comment -%} Wishlist {%- endcomment -%}
+      <a href="#hero-wishlist" class="sei-hdr-util-btn" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </a>
+
+      {%- comment -%} Account {%- endcomment -%}
+      <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+         class="sei-hdr-util-btn"
+         aria-label="Account">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+
+      {%- comment -%} Cart {%- endcomment -%}
+      <a href="{{ routes.cart_url }}" class="sei-hdr-util-btn" aria-label="{{ 'cart.label' | t }}" data-cart-link style="position:relative;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        {%- if cart.item_count > 0 -%}
+          <span class="sei-cart-badge" id="seiCartBadge">{{ cart.item_count }}</span>
+        {%- endif -%}
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── MOBILE HEADER ────────────────────────────────────────────────────── -->
+<div class="sei-hdr-bar-mobile" id="seiHdrBarMobile">
+
+  <!-- Left: hamburger -->
+  <div class="sei-mob-left">
+    <button class="sei-mob-btn" aria-label="Open menu" onclick="seiDrawerOpen()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Center: logo -->
+  <div class="sei-mob-logo">
+    <a href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+      {%- if logo_dark != blank -%}
+        <img src="{{ logo_dark | image_url: width: 200 }}"
+             alt="{{ shop.name }}"
+             width="{{ logo_width_m }}"
+             loading="eager">
+      {%- else -%}
+        <span class="sei-hdr-logo-text" style="font-size:11px;">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+  </div>
+
+  <!-- Right: search + cart -->
+  <div class="sei-mob-right">
+    <button class="sei-mob-btn" aria-label="Search" onclick="seiOpenSearch()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <a href="{{ routes.cart_url }}" class="sei-mob-btn" aria-label="{{ 'cart.label' | t }}" data-cart-link style="position:relative;">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      {%- if cart.item_count > 0 -%}
+        <span class="sei-cart-badge" id="seiCartBadgeMob">{{ cart.item_count }}</span>
+      {%- endif -%}
+    </a>
+  </div>
+
+</div>
+
+<!-- ── MEGA MENU PANELS ──────────────────────────────────────────────────── -->
+<div class="sei-mega-wrap" id="seiMegaWrap">
+
+  {%- comment -%} ── WOMEN ── {%- endcomment -%}
+  <div class="sei-mega-panel sei-panel-4col" id="seiMega-women">
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Clothing</span>
+        <a href="/collections/women" class="sei-mega-showall">Shop all women →</a>
+      </div>
+      <a href="/collections/women-tees"     class="sei-mega-link">Tees</a>
+      <a href="/collections/women-tanks"    class="sei-mega-link">Tanks</a>
+      <a href="/collections/women-sports-bras" class="sei-mega-link">Sports Bras</a>
+      <a href="/collections/women-hoodies"  class="sei-mega-link">Hoodies & Sweatshirts</a>
+      <a href="/collections/women-jackets"  class="sei-mega-link">Jackets</a>
+      <a href="/collections/women-leggings" class="sei-mega-link">Leggings</a>
+      <a href="/collections/women-shorts"   class="sei-mega-link">Shorts</a>
+      <a href="/collections/women-dresses"  class="sei-mega-link">Dresses</a>
+      <a href="/collections/women-swimwear" class="sei-mega-link">Swimwear</a>
+      <a href="/collections/women-loungewear" class="sei-mega-link">Loungewear</a>
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">By Activity</span>
+      </div>
+      <a href="/collections/women-training" class="sei-mega-link">Training</a>
+      <a href="/collections/women-yoga"     class="sei-mega-link">Yoga & Pilates</a>
+      <a href="/collections/women-running"  class="sei-mega-link">Running</a>
+      <a href="/collections/women-swimwear" class="sei-mega-link">Swim</a>
+      <a href="/collections/women-loungewear" class="sei-mega-link">Lounge</a>
+
+      <div class="sei-mega-col-hd" style="margin-top:20px;">
+        <span class="sei-mega-col-label">Collections</span>
+      </div>
+      <a href="/collections/women-best-sellers" class="sei-mega-link">Best Sellers</a>
+      <a href="/collections/women-new-in"       class="sei-mega-link">New Arrivals</a>
+      <a href="/collections/seasonal-hype"      class="sei-mega-link">Limited Edition</a>
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Featured</span>
+      </div>
+      {%- if section.settings.women_img_1 != blank -%}
+        <a href="{{ section.settings.women_img_1_link | default: '/collections/women' }}" class="sei-mega-tile">
+          <img src="{{ section.settings.women_img_1 | image_url: width: 400 }}"
+               alt="{{ section.settings.women_img_1_label | default: 'Women' }}"
+               loading="lazy">
+          {%- if section.settings.women_img_1_badge != blank -%}
+            <span class="sei-mega-tile-badge">{{ section.settings.women_img_1_badge }}</span>
+          {%- endif -%}
+          <span class="sei-mega-tile-label">{{ section.settings.women_img_1_label | default: 'Shop Now' }}</span>
+        </a>
+      {%- else -%}
+        <a href="/collections/women" class="sei-mega-tile" style="background:#e8e3d9;">
+          <span class="sei-mega-tile-label">Shop Women →</span>
+        </a>
+      {%- endif -%}
+      {%- if section.settings.women_img_2 != blank -%}
+        <a href="{{ section.settings.women_img_2_link | default: '/collections/women-best-sellers' }}" class="sei-mega-tile">
+          <img src="{{ section.settings.women_img_2 | image_url: width: 400 }}"
+               alt="{{ section.settings.women_img_2_label | default: 'Best Sellers' }}"
+               loading="lazy">
+          <span class="sei-mega-tile-label">{{ section.settings.women_img_2_label | default: 'Best Sellers' }}</span>
+        </a>
+      {%- else -%}
+        <a href="/collections/women-best-sellers" class="sei-mega-tile" style="background:#d9dde8;">
+          <span class="sei-mega-tile-label">Best Sellers →</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Why Seissense</span>
+      </div>
+      <a href="/pages/fuze" class="sei-mega-highlight">FUZE™ Technology</a>
+      <a href="/pages/pfas-free" class="sei-mega-highlight">PFAS-Free</a>
+      <a href="/pages/recycled-materials" class="sei-mega-highlight">Recycled Fibres</a>
+      <a href="/pages/better-cotton-initiative" class="sei-mega-highlight">Better Cotton</a>
+      <a href="/pages/sustainable-activewear-charity-donati" class="sei-mega-highlight">Nourish Fund</a>
+    </div>
+
+  </div>
+
+  {%- comment -%} ── MEN ── {%- endcomment -%}
+  <div class="sei-mega-panel sei-panel-4col" id="seiMega-men">
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Clothing</span>
+        <a href="/collections/men" class="sei-mega-showall">Shop all men →</a>
+      </div>
+      <a href="/collections/men-tees"      class="sei-mega-link">Tees</a>
+      <a href="/collections/men-tanks"     class="sei-mega-link">Tanks & Vests</a>
+      <a href="/collections/men-hoodies"   class="sei-mega-link">Hoodies & Sweatshirts</a>
+      <a href="/collections/men-shorts"    class="sei-mega-link">Shorts</a>
+      <a href="/collections/men-joggers"   class="sei-mega-link">Joggers</a>
+      <a href="/collections/men-s-tights"  class="sei-mega-link">Tights</a>
+      <a href="/collections/men-swimwear"  class="sei-mega-link">Swimwear</a>
+      <a href="/collections/men-loungewear" class="sei-mega-link">Loungewear</a>
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">By Activity</span>
+      </div>
+      <a href="/collections/men-training"  class="sei-mega-link">Training</a>
+      <a href="/collections/men-running"   class="sei-mega-link">Running</a>
+      <a href="/collections/men-swim"      class="sei-mega-link">Swim</a>
+      <a href="/collections/men-lounge"    class="sei-mega-link">Lounge</a>
+
+      <div class="sei-mega-col-hd" style="margin-top:20px;">
+        <span class="sei-mega-col-label">Collections</span>
+      </div>
+      <a href="/collections/men-best-sellers" class="sei-mega-link">Best Sellers</a>
+      <a href="/collections/men-new-in"       class="sei-mega-link">New Arrivals</a>
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Featured</span>
+      </div>
+      {%- if section.settings.men_img_1 != blank -%}
+        <a href="{{ section.settings.men_img_1_link | default: '/collections/men' }}" class="sei-mega-tile">
+          <img src="{{ section.settings.men_img_1 | image_url: width: 400 }}"
+               alt="{{ section.settings.men_img_1_label | default: 'Men' }}"
+               loading="lazy">
+          {%- if section.settings.men_img_1_badge != blank -%}
+            <span class="sei-mega-tile-badge">{{ section.settings.men_img_1_badge }}</span>
+          {%- endif -%}
+          <span class="sei-mega-tile-label">{{ section.settings.men_img_1_label | default: 'Shop Now' }}</span>
+        </a>
+      {%- else -%}
+        <a href="/collections/men" class="sei-mega-tile" style="background:#dde3e8;">
+          <span class="sei-mega-tile-label">Shop Men →</span>
+        </a>
+      {%- endif -%}
+      {%- if section.settings.men_img_2 != blank -%}
+        <a href="{{ section.settings.men_img_2_link | default: '/collections/men-best-sellers' }}" class="sei-mega-tile">
+          <img src="{{ section.settings.men_img_2 | image_url: width: 400 }}"
+               alt="{{ section.settings.men_img_2_label | default: 'Best Sellers' }}"
+               loading="lazy">
+          <span class="sei-mega-tile-label">{{ section.settings.men_img_2_label | default: 'Best Sellers' }}</span>
+        </a>
+      {%- else -%}
+        <a href="/collections/men-best-sellers" class="sei-mega-tile" style="background:#e8e3d9;">
+          <span class="sei-mega-tile-label">Best Sellers →</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Why Seissense</span>
+      </div>
+      <a href="/pages/fuze" class="sei-mega-highlight">FUZE™ Technology</a>
+      <a href="/pages/pfas-free" class="sei-mega-highlight">PFAS-Free</a>
+      <a href="/pages/recycled-materials" class="sei-mega-highlight">Recycled Fibres</a>
+      <a href="/pages/better-cotton-initiative" class="sei-mega-highlight">Better Cotton</a>
+    </div>
+
+  </div>
+
+  {%- comment -%} ── NEW ARRIVALS ── {%- endcomment -%}
+  <div class="sei-mega-panel sei-panel-2tile" id="seiMega-new-arrivals" style="padding:40px 48px;">
+    <a href="/collections/women-new-in" class="sei-arrival-tile">
+      {%- if section.settings.newin_img_women != blank -%}
+        <img src="{{ section.settings.newin_img_women | image_url: width: 600 }}" alt="New In Women" loading="lazy">
+      {%- endif -%}
+      <div class="sei-arrival-tile-footer">
+        <span class="sei-arrival-tile-title">Women</span>
+        <span class="sei-arrival-tile-cta">Shop New In →</span>
+      </div>
+    </a>
+    <a href="/collections/men-new-in" class="sei-arrival-tile">
+      {%- if section.settings.newin_img_men != blank -%}
+        <img src="{{ section.settings.newin_img_men | image_url: width: 600 }}" alt="New In Men" loading="lazy">
+      {%- endif -%}
+      <div class="sei-arrival-tile-footer">
+        <span class="sei-arrival-tile-title">Men</span>
+        <span class="sei-arrival-tile-cta">Shop New In →</span>
+      </div>
+    </a>
+  </div>
+
+  {%- comment -%} ── ACCESSORIES ── {%- endcomment -%}
+  <div class="sei-mega-panel sei-panel-acc" id="seiMega-accessories">
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Accessories</span>
+        <a href="/collections/accessories" class="sei-mega-showall">Shop all →</a>
+      </div>
+      <a href="/collections/accessories-bags"  class="sei-mega-link">Bags</a>
+      <a href="/collections/accessories-caps"  class="sei-mega-link">Caps</a>
+      <a href="/collections/accessories-socks" class="sei-mega-link">Socks</a>
+      <a href="/collections/accessories-towels" class="sei-mega-link">Towels</a>
+      <a href="/products/merino-scarf"          class="sei-mega-link">Scarves</a>
+      <a href="/products/yoga-mats"             class="sei-mega-link">Yoga Mats</a>
+    </div>
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Featured</span>
+      </div>
+      {%- if section.settings.acc_img != blank -%}
+        <a href="/collections/accessories" class="sei-mega-tile">
+          <img src="{{ section.settings.acc_img | image_url: width: 400 }}" alt="Accessories" loading="lazy">
+          <span class="sei-mega-tile-label">Shop Accessories →</span>
+        </a>
+      {%- else -%}
+        <a href="/collections/accessories" class="sei-mega-tile" style="background:#e3e8dd;">
+          <span class="sei-mega-tile-label">Shop Accessories →</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} ── ABOUT ── {%- endcomment -%}
+  <div class="sei-mega-panel sei-panel-about" id="seiMega-about">
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Our Story</span>
+      </div>
+      <a href="/pages/why-every-move-matters" class="sei-mega-link">Why Every Move Matters</a>
+      <a href="/pages/our-story"              class="sei-mega-link">About Us</a>
+      <a href="/pages/sustainable-activewear-charity-donati" class="sei-mega-link">Nourish Fund</a>
+    </div>
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Our Technology</span>
+      </div>
+      <a href="/pages/fuze"                        class="sei-mega-link">FUZE™ Technology</a>
+      <a href="/pages/pfas-free"                   class="sei-mega-link">PFAS-Free</a>
+      <a href="/pages/recycled-materials"          class="sei-mega-link">Recycled Materials</a>
+      <a href="/pages/better-cotton-initiative"    class="sei-mega-link">Better Cotton Initiative</a>
+    </div>
+    <div>
+      <div class="sei-mega-col-hd">
+        <span class="sei-mega-col-label">Explore</span>
+      </div>
+      <a href="/pages/core-colours" class="sei-mega-link">Core Colours</a>
+      <a href="/pages/pfas-free"    class="sei-mega-link">Our Materials</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MOBILE DRAWER ─────────────────────────────────────────────────────── -->
+<div class="sei-drawer-overlay" id="seiDrawerOverlay" onclick="seiDrawerClose()"></div>
+
+<div class="sei-drawer" id="seiDrawer" role="dialog" aria-modal="true" aria-label="Navigation">
+
+  <div class="sei-drawer-head">
+    <span class="sei-drawer-head-logo">{{ shop.name }}</span>
+    <button class="sei-drawer-close" onclick="seiDrawerClose()" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="sei-drawer-body">
+
+    {%- comment -%} Sale {%- endcomment -%}
+    <a href="{{ section.settings.sale_link }}"
+       class="sei-drawer-item sei-promo"
+       style="display:flex;">
+      {{ section.settings.sale_label }}
+    </a>
+
+    {%- comment -%} New In {%- endcomment -%}
+    <a href="/collections/new-arrivals" class="sei-drawer-item" style="display:flex;">
+      New In
+    </a>
+
+    {%- comment -%} Women accordion {%- endcomment -%}
+    <div class="sei-drawer-item" onclick="seiAccToggle(this, 'seiSub-women')">
+      <span>Women</span>
+      <svg class="sei-drawer-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="sei-drawer-sub" id="seiSub-women">
+      <a href="/collections/women"             class="sei-drawer-sub-link">Shop All Women</a>
+      <a href="/collections/women-tees"        class="sei-drawer-sub-link">Tees</a>
+      <a href="/collections/women-tanks"       class="sei-drawer-sub-link">Tanks</a>
+      <a href="/collections/women-sports-bras" class="sei-drawer-sub-link">Sports Bras</a>
+      <a href="/collections/women-hoodies"     class="sei-drawer-sub-link">Hoodies & Sweatshirts</a>
+      <a href="/collections/women-jackets"     class="sei-drawer-sub-link">Jackets</a>
+      <a href="/collections/women-leggings"    class="sei-drawer-sub-link">Leggings</a>
+      <a href="/collections/women-shorts"      class="sei-drawer-sub-link">Shorts</a>
+      <a href="/collections/women-dresses"     class="sei-drawer-sub-link">Dresses</a>
+      <a href="/collections/women-swimwear"    class="sei-drawer-sub-link">Swimwear</a>
+      <a href="/collections/women-loungewear"  class="sei-drawer-sub-link">Loungewear</a>
+      <a href="/collections/women-training"    class="sei-drawer-sub-link">Training</a>
+      <a href="/collections/women-yoga"        class="sei-drawer-sub-link">Yoga & Pilates</a>
+      <a href="/collections/women-running"     class="sei-drawer-sub-link">Running</a>
+    </div>
+
+    {%- comment -%} Men accordion {%- endcomment -%}
+    <div class="sei-drawer-item" onclick="seiAccToggle(this, 'seiSub-men')">
+      <span>Men</span>
+      <svg class="sei-drawer-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="sei-drawer-sub" id="seiSub-men">
+      <a href="/collections/men"              class="sei-drawer-sub-link">Shop All Men</a>
+      <a href="/collections/men-tees"         class="sei-drawer-sub-link">Tees</a>
+      <a href="/collections/men-tanks"        class="sei-drawer-sub-link">Tanks & Vests</a>
+      <a href="/collections/men-hoodies"      class="sei-drawer-sub-link">Hoodies & Sweatshirts</a>
+      <a href="/collections/men-shorts"       class="sei-drawer-sub-link">Shorts</a>
+      <a href="/collections/men-joggers"      class="sei-drawer-sub-link">Joggers</a>
+      <a href="/collections/men-s-tights"     class="sei-drawer-sub-link">Tights</a>
+      <a href="/collections/men-swimwear"     class="sei-drawer-sub-link">Swimwear</a>
+      <a href="/collections/men-loungewear"   class="sei-drawer-sub-link">Loungewear</a>
+      <a href="/collections/men-training"     class="sei-drawer-sub-link">Training</a>
+      <a href="/collections/men-running"      class="sei-drawer-sub-link">Running</a>
+      <a href="/collections/men-swim"         class="sei-drawer-sub-link">Swim</a>
+    </div>
+
+    {%- comment -%} Kids {%- endcomment -%}
+    <a href="/collections/kids" class="sei-drawer-item" style="display:flex;">Kids</a>
+
+    {%- comment -%} Accessories accordion {%- endcomment -%}
+    <div class="sei-drawer-item" onclick="seiAccToggle(this, 'seiSub-acc')">
+      <span>Accessories</span>
+      <svg class="sei-drawer-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="sei-drawer-sub" id="seiSub-acc">
+      <a href="/collections/accessories"        class="sei-drawer-sub-link">Shop All</a>
+      <a href="/collections/accessories-bags"   class="sei-drawer-sub-link">Bags</a>
+      <a href="/collections/accessories-caps"   class="sei-drawer-sub-link">Caps</a>
+      <a href="/collections/accessories-socks"  class="sei-drawer-sub-link">Socks</a>
+      <a href="/collections/accessories-towels" class="sei-drawer-sub-link">Towels</a>
+      <a href="/products/merino-scarf"          class="sei-drawer-sub-link">Scarves</a>
+      <a href="/products/yoga-mats"             class="sei-drawer-sub-link">Yoga Mats</a>
+    </div>
+
+    {%- comment -%} About accordion {%- endcomment -%}
+    <div class="sei-drawer-item" onclick="seiAccToggle(this, 'seiSub-about')">
+      <span>About</span>
+      <svg class="sei-drawer-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="sei-drawer-sub" id="seiSub-about">
+      <a href="/pages/why-every-move-matters"             class="sei-drawer-sub-link">Why Every Move Matters</a>
+      <a href="/pages/fuze"                               class="sei-drawer-sub-link">FUZE™ Technology</a>
+      <a href="/pages/pfas-free"                          class="sei-drawer-sub-link">PFAS-Free</a>
+      <a href="/pages/recycled-materials"                 class="sei-drawer-sub-link">Recycled Materials</a>
+      <a href="/pages/better-cotton-initiative"           class="sei-drawer-sub-link">Better Cotton</a>
+      <a href="/pages/core-colours"                       class="sei-drawer-sub-link">Core Colours</a>
+      <a href="/pages/sustainable-activewear-charity-donati" class="sei-drawer-sub-link">Nourish Fund</a>
+    </div>
+
+  </div>
+
+  <!-- Drawer footer: language + account -->
+  <div class="sei-drawer-footer">
+    {%- if localization.available_languages.size > 1 -%}
+      {%- form 'localization' -%}
+        <select name="locale_code" onchange="this.form.submit()"
+          style="background:transparent;border:.5px solid #e8e4de;color:#1a1814;font-size:11px;font-family:inherit;letter-spacing:.06em;cursor:pointer;padding:4px 8px;text-transform:uppercase;border-radius:2px;outline:none;appearance:none;">
+          {%- for language in localization.available_languages -%}
+            <option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+              {{ language.iso_code | upcase }}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endform -%}
+    {%- endif -%}
+    <a href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+       class="sei-drawer-footer-link">
+      {%- if customer -%}My Account{%- else -%}Log In{%- endif -%}
+    </a>
+    <a href="#hero-wishlist" class="sei-drawer-footer-link">Wishlist</a>
+  </div>
+
+</div>
+
+<!-- ── JAVASCRIPT ─────────────────────────────────────────────────────────── -->
+<script>
+(function () {
+
+  var header      = document.getElementById('sei-header');
+  var megaWrap    = document.getElementById('seiMegaWrap');
+  var overlay     = document.getElementById('seiMegaOverlay');
+  var lastY       = 0;
+  var ticking     = false;
+  var openPanel   = null;
+  var hoverTimer  = null;
+  var leaveTimer  = null;
+  var DELAY_OPEN  = 200;
+  var DELAY_CLOSE = 150;
+
+  /* ── SCROLL: hide/show + transparent ──────────────────────────────────── */
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      requestAnimationFrame(function () {
+        var y = window.scrollY;
+
+        /* transparent toggle */
+        if (y > 10) {
+          document.body.classList.add('sei-scrolled');
+        } else {
+          document.body.classList.remove('sei-scrolled');
+        }
+
+        /* hide on scroll down, show on scroll up */
+        if (y > lastY && y > 80) {
+          header.classList.add('sei-hdr-hidden');
+          closeMega();
+        } else {
+          header.classList.remove('sei-hdr-hidden');
+        }
+
+        lastY = y;
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  /* ── MEGA MENU ─────────────────────────────────────────────────────────── */
+  function openMega(id) {
+    if (openPanel === id) return;
+
+    /* hide current */
+    if (openPanel) {
+      var prev = document.getElementById('seiMega-' + openPanel);
+      if (prev) prev.classList.remove('sei-panel-active');
+      var prevItem = document.querySelector('[data-mega="' + openPanel + '"]');
+      if (prevItem) prevItem.classList.remove('sei-mega-open');
+    }
+
+    openPanel = id;
+    var panel = document.getElementById('seiMega-' + id);
+    if (!panel) return;
+
+    panel.classList.add('sei-panel-active');
+    megaWrap.classList.add('sei-mega-visible');
+    overlay.classList.add('sei-overlay-visible');
+
+    var item = document.querySelector('[data-mega="' + id + '"]');
+    if (item) item.classList.add('sei-mega-open');
+  }
+
+  function closeMega() {
+    if (!openPanel) return;
+    var panel = document.getElementById('seiMega-' + openPanel);
+    if (panel) panel.classList.remove('sei-panel-active');
+    var item = document.querySelector('[data-mega="' + openPanel + '"]');
+    if (item) item.classList.remove('sei-mega-open');
+    megaWrap.classList.remove('sei-mega-visible');
+    overlay.classList.remove('sei-overlay-visible');
+    openPanel = null;
+  }
+
+  /* Hover on nav items */
+  document.querySelectorAll('.sei-hdr-nav-item[data-mega]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () {
+      clearTimeout(leaveTimer);
+      var id = el.getAttribute('data-mega');
+      hoverTimer = setTimeout(function () { openMega(id); }, DELAY_OPEN);
+    });
+
+    el.addEventListener('mouseleave', function () {
+      clearTimeout(hoverTimer);
+      leaveTimer = setTimeout(closeMega, DELAY_CLOSE);
+    });
+  });
+
+  /* Keep open when hovering mega panel */
+  megaWrap.addEventListener('mouseenter', function () {
+    clearTimeout(leaveTimer);
+  });
+  megaWrap.addEventListener('mouseleave', function () {
+    leaveTimer = setTimeout(closeMega, DELAY_CLOSE);
+  });
+
+  /* Close on overlay click */
+  overlay.addEventListener('click', closeMega);
+
+  /* Close on Escape */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMega();
+  });
+
+  /* ── MOBILE DRAWER ─────────────────────────────────────────────────────── */
+  window.seiDrawerOpen = function () {
+    document.getElementById('seiDrawer').classList.add('sei-drawer-open');
+    document.getElementById('seiDrawerOverlay').classList.add('sei-drawer-open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.seiDrawerClose = function () {
+    document.getElementById('seiDrawer').classList.remove('sei-drawer-open');
+    document.getElementById('seiDrawerOverlay').classList.remove('sei-drawer-open');
+    document.body.style.overflow = '';
+  };
+
+  /* ── ACCORDION ─────────────────────────────────────────────────────────── */
+  window.seiAccToggle = function (btn, subId) {
+    var sub = document.getElementById(subId);
+    var isOpen = sub.classList.contains('sei-sub-open');
+
+    /* close all */
+    document.querySelectorAll('.sei-drawer-sub').forEach(function (s) {
+      s.classList.remove('sei-sub-open');
+    });
+    document.querySelectorAll('.sei-drawer-item').forEach(function (b) {
+      b.classList.remove('sei-acc-open');
+    });
+
+    if (!isOpen) {
+      sub.classList.add('sei-sub-open');
+      btn.classList.add('sei-acc-open');
+    }
+  };
+
+  /* ── SEARCH TRIGGER ────────────────────────────────────────────────────── */
+  window.seiOpenSearch = function () {
+    /* Trigger your existing theme search drawer */
+    var searchBtn = document.querySelector('[data-open-search], .header__utils-item--search summary, .js-search-trigger');
+    if (searchBtn) searchBtn.click();
+  };
+
+  /* ── CART COUNT LIVE UPDATE ────────────────────────────────────────────── */
+  document.addEventListener('cart:updated', function (e) {
+    var count = e.detail && e.detail.items ? e.detail.items.length : 0;
+    ['seiCartBadge','seiCartBadgeMob'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.textContent = count;
+        el.style.display = count > 0 ? 'flex' : 'none';
+      }
+    });
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Seissense Header",
+  "tag": "header",
+  "class": "sei-header-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "header_bg",
+      "label": "Header background",
+      "default": "#1a1814"
+    },
+    {
+      "type": "color",
+      "id": "header_text",
+      "label": "Header text & icons",
+      "default": "#d4cfc5"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#928B64"
+    },
+    {
+      "type": "color",
+      "id": "mega_overlay_color",
+      "label": "Mega menu page overlay",
+      "default": "rgba(0,0,0,0.4)"
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_dark",
+      "label": "Logo — dark background"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_light",
+      "label": "Logo — light / transparent (optional)"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "label": "Logo width — desktop (px)",
+      "min": 60,
+      "max": 200,
+      "step": 2,
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "Logo width — mobile (px)",
+      "min": 60,
+      "max": 160,
+      "step": 2,
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_homepage",
+      "label": "Transparent on homepage (over hero)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "header_height_desktop",
+      "label": "Header height — desktop (px)",
+      "min": 50,
+      "max": 90,
+      "step": 2,
+      "default": 62
+    },
+    {
+      "type": "range",
+      "id": "header_height_mobile",
+      "label": "Header height — mobile (px)",
+      "min": 48,
+      "max": 72,
+      "step": 2,
+      "default": 54
+    },
+    {
+      "type": "header",
+      "content": "Sale / promo nav item"
+    },
+    {
+      "type": "text",
+      "id": "sale_label",
+      "label": "Label",
+      "default": "Sale"
+    },
+    {
+      "type": "url",
+      "id": "sale_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Women mega menu — featured images"
+    },
+    {
+      "type": "image_picker",
+      "id": "women_img_1",
+      "label": "Image 1"
+    },
+    {
+      "type": "text",
+      "id": "women_img_1_label",
+      "label": "Image 1 label",
+      "default": "Summer Edit"
+    },
+    {
+      "type": "text",
+      "id": "women_img_1_badge",
+      "label": "Image 1 badge (e.g. New In)"
+    },
+    {
+      "type": "url",
+      "id": "women_img_1_link",
+      "label": "Image 1 link"
+    },
+    {
+      "type": "image_picker",
+      "id": "women_img_2",
+      "label": "Image 2"
+    },
+    {
+      "type": "text",
+      "id": "women_img_2_label",
+      "label": "Image 2 label",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "url",
+      "id": "women_img_2_link",
+      "label": "Image 2 link"
+    },
+    {
+      "type": "header",
+      "content": "Men mega menu — featured images"
+    },
+    {
+      "type": "image_picker",
+      "id": "men_img_1",
+      "label": "Image 1"
+    },
+    {
+      "type": "text",
+      "id": "men_img_1_label",
+      "label": "Image 1 label",
+      "default": "New Season"
+    },
+    {
+      "type": "text",
+      "id": "men_img_1_badge",
+      "label": "Image 1 badge"
+    },
+    {
+      "type": "url",
+      "id": "men_img_1_link",
+      "label": "Image 1 link"
+    },
+    {
+      "type": "image_picker",
+      "id": "men_img_2",
+      "label": "Image 2"
+    },
+    {
+      "type": "text",
+      "id": "men_img_2_label",
+      "label": "Image 2 label",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "url",
+      "id": "men_img_2_link",
+      "label": "Image 2 link"
+    },
+    {
+      "type": "header",
+      "content": "New In — featured images"
+    },
+    {
+      "type": "image_picker",
+      "id": "newin_img_women",
+      "label": "Women image"
+    },
+    {
+      "type": "image_picker",
+      "id": "newin_img_men",
+      "label": "Men image"
+    },
+    {
+      "type": "header",
+      "content": "Accessories — featured image"
+    },
+    {
+      "type": "image_picker",
+      "id": "acc_img",
+      "label": "Featured image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Seissense Header"
+    }
+  ]
+}
+{% endschema %}

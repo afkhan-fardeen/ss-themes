@@ -1,0 +1,166 @@
+/* ==========================================================
+   RTL base overrides — loads ONLY when the Arabic locale is
+   active (see theme.liquid). Safe by scope: cannot affect
+   English/French rendering since the file never loads there.
+   ========================================================== */
+
+[dir="rtl"] body {
+  direction: rtl;
+  text-align: right;
+}
+
+/* The page is already dir="rtl", so flex rows and the theme's own [dir=rtl]
+   rules mirror themselves. Do NOT add row-reverse here (it would flip back),
+   and clip stray horizontal overflow so the page cannot be dragged sideways. */
+html[dir="rtl"],
+html[dir="rtl"] body {
+  overflow-x: clip;
+}
+
+/* Dropdown / disclosure lists that are absolutely positioned */
+[dir="rtl"] .disclosure-list,
+[dir="rtl"] .ss-dropdown__list {
+  left: auto;
+  right: 0;
+}
+
+/* Breadcrumbs, pagination arrows */
+[dir="rtl"] .icon-chevron-down,
+[dir="rtl"] .icon-arrow {
+  transform: scaleX(-1);
+}
+
+/* Market popup: close button, title padding, dropdown row order */
+[dir="rtl"] .ss-modal__close { right: auto; left: 14px; }
+[dir="rtl"] .ss-modal__title { padding-right: 0; padding-left: 24px; }
+[dir="rtl"] .ss-dropdown__toggle,
+[dir="rtl"] .ss-dropdown__option { flex-direction: row-reverse; }
+[dir="rtl"] .ss-dropdown__toggle span,
+[dir="rtl"] .ss-dropdown__option span { text-align: right; }
+
+/* Featured collection carousel: mirror nav button positions */
+[dir="rtl"] .ss-fc__nav-btn--prev { left: auto; right: clamp(10px, 1.8vw, 18px); }
+[dir="rtl"] .ss-fc__nav-btn--next { right: auto; left: clamp(10px, 1.8vw, 18px); }
+[dir="rtl"] .ss-fc__products .grid-product__meta { padding-left: 0; padding-right: var(--ss-fc-meta-inset); }
+
+/* Arabic typography: Acumin Pro has no Arabic glyphs, and any letter-spacing
+   (positive or negative) breaks the joined letterforms. */
+:root[dir="rtl"] {
+  --ss-font: "Tajawal";
+  --typeBasePrimary: "Tajawal", "Acumin Pro";
+  --typeHeaderPrimary: "Tajawal", "Acumin Pro";
+}
+html[dir="rtl"] body,
+html[dir="rtl"] body *:not(svg):not(svg *) {
+  font-family: "Tajawal", sans-serif !important;
+}
+/* Arabic uses Light (300) and Regular (400) only. Those are the only cuts loaded, so any heavier
+   request (500, 600, 700, "bold") uses Regular, and the browser is not allowed to fake a bolder one. */
+html[dir="rtl"],
+html[dir="rtl"] body,
+html[dir="rtl"] body * {
+  font-synthesis: none;
+}
+[dir="rtl"] *,
+[dir="rtl"] *::before,
+[dir="rtl"] *::after {
+  letter-spacing: 0 !important;
+}
+
+/* Mobile menu drill-down + market sheet */
+[dir="rtl"] .drill__chevron { transform: scaleX(-1); }
+[dir="rtl"] .drill__panel.is-active { animation-name: drillInRtl; }
+[dir="rtl"] .drill__panel.is-active.is-back { animation-name: drillInBackRtl; }
+@keyframes drillInRtl { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes drillInBackRtl { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .ss-modal__country-currency { direction: ltr; }
+
+/* ==========================================================
+   Product page & cards: custom CSS in theme.css / sections
+   hard-codes text-align:left and left margins, which the
+   theme's own RTL rules never touch. Mirror them here.
+   ========================================================== */
+html[dir="rtl"] .product-single__meta,
+html[dir="rtl"] .product-single__meta .product-single__title,
+html[dir="rtl"] .product-single__vendor,
+html[dir="rtl"] .product-single__sku,
+html[dir="rtl"] .product-single__title,
+html[dir="rtl"] .variant-wrapper[data-type="button"]:has([data-handle="color"]) [data-variant-color-label] {
+  text-align: right !important;
+  direction: rtl;
+}
+html[dir="rtl"] .product-single__meta {
+  padding-left: 0;
+  padding-right: 0;
+}
+html[dir="rtl"] .product-single__description-full,
+html[dir="rtl"] .product-single__meta .rte,
+html[dir="rtl"] .collapsible-content__inner,
+html[dir="rtl"] .collapsible-trigger,
+html[dir="rtl"] .variant__label,
+html[dir="rtl"] .variant__label-info,
+html[dir="rtl"] .product__price,
+html[dir="rtl"] .product__policies,
+html[dir="rtl"] .pdp-accordion__trigger,
+html[dir="rtl"] .product-benefit-item,
+html[dir="rtl"] .grid-product__meta,
+html[dir="rtl"] .grid-product__title,
+html[dir="rtl"] .grid-product__vendor,
+html[dir="rtl"] .grid-product__price,
+html[dir="rtl"] .collection-filter__item--count {
+  text-align: start;
+}
+html[dir="rtl"] .variant-wrapper:last-child .variant__label-info {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+html[dir="rtl"] .tool-tip-trigger__title svg {
+  margin-left: 0;
+  margin-right: 5px;
+}
+html[dir="rtl"] .product__price {
+  margin-right: 0;
+  margin-left: 5px;
+}
+/* Size chart tables and bands */
+html[dir="rtl"] .sc-tbl thead th,
+html[dir="rtl"] .sc-tbl tbody td,
+html[dir="rtl"] .sc-bra-band-th,
+html[dir="rtl"] .sc-band {
+  text-align: right !important;
+}
+
+/* Size guide drawer: slide in from the left in RTL */
+html[dir="rtl"] #sc-drawer {
+  right: auto;
+  left: 0;
+  transform: translateX(-100%);
+  box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+}
+html[dir="rtl"] #sc-drawer.on {
+  transform: translateX(0);
+}
+html[dir="rtl"] #sc-body,
+html[dir="rtl"] #sc-head {
+  direction: rtl;
+  text-align: right;
+}
+html[dir="rtl"] .sc-tbl th,
+html[dir="rtl"] .sc-tbl td,
+html[dir="rtl"] .sc-note,
+html[dir="rtl"] .sc-cat,
+html[dir="rtl"] .sc-how-t,
+html[dir="rtl"] .sc-how-intro,
+html[dir="rtl"] .sc-how-l,
+html[dir="rtl"] .sc-how-d {
+  text-align: right !important;
+}
+
+/* Sign-in dialog (Shopify account component): Arabic font */
+html[dir="rtl"] shopify-account {
+  --shopify-account-font-body: "Tajawal", sans-serif;
+  --shopify-account-font-heading: "Tajawal", sans-serif;
+}
+
+/* Tabbed collections carousel: mirror the arrows */
+html[dir="rtl"] .ss-tfc__nav-btn svg { transform: scaleX(-1); }

@@ -1,0 +1,316 @@
+{% comment %}
+  FAQ Search Section
+  This section provides a search functionality for FAQ items
+{% endcomment %}
+
+<div class="faq-search-container">
+  <div class="faq-search-browse-topics">
+    <h2>Browse Topics</h2>
+    <div class="faq-search-input-wrapper">
+      <input 
+        type="text" 
+        id="faq-search-input" 
+        class="faq-search-input" 
+        placeholder="Enter search"
+        autocomplete="off"
+      >
+      <button type="button" class="faq-search-button" onclick="window.performFAQSearch && window.performFAQSearch()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <div class="faq-search-results" id="faq-search-results"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.6.2/fuse.min.js"></script>
+
+<script>
+// FAQ data will be accessed from the global faq_map variable defined elsewhere on the page
+
+// Stop words to ignore during search
+const stopWords = ['to', 'in', 'the', 'a', 'an', 'or', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'must', 'can', 'of', 'for', 'with', 'by', 'from', 'up', 'about', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'between', 'among', 'at', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once'];
+
+// Function to initialize search functionality
+function initializeFAQSearch() {
+  // Check if faq_map is available
+  if (typeof faq_map === 'undefined') {
+    console.error('faq_map is not defined. Please ensure it is loaded before this section.');
+    return;
+  }
+
+  // Prepare data for Fuse.js
+  const faqData = Object.keys(faq_map).map(key => ({
+    id: key,
+    question: faq_map[key].question,
+    answer: faq_map[key].answer.replace(/<[^>]*>/g, '') // Remove HTML tags for searching
+  }));
+
+  // Configure Fuse.js
+  const fuseOptions = {
+    keys: ['question', 'answer'],
+    threshold: 0.3,
+    includeMatches: true,
+    includeScore: true,
+    minMatchCharLength: 2
+  };
+
+  const fuse = new Fuse(faqData, fuseOptions);
+
+// Function to highlight matching terms
+function highlightMatches(text, searchTerms) {
+  let highlightedText = text;
+  
+  // Filter out stop words
+  const filteredTerms = searchTerms.filter(term => 
+    !stopWords.includes(term.toLowerCase()) && term.length > 1
+  );
+  
+  filteredTerms.forEach(term => {
+    const regex = new RegExp(`\\b(${term})\\b`, 'gi');
+    highlightedText = highlightedText.replace(regex, '<strong>$1</strong>');
+  });
+  
+  return highlightedText;
+}
+
+  // Function to perform search
+  function performSearch() {
+    const searchInput = document.getElementById('faq-search-input');
+    const resultsContainer = document.getElementById('faq-search-results');
+    const query = searchInput.value.trim();
+    
+    if (!query) {
+      resultsContainer.innerHTML = '';
+      return;
+    }
+    
+    // Perform search using Fuse.js
+    const results = fuse.search(query);
+    
+    if (results.length === 0) {
+      resultsContainer.innerHTML = '<div class="faq-search-no-results">No results found</div>';
+      return;
+    }
+    
+    // Prepare search terms for highlighting
+    const searchTerms = query.split(/\s+/);
+    
+    // Generate HTML for results
+    let resultsHTML = '<div class="faq-search-results-container">';
+    
+    results.forEach(result => {
+      const faq = result.item;
+      const faqId = faq.id;
+      
+      // Highlight matches in question and answer
+      const highlightedQuestion = highlightMatches(faq.question, searchTerms);
+      const highlightedAnswer = highlightMatches(faq_map[faqId].answer, searchTerms);
+      
+      resultsHTML += `
+        <div class="faq-search-result-item">
+          <div class="faq-search-${faqId}-question">${highlightedQuestion}</div>
+          <div class="faq-search-${faqId}-answer">${highlightedAnswer}</div>
+        </div>
+      `;
+    });
+    
+    resultsHTML += '</div>';
+    resultsContainer.innerHTML = resultsHTML;
+  }
+
+  // Add event listeners
+  const searchInput = document.getElementById('faq-search-input');
+  
+  searchInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performSearch();
+    }
+  });
+  
+  // Optional: Search as user types (debounced)
+  let searchTimeout;
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(performSearch, 300);
+  });
+
+  // Make performSearch globally accessible for the button onclick
+  window.performFAQSearch = performSearch;
+}
+
+// Add event listener for Enter key
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize search functionality when DOM is ready
+  // Use a small delay to ensure faq_map is available
+  setTimeout(initializeFAQSearch, 100);
+});
+</script>
+
+<style>
+.faq-search-container {
+   padding: 0 var(--page-gutter);
+max-width: var(--page-width);
+    margin: 0 auto;
+}
+
+@media screen and (min-width: 700px){
+.faq-search-browse-topics{
+display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+.faq-search-browse-topics h2 {
+   padding: 1.5rem;
+  }
+}
+
+.faq-search-browse-topics h2 {
+  font-size: 3.3rem;
+  padding-inline: 1.5rem;
+  color: #000;
+}
+
+.faq-search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+      margin-left: auto;
+    width: 100%;
+    padding-inline: 1.5rem;
+}
+
+.faq-search-input {
+  width: 100%;
+    padding: 12px 50px 12px 16px;
+    border: none;
+    border-bottom: 1px solid #6a6a6a;
+    border-radius: 0;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.faq-search-input:focus {
+  border-color: #007bff;
+}
+
+.faq-search-button {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  color: #666;
+  transition: color 0.3s ease;
+}
+
+.faq-search-button:hover {
+  color: #007bff;
+}
+
+.faq-search-results {
+  margin-top: 30px;
+}
+
+.faq-search-results-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.faq-search-result-item {
+  padding: 20px;
+  background: #f9f9f9;
+  transition: box-shadow 0.3s ease;
+}
+
+.faq-search-result-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.faq-search-result-item [class*="-question"] {
+  font-size: 1.3em;
+  color: #000;
+  margin-bottom: 9px;
+  line-height: 1.4;
+}
+
+.faq-search-result-item [class*="-answer"] {
+  color: #000;
+  line-height: 1.4;
+}
+
+.faq-search-result-item [class*="-answer"] p {
+  margin: 0;
+}
+
+.faq-search-result-item strong {
+  background-color: #fff3cd;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 700;
+  color: #856404;
+}
+
+.faq-search-no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+  font-size: 16px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .faq-search-container {
+    padding: 15px;
+  }
+  
+  .faq-search-input-wrapper {
+    max-width: 100%;
+        padding-inline: 0;
+  }
+  
+  .faq-search-browse-topics h2 {
+   margin-bottom: 20px;
+  }
+  
+  .faq-search-result-item {
+    padding: 15px;
+  }
+  
+  .faq-search-result-item [class*="-question"] {
+    font-size: 16px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "FAQ Search",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+{
+  "name": "FAQ Search",
+  "settings": {}
+}
+  ]
+}
+{% endschema %}
+
+{% comment %}
+Presets:
+{
+  "name": "FAQ Search",
+  "settings": {}
+}
+{% endcomment %}

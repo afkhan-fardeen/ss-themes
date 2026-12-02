@@ -1,0 +1,278 @@
+<!doctype html>
+<html class="js" lang="{{ request.locale.iso_code }}"
+  {%- if request.locale.iso_code == 'ar' or request.locale.iso_code == 'he' -%}
+    dir="rtl"
+  {%- endif -%}>
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="">
+  {%- comment -%}
+  <meta name="google-site-verification" content="GMz5hwFVOHrNDML1FeM1gZ7jrdqaxSQ5_Cc9-Syf6u8" />
+  {%- endcomment -%}
+  <meta name="facebook-domain-verification" content="o5ewryzvigyn3vekk5nl4ybwyeppf2" />
+<meta name="google-site-verification" content="GMz5hwFVOHrNDML1FeM1gZ7jrdqaxSQ5_Cc9-Syf6u8" />
+  <meta name="google-site-verification" content="u6v7PgcQM1fbK7Qysy88Wn8YIn-HDKZeB_cDXWKbPzk" />
+
+  <link rel="canonical" href="{{ canonical_url }}">
+  {%- render 'hreflang-cross-store' -%}
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+  {%- endif -%}
+
+  {%- comment -%} ─── DNS / PRECONNECT ──────────────────────────────────────────── {%- endcomment -%}
+  <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.shopify.com">
+  {%- unless settings.type_heading_font.system? and settings.type_body_font.system? -%}
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.shopifycdn.com">
+  {%- endunless -%}
+  
+
+  {%- comment -%} ─── META / SEO ────────────────────────────────────────────────── {%- endcomment -%}
+  {% render 'meta-tags' %}
+  {% render 'preload-assets' %}
+  {{ content_for_header }}
+  {%- render 'settings' -%}
+
+  {%- comment -%} ─── CRITICAL CSS (always blocking) ───────────────────────────── {%- endcomment -%}
+  {{ 'base.aio.min.css' | asset_url | stylesheet_tag }}
+  <noscript>{{ 'base.css' | asset_url | stylesheet_tag }}</noscript>
+<link
+  rel="preload"
+  as="style"
+  href="{{ 'section-header.aio.min.css' | asset_url }}"
+  onload="this.onload=null;this.rel='stylesheet'">
+
+<noscript>
+  {{ 'section-header.aio.min.css' | asset_url | stylesheet_tag }}
+</noscript>
+  {%- comment -%} ─── CONDITIONAL CSS (swiper / splide) ────────────────────────── {%- endcomment -%}
+  {%- if content_for_layout contains 'swiper' -%}
+    {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+
+  {%- if content_for_layout contains 'splide' -%}
+    {{ 'splide.aio.min.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
+
+  {%- comment -%}
+    ─── DEFERRED CSS (non-critical — preload trick) ──────────────────────
+    Safe to defer: not needed for first paint or above-fold layout.
+    Covers: PayPal button skin, variant selectors, mobile touch spacing,
+    menu micro-fixes, drawer component, predictive search.
+    If you see CLS on variant selectors or menu → move ZW-product-variants
+    or ZW-menu-fixes back to blocking above.
+  {%- endcomment -%}
+
+  <link rel="preload" as="style"
+    href="{{ 'paypal-custom.aio.min.css' | asset_url }}"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>{{ 'paypal-custom.aio.min.css' | asset_url | stylesheet_tag }}</noscript>
+
+  <link rel="preload" as="style"
+    href="{{ 'ZW-product-variants.aio.min.css' | asset_url }}"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>{{ 'ZW-product-variants.aio.min.css' | asset_url | stylesheet_tag }}</noscript>
+
+  <link rel="preload" as="style"
+    href="{{ 'ZW-mobile-touch-spacing.aio.min.css' | asset_url }}"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>{{ 'ZW-mobile-touch-spacing.aio.min.css' | asset_url | stylesheet_tag }}</noscript>
+
+  <link rel="preload" as="style"
+    href="{{ 'ZW-menu-fixes.aio.min.css' | asset_url }}"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>{{ 'ZW-menu-fixes.aio.min.css' | asset_url | stylesheet_tag }}</noscript>
+
+  {% render 'css', css: 'component-drawer.aio.min.css' %}
+
+  {%- if settings.enable_predictive_search -%}
+    {% render 'css', css: 'component-predictive-search.aio.min.css' %}
+    <script src="{{ 'predictive-search.js' | asset_url }}" defer></script>
+  {%- endif -%}
+
+  {%- comment -%} ─── INLINE CRITICAL CSS OVERRIDES ───────────────────────────── {%- endcomment -%}
+  <style>
+    * { font-style: normal !important; }
+
+    @media screen and (max-width: 750px) {
+      .product-recommendations__item-details {
+        padding-top: 10px !important;
+        padding-left: 0 !important;
+      }
+      .product-recommendations__item.swiper-slide {
+        width: 14rem !important;
+      }
+    }
+  </style>
+
+  {%- comment -%} ─── CRITICAL JS (pubsub + global, deferred) ──────────────────── {%- endcomment -%}
+  <script src="{{ 'pubsub.js' | asset_url }}" defer></script>
+  <script src="{{ 'global.js' | asset_url }}" defer></script>
+
+  {%- comment -%} ─── CONDITIONAL JS ────────────────────────────────────────────── {%- endcomment -%}
+  {%- if content_for_layout contains 'swiper' -%}
+    <script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer></script>
+  {%- endif -%}
+
+  {%- if content_for_layout contains 'splide' -%}
+    <script src="{{ 'splide.js' | asset_url }}" defer></script>
+  {%- endif -%}
+
+  {%- comment -%} ─── AHREFS (async, non-blocking) ─────────────────────────────── {%- endcomment -%}
+  <script src="https://analytics.ahrefs.com/analytics.js" data-key="3vWBpT/D5yh6OfQ141JsJQ" async></script>
+
+  {%- comment -%} ─── NO-JS LAZY IMAGE FIX ─────────────────────────────────────── {%- endcomment -%}
+  <noscript>
+    <style>img[loading='lazy'] { opacity: 1; }</style>
+  </noscript>
+
+  {%- comment -%} ─── JS CLASS SWAP ────────────────────────────────────────────── {%- endcomment -%}
+  <script>
+    document.documentElement.className =
+      document.documentElement.className.replace('no-js', 'js');
+    if (Shopify.designMode) {
+      document.documentElement.classList.add('shopify-design-mode');
+    }
+  </script>
+
+  {%- comment -%} ─── SIDE PANELS + PRODUCT CARD TEXT ──────────────────────────── {%- endcomment -%}
+  {{ 'ss-drawers.css' | asset_url | stylesheet_tag }}
+  {{ 'ss-cards.css' | asset_url | stylesheet_tag }}
+
+  {% render 'hr-datalayer-head' %}
+</head>
+
+<body class="template template--{{ template.name }}{% if template.suffix %} template--{{ template.suffix }}{% endif %} is-at-top">
+
+  <a class="skip-to-content-link button visually-hidden" href="#MainContent">
+    {{ 'theme.accessibility.skip_to_content' | t }}
+  </a>
+
+  {%- sections 'header-group' -%}
+
+  <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
+    {%- if template.name == 'index' -%}
+      {%- comment -%} SEO: the homepage needs one descriptive H1; the hero banner heading is now an H2. {%- endcomment -%}
+      <h1 class="visually-hidden">{{ shop.name }} | PFAS-Free Athleisure Designed To Perform</h1>
+    {%- endif -%}
+    {{ content_for_layout }}
+  </main>
+
+  <footer class="js-animation-fade-in">
+    {%- sections 'footer-group' -%}
+  </footer>
+
+  {%- sections 'overlay-group' -%}
+
+  <ul hidden>
+    <li id="a11y-refresh-page-message">{{ 'theme.accessibility.refresh_page' | t }}</li>
+  </ul>
+
+  {%- comment -%} ─── THEME CONFIG ─────────────────────────────────────────────── {%- endcomment -%}
+  <script>
+    window.theme = {
+      settings: {
+        money_format: {{ shop.money_format | json }},
+        money_with_currency_format: {{ shop.money_with_currency_format | json }},
+        cart_free_shipping_threshold: {{ settings.shipping_notification_threshold | times: 100 }},
+        cart_free_shipping_text: `{{ 'cart.free_shipping_text_html' | t: amount: '0' }}`,
+        cart_free_shipping_text_success: `{{ 'cart.free_shipping_text_success' | t }}`
+      }
+    };
+
+    window.shopUrl = '{{ request.origin }}';
+
+    window.routes = {
+      cart_url: '{{ routes.cart_url }}',
+      cart_add_url: '{{ routes.cart_add_url }}',
+      cart_change_url: '{{ routes.cart_change_url }}',
+      cart_update_url: '{{ routes.cart_update_url }}',
+      search_url: '{{ routes.search_url }}',
+      predictive_search_url: '{{ routes.predictive_search_url }}'
+    };
+
+    window.cartStrings = {
+      error: `{{ 'cart.error' | t }}`,
+      quantityError: `{{ 'cart.quantity_error_html' | t: quantity: '[quantity]' }}`
+    };
+
+    window.variantStrings = {
+      addToCart: '{{ 'theme.actions.add_to_cart' | t }}',
+      unavailable: '{{ 'product.unavailable' | t }}',
+      soldOut: '{{ 'product.sold_out' | t }}',
+      addSubscriptionToCart: 'Add subscription to cart',
+      preOrder: '{{ 'product.preorder' | t }}'
+    };
+
+    window.validationStrings = {
+      invalidEmail: '{{ 'theme.form.invalid_email' | t }}'
+    };
+
+    window.accessibilityStrings = {
+      recipientFormExpanded: `{{ 'gift_card.recipient.expanded' | t }}`,
+      recipientFormCollapsed: `{{ 'gift_card.recipient.collapsed' | t }}`
+    };
+  </script>
+
+  {%- comment -%} ─── BACK TO TOP ──────────────────────────────────────────────── {%- endcomment -%}
+  {% if settings.back_to_top_button != 'disable' %}
+    <back-to-top class="hide">
+      <button class="button back-to-top {{ settings.back_to_top_button }}">
+        {% render 'icon', icon_name: 'theme-chevron', class: 'icon--rotate-270' %}
+      </button>
+    </back-to-top>
+  {% endif %}
+
+  {%- comment -%} ─── ADD TO CART HANDLER ──────────────────────────────────────── {%- endcomment -%}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.addEventListener('submit', function (e) {
+        if (e.target.classList.contains('size-atc-add-to-cart-form')) {
+          e.preventDefault();
+          handleAddToCart(e.target);
+        }
+      });
+    });
+
+    function handleAddToCart(form) {
+      const btn = form.querySelector('.size-atc-add-to-cart-btn');
+      const variantId = form.getAttribute('data-variant-id');
+      if (!variantId) return;
+
+      btn.disabled = true;
+      form.classList.add('size-atc-loading');
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.dispatchEvent(new CustomEvent('cart:updated', {
+          detail: { items: data.items || data }
+        }));
+        setTimeout(() => { window.location.href = '/cart'; }, 1000);
+      })
+      .catch(err => console.error(err))
+      .finally(() => {
+        btn.disabled = false;
+        form.classList.remove('size-atc-loading');
+      });
+    }
+  </script>
+
+  {%- comment -%} ─── SNIPPETS ─────────────────────────────────────────────────── {%- endcomment -%}
+  {% render 'subify-snippet' %}
+  {% render 'hr-datalayer-body' %}
+  {% render 'custom-code' %}
+  {% render 'global-size-guide-modal' %}
+
+  {%- render 'ss-search-drawer' -%}
+</body>
+</html>

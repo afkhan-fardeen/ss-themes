@@ -1,0 +1,507 @@
+{% comment %}
+  CUSTOM FREE SHIPPING BAR
+
+  Amounts and messages are set in the theme editor:
+  Theme settings > Cart > "Free shipping bar (cart drawer)".
+  Defaults: GBP £50, USD $165.
+
+  Uses the BUCKS-converted cart subtotal.
+  Completely independent from the original shipping bar.
+{% endcomment %}
+
+{% if cart.item_count > 0 and settings.ss_free_shipping_enable != false %}
+
+  {%- liquid
+    assign ss_fs_gbp = settings.ss_free_shipping_gbp | default: 50
+    assign ss_fs_usd = settings.ss_free_shipping_usd | default: 165
+
+    assign ss_fs_away = settings.ss_free_shipping_text
+    if ss_fs_away == blank
+      assign ss_fs_away = 'Spend [amount] more for FREE shipping'
+    endif
+
+    assign ss_fs_done = settings.ss_free_shipping_text_unlocked
+    if ss_fs_done == blank
+      assign ss_fs_done = "You've unlocked FREE shipping!"
+    endif
+  -%}
+
+  <custom-free-shipping
+    class="custom-free-shipping"
+    data-shipping-bar
+    data-threshold-gbp="{{ ss_fs_gbp }}"
+    data-threshold-usd="{{ ss_fs_usd }}"
+    data-text-away="{{ ss_fs_away | escape }}"
+    data-text-unlocked="{{ ss_fs_done | escape }}"
+  >
+
+    <div class="custom-free-shipping__message">
+      <span data-shipping-message></span>
+    </div>
+
+    <div class="custom-free-shipping__track">
+      <div
+        class="custom-free-shipping__fill"
+        data-shipping-progress
+      ></div>
+    </div>
+
+  </custom-free-shipping>
+
+
+  <style>
+    .custom-free-shipping {
+      display: block !important;
+      width: 100%;
+      margin: 0 0 16px;
+      padding: 0;
+    }
+
+    .custom-free-shipping__message {
+      display: block;
+      width: 100%;
+      margin: 0 0 7px;
+      padding: 0;
+
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .custom-free-shipping__track {
+      display: block !important;
+      position: relative;
+
+      width: 100%;
+      height: 3px;
+      min-height: 3px;
+
+      background: #dddddd;
+
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .custom-free-shipping__fill {
+      display: block !important;
+      position: absolute;
+
+      top: 0;
+      left: 0;
+
+      width: 0%;
+      height: 3px;
+      min-height: 3px;
+
+      background: #222222;
+
+      border-radius: 999px;
+
+      transition: width 0.5s ease;
+    }
+  </style>
+
+
+  <script>
+    if (!customElements.get('custom-free-shipping')) {
+
+      class CustomFreeShipping extends HTMLElement {
+
+        constructor() {
+          super();
+
+          this.lastTotal = null;
+          this.lastCurrency = null;
+          this.updateTimer = null;
+        }
+
+
+        connectedCallback() {
+
+          this.update();
+
+          /*
+           * BUCKS can convert the price shortly
+           * after the element appears.
+           */
+          this.updateTimer = setInterval(() => {
+            this.update();
+          }, 500);
+
+
+          /*
+           * Watch for Shopify/Bucks replacing
+           * cart content.
+           */
+          this.observer = new MutationObserver(() => {
+
+            clearTimeout(this.refreshTimeout);
+
+            this.refreshTimeout = setTimeout(() => {
+              this.update();
+            }, 200);
+
+          });
+
+
+          this.observer.observe(document.body, {
+            childList: true,
+            subtree: true
+          });
+
+
+          /*
+           * Detect BUCKS currency selector.
+           */
+          document.addEventListener(
+            'change',
+            this.handleCurrencyChange
+          );
+
+        }
+
+
+        disconnectedCallback() {
+
+          if (this.updateTimer) {
+            clearInterval(this.updateTimer);
+          }
+
+          if (this.observer) {
+            this.observer.disconnect();
+          }
+
+          document.removeEventListener(
+            'change',
+            this.handleCurrencyChange
+          );
+
+        }
+
+
+        handleCurrencyChange = (event) => {
+
+          if (
+            event.target &&
+            event.target.tagName === 'SELECT'
+          ) {
+
+            if (
+              event.target.value === 'USD' ||
+              event.target.value === 'GBP'
+            ) {
+
+              setTimeout(() => {
+                this.update();
+              }, 300);
+
+              setTimeout(() => {
+                this.update();
+              }, 1000);
+
+            }
+
+          }
+
+        };
+
+
+        /*
+         * -----------------------------------------
+         * GET BUCKS CURRENCY
+         * -----------------------------------------
+         */
+
+        getCurrency() {
+
+          const selects =
+            document.querySelectorAll('select');
+
+
+          for (
+            let i = 0;
+            i < selects.length;
+            i++
+          ) {
+
+            const value =
+              selects[i].value;
+
+
+            if (
+              value === 'USD' ||
+              value === 'GBP'
+            ) {
+
+              return value;
+
+            }
+
+          }
+
+
+          return 'GBP';
+
+        }
+
+
+        /*
+         * -----------------------------------------
+         * GET THRESHOLD
+         * -----------------------------------------
+         */
+
+        getThreshold(currency) {
+
+          const usd = parseFloat(this.dataset.thresholdUsd);
+          const gbp = parseFloat(this.dataset.thresholdGbp);
+
+          if (currency === 'USD') {
+            return usd > 0 ? usd : 165;
+          }
+
+          return gbp > 0 ? gbp : 50;
+
+        }
+
+
+        /*
+         * -----------------------------------------
+         * GET SYMBOL
+         * -----------------------------------------
+         */
+
+        getSymbol(currency) {
+
+          if (currency === 'USD') {
+            return '$';
+          }
+
+          return '£';
+
+        }
+
+
+        /*
+         * -----------------------------------------
+         * GET BUCKS CART TOTAL
+         * -----------------------------------------
+         */
+
+        getCartTotal() {
+
+          /*
+           * CART DRAWER
+           */
+
+          const drawerTotal =
+            document.querySelector(
+              '.cart-drawer__total-price .buckscc-converted'
+            );
+
+
+          if (drawerTotal) {
+
+            const text =
+              drawerTotal.textContent.trim();
+
+
+            const cleaned =
+              text
+                .replace(/[^0-9.,]/g, '')
+                .replace(/,/g, '');
+
+
+            const value =
+              parseFloat(cleaned);
+
+
+            if (!isNaN(value)) {
+              return value;
+            }
+
+          }
+
+
+          /*
+           * CART PAGE
+           */
+
+          const cartPageTotal =
+            document.querySelector(
+              '.cart__summary-total-price .buckscc-converted'
+            );
+
+
+          if (cartPageTotal) {
+
+            const text =
+              cartPageTotal.textContent.trim();
+
+
+            const cleaned =
+              text
+                .replace(/[^0-9.,]/g, '')
+                .replace(/,/g, '');
+
+
+            const value =
+              parseFloat(cleaned);
+
+
+            if (!isNaN(value)) {
+              return value;
+            }
+
+          }
+
+
+          return null;
+
+        }
+
+
+        /*
+         * -----------------------------------------
+         * UPDATE
+         * -----------------------------------------
+         */
+
+        update() {
+
+          /*
+           * If Shopify has removed the bar because
+           * the cart is empty, stop.
+           */
+
+          if (!document.body.contains(this)) {
+            return;
+          }
+
+
+          const currency =
+            this.getCurrency();
+
+
+          const threshold =
+            this.getThreshold(currency);
+
+
+          const symbol =
+            this.getSymbol(currency);
+
+
+          const cartTotal =
+            this.getCartTotal();
+
+
+          /*
+           * BUCKS has not converted the subtotal yet.
+           * Wait for the next check.
+           */
+
+          if (cartTotal === null) {
+            return;
+          }
+
+
+          /*
+           * Calculate progress.
+           */
+
+          let percentage =
+            (cartTotal / threshold) * 100;
+
+
+          percentage =
+            Math.max(
+              0,
+              Math.min(
+                100,
+                percentage
+              )
+            );
+
+
+          /*
+           * Calculate remaining.
+           */
+
+          const remaining =
+            Math.max(
+              0,
+              threshold - cartTotal
+            );
+
+
+          const message =
+            this.querySelector(
+              '[data-shipping-message]'
+            );
+
+
+          const progress =
+            this.querySelector(
+              '[data-shipping-progress]'
+            );
+
+
+          if (
+            !message ||
+            !progress
+          ) {
+            return;
+          }
+
+
+          /*
+           * Update message.
+           */
+
+          if (remaining > 0) {
+
+            message.textContent =
+              (this.dataset.textAway || 'Spend [amount] more for FREE shipping')
+                .replace('[amount]', symbol + remaining.toFixed(2));
+
+          } else {
+
+            message.textContent =
+              this.dataset.textUnlocked || 'You\'ve unlocked FREE shipping!';
+
+          }
+
+
+          /*
+           * Update dark progress line.
+           */
+
+          progress.style.width =
+            percentage.toFixed(2) + '%';
+
+
+          /*
+           * Save values.
+           */
+
+          this.lastTotal =
+            cartTotal;
+
+
+          this.lastCurrency =
+            currency;
+
+        }
+
+      }
+
+
+      customElements.define(
+        'custom-free-shipping',
+        CustomFreeShipping
+      );
+
+    }
+  </script>
+
+{% endif %}

@@ -1,0 +1,164 @@
+{
+  "sections": {
+    "main": {
+      "type": "ss-material-story",
+      "blocks": {
+        "hero_01": {
+          "type": "hero",
+          "settings": {
+            "title": "Luxury Recycled",
+            "align": "start",
+            "height": "medium",
+            "overlay": 25
+          }
+        },
+        "intro_02": {
+          "type": "intro",
+          "settings": {
+            "heading": "Reimagining waste into timeless essentials",
+            "text": "<p>Every Seissense piece is built with recycled fibres that move with you, and move the planet forward.</p>"
+          }
+        },
+        "split_03": {
+          "type": "split",
+          "settings": {
+            "heading": "Waste transformed into performance",
+            "image_position": "end",
+            "body": "<p>We source only the finest recycled materials; turning discarded textiles and ocean-bound plastics into high-performance fabrics that rival new materials in quality, durability, and feel.</p>"
+          }
+        },
+        "feature_04": {
+          "type": "feature",
+          "settings": {
+            "icon": "none",
+            "title": "Recycled Nylon",
+            "text": "Sourced from pre-consumer textile waste and regenerated fishing nets."
+          }
+        },
+        "feature_05": {
+          "type": "feature",
+          "settings": {
+            "icon": "none",
+            "title": "Recycled Polyester",
+            "text": "Created from post-consumer plastic bottles and textile waste."
+          }
+        },
+        "feature_06": {
+          "type": "feature",
+          "settings": {
+            "icon": "none",
+            "title": "Organic & Recycled Blends",
+            "text": "Organic cotton blended with recycled fibres for pieces that breathe naturally, drape beautifully, and perform endlessly."
+          }
+        },
+        "stat_07": {
+          "type": "stat",
+          "settings": {
+            "icon": "none",
+            "value": "80%",
+            "label": "Less energy",
+            "text": "Up to 80% less energy than virgin materials"
+          }
+        },
+        "stat_08": {
+          "type": "stat",
+          "settings": {
+            "icon": "none",
+            "value": "90%",
+            "label": "Less water",
+            "text": "90% less water in production processes"
+          }
+        },
+        "stat_09": {
+          "type": "stat",
+          "settings": {
+            "icon": "none",
+            "value": "",
+            "label": "Waste reduction",
+            "text": "Thousands of plastic bottles diverted annually"
+          }
+        },
+        "intro_10": {
+          "type": "intro",
+          "settings": {
+            "heading": "From waste to wardrobe",
+            "text": "<p>The journey of conscious design, from collection to creation.</p>"
+          }
+        },
+        "step_11": {
+          "type": "step",
+          "settings": {
+            "title": "Collection",
+            "text": "We source pre-consumer textile waste, post-consumer plastic bottles, and ocean-bound fishing nets. Materials that would otherwise end up in landfills or oceans are collected and sorted."
+          }
+        },
+        "step_12": {
+          "type": "step",
+          "settings": {
+            "title": "Regeneration",
+            "text": "Waste materials are cleaned, broken down, and spun into high-performance yarns. Advanced manufacturing processes ensure our recycled fibres match or exceed virgin material standards."
+          }
+        },
+        "step_13": {
+          "type": "step",
+          "settings": {
+            "title": "Creation",
+            "text": "Regenerated yarns are knitted into our signature fabrics, then crafted into pieces designed for longevity. Each garment is PFAS-free, FUZE™ protected, and built to last season after season."
+          }
+        },
+        "gallery_image_14": {
+          "type": "gallery_image",
+          "settings": {}
+        },
+        "gallery_image_15": {
+          "type": "gallery_image",
+          "settings": {}
+        },
+        "gallery_image_16": {
+          "type": "gallery_image",
+          "settings": {}
+        },
+        "gallery_image_17": {
+          "type": "gallery_image",
+          "settings": {}
+        },
+        "gallery_image_18": {
+          "type": "gallery_image",
+          "settings": {}
+        },
+        "cta_19": {
+          "type": "cta",
+          "settings": {
+            "label": "Make A Difference",
+            "link": "/pages/nourish-fund"
+          }
+        }
+      },
+      "block_order": [
+        "hero_01",
+        "intro_02",
+        "split_03",
+        "feature_04",
+        "feature_05",
+        "feature_06",
+        "stat_07",
+        "stat_08",
+        "stat_09",
+        "intro_10",
+        "step_11",
+        "step_12",
+        "step_13",
+        "gallery_image_14",
+        "gallery_image_15",
+        "gallery_image_16",
+        "gallery_image_17",
+        "gallery_image_18",
+        "cta_19"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

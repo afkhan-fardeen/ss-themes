@@ -1,0 +1,638 @@
+{% comment %}
+  Image Text Section with customizable layout and blocks
+{% endcomment %}
+
+<div class="it-{{ section.id }}-image-text-section it-section">
+  <div class="it-{{ section.id }}-container">
+    <div class="it-{{ section.id }}-grid it-{{ section.id }}-desktop-{{ section.settings.desktop_layout }} it-{{ section.id }}-mobile-{{ section.settings.mobile_layout }}">
+      
+      <!-- Image Column -->
+      <div class="it-{{ section.id }}-image-column">
+        {% if section.settings.video != blank %}
+          <video   preload="none"  preload="none"
+                      class="it-{{ section.id }}-image"
+                      autoplay 
+                      muted 
+                      loop 
+                      playsinline
+                      
+                      poster="{{ section.settings.video.preview_image | img_url: '600x' }}"
+                    >
+                      <source src="{{ section.settings.video.sources[1].url }}" type="video/mp4">
+                      Your browser does not support the video tag.
+                    </video>
+          {% else %}          
+          <img  loading="lazy" 
+            src="{{ section.settings.image | img_url: '1200x1200' }}" 
+            alt="{{ section.settings.image.alt | escape }}"
+            class="it-{{ section.id }}-image"
+           
+          >
+        
+        {% endif %}
+      </div>
+
+      <!-- Text Column -->
+      <div class="it-{{ section.id }}-text-column it-{{ section.id }}-text-align-{{ section.settings.text_alignment }}">
+        <div class="it-{{ section.id }}-text-content">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              
+              {% when 'subheading' %}
+                {% if block.settings.subheading != blank %}
+                  <p class="it-{{ section.id }}-subheading" {{ block.shopify_attributes }}>
+                    {{ block.settings.subheading }}
+                  </p>
+                {% endif %}
+
+              {% when 'heading' %}
+                {% if block.settings.heading != blank %}
+                  <h2 class="it-{{ section.id }}-heading" {{ block.shopify_attributes }}>
+                    {{ block.settings.heading }}
+                  </h2>
+                {% endif %}
+
+              {% when 'text' %}
+                {% if block.settings.text != blank %}
+                  <div class="it-{{ section.id }}-text" {{ block.shopify_attributes }}>
+                    {{ block.settings.text }}
+                  </div>
+                {% endif %}
+
+              {% when 'button' %}
+                {% if block.settings.button_text != blank %}
+                  <div class="it-{{ section.id }}-button-wrapper" {{ block.shopify_attributes }}>
+                    {% if block.settings.button_link != blank %}
+                      <a href="{{ block.settings.button_link }}" class="it-{{ section.id }}-button">
+                        {{ block.settings.button_text }}
+                      </a>
+                    {% else %}
+                      <span class="it-{{ section.id }}-button">
+                        {{ block.settings.button_text }}
+                      </span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+            {% endcase %}
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .it-{{ section.id }}-image-text-section {
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;
+    margin: {{ section.settings.margin_top }}px 0 {{ section.settings.margin_bottom }}px 0;
+    background-color: {{ section.settings.section_bg_color }};
+  }
+
+  .it-{{ section.id }}-container {
+    max-width: {{ section.settings.section_max_width }}px;
+    padding: 0 var(--page-gutter);
+    margin: 0 auto;
+  }
+  .it-{{ section.id }}-image{
+  width: 100%;
+  }
+
+  .it-{{ section.id }}-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    
+  }
+
+  /* Desktop Layout Options */
+  .it-{{ section.id }}-desktop-image_first .it-{{ section.id }}-image-column {
+    order: 1;
+  }
+  .it-{{ section.id }}-desktop-image_first .it-{{ section.id }}-text-column {
+    order: 2;
+  }
+
+  .it-{{ section.id }}-desktop-image_second .it-{{ section.id }}-image-column {
+    order: 2;
+  }
+  .it-{{ section.id }}-desktop-image_second .it-{{ section.id }}-text-column {
+    order: 1;
+  }
+
+  /* Image Styles */
+  .it-{{ section.id }}-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    max-height: 600px;
+  }
+
+  .it-{{ section.id }}-placeholder {
+    width: 100%;
+    height: 400px;
+    background-color: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  .it-{{ section.id }}-placeholder-icon {
+    width: 60px;
+    height: 60px;
+    color: #999;
+  }
+
+  /* Text Content */
+  .it-{{ section.id }}-text-content {
+    max-width: 500px;
+  }
+
+  /* Text Alignment */
+  .it-{{ section.id }}-text-align-left .it-{{ section.id }}-text-content {
+    margin-right: auto;
+    text-align: left;
+  }
+
+  .it-{{ section.id }}-text-align-center .it-{{ section.id }}-text-content {
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .it-{{ section.id }}-text-align-right .it-{{ section.id }}-text-content {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  /* Typography */
+  .it-{{ section.id }}-subheading {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: {{ section.settings.subheading_color }};
+    margin: 0 0 12px 0;
+  }
+
+  .it-{{ section.id }}-heading {
+    font-size: {{ section.settings.heading_font_size_desktop }}px;
+    line-height: 1.1;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 24px 0;
+  }
+
+  .it-{{ section.id }}-text {
+    font-size: {{ section.settings.text_font_size_desktop }}px;
+    line-height: 1.8;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 32px 0;
+  }
+
+  .it-{{ section.id }}-text p {
+    margin: 0 0 16px 0;
+  }
+
+  .it-{{ section.id }}-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Button */
+  .it-{{ section.id }}-button-wrapper {
+    margin-top: 32px;
+  }
+
+  .it-{{ section.id }}-button {
+    display: inline-block;
+    background-color: {{ section.settings.button_bg_color }};
+    color: {{ section.settings.button_text_color }};
+    padding: 12px 22px;
+    font-size: {{ section.settings.button_font_size_desktop }}px;
+    font-weight: 400;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  
+
+  /* Mobile Styles */
+  @media (max-width: 768px) {
+    .it-{{ section.id }}-image-text-section {
+      padding: {{ section.settings.padding_top_mobile }}px 0 {{ section.settings.padding_bottom_mobile }}px 0;
+      margin: {{ section.settings.margin_top_mobile }}px 0 {{ section.settings.margin_bottom_mobile }}px 0;
+    }
+
+    .it-{{ section.id }}-container {
+      padding: 0 16px;
+    }
+
+    .it-{{ section.id }}-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    /* Mobile Layout Options */
+    .it-{{ section.id }}-mobile-image_above .it-{{ section.id }}-image-column {
+      order: 1;
+    }
+    .it-{{ section.id }}-mobile-image_above .it-{{ section.id }}-text-column {
+      order: 2;
+    }
+
+    .it-{{ section.id }}-mobile-image_below .it-{{ section.id }}-image-column {
+      order: 2;
+    }
+    .it-{{ section.id }}-mobile-image_below .it-{{ section.id }}-text-column {
+      order: 1;
+    }
+
+    .it-{{ section.id }}-heading {
+      font-size: {{ section.settings.heading_font_size_mobile }}px;
+    }
+
+    .it-{{ section.id }}-text {
+      font-size: {{ section.settings.text_font_size_mobile }}px;
+    }
+
+    .it-{{ section.id }}-button {
+      font-size: {{ section.settings.button_font_size_mobile }}px;
+    }
+
+    .it-{{ section.id }}-text-content {
+      max-width: none;
+    }
+
+    .it-{{ section.id }}-image {
+      max-height: 400px;
+    }
+
+    .it-{{ section.id }}-placeholder {
+      height: 300px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .it-{{ section.id }}-heading {
+      font-size: {{ section.settings.heading_font_size_mobile }}px;
+    }
+
+    .it-{{ section.id }}-text {
+      font-size: {{ section.settings.text_font_size_mobile }}px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Image with Text2",
+  "tag": "section",
+  "class": "image-text-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop Layout",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "Image First"
+        },
+        {
+          "value": "image_second",
+          "label": "Image Second"
+        }
+      ],
+      "default": "image_first"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile Layout",
+      "options": [
+        {
+          "value": "image_above",
+          "label": "Image Above Text"
+        },
+        {
+          "value": "image_below",
+          "label": "Image Below Text"
+        }
+      ],
+      "default": "image_above"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_max_width",
+      "min": 1200,
+      "max": 1500,
+      "step": 50,
+      "unit": "px",
+      "label": "Section Max Width",
+      "default": 1200
+    },
+    {
+      "type": "header",
+      "content": "Spacing - Desktop"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Margin",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Margin",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Spacing - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "margin_top_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Margin (Mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Margin (Mobile)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Padding (Mobile)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Padding (Mobile)",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography - Desktop"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#8C8C8C"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_desktop",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Font Size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "text_font_size_desktop",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Font Size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_desktop",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Button Font Size",
+      "default": 11
+    },
+    {
+      "type": "header",
+      "content": "Typography - Mobile"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Font Size (Mobile)",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "text_font_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Font Size (Mobile)",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "button_font_size_mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Button Font Size (Mobile)",
+      "default": 11
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "FIRM COMPRESSION"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Designed for running"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>When you're pushing your pace, your gear needs to keep up. Our running collection features our most advanced performance leggings. Crafted to stay put, breathe well, and manage sweat even during your toughest sessions.</p><p>These leggings are engineered with thoughtful, run-ready details like adjustable waistbands, reflective accents, secure key pockets, and weather-resistant fabrics to help you train in all conditions.</p><p>A standout favourite: the Lall Compression Legging. Made from ultra-light, high-stretch fabric, it contours to your legs while offering just the right compression. The result? A fast, powerful feel that keeps you focused from start to finish.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Shop Running Leggings"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with Text2",
+      "blocks": [
+        {
+          "type": "subheading"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

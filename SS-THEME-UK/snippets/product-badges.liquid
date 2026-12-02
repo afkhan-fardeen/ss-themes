@@ -1,0 +1,134 @@
+{% comment %}
+  PRODUCT BADGES — CRO OPTIMIZED + BUNDLE SAFE
+{% endcomment %}
+
+<style>
+.product-card {
+  position: relative;
+}
+
+/* BADGE CONTAINER */
+.product-card__badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+}
+
+/* DISCOUNT BADGE (HIGH VISIBILITY) */
+.product-card__badge--discount {
+  display: inline-block;
+  background: rgba(245, 242, 239, 0.92);
+  color: #2B2B2B;
+
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 0px;
+border: 1px solid #D8D5D1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* CUSTOM LABEL (BOTTOM RIGHT) */
+.product-card__badges--bottom-right {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+}
+
+.product-card__badge--custom-label {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e0dedeff;
+  color: #323131ff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* MOBILE */
+@media (max-width: 749px) {
+  .product-card__badge--discount {
+    font-size: 8px;
+    padding: 4px 8px;
+  }
+}
+</style>
+
+{%- liquid
+
+assign badges = ''
+assign discount_final = ''
+assign product_label = ''
+
+if product and product != empty
+
+  comment
+    GET CUSTOM LABEL
+  endcomment
+  assign product_label = product.metafields.custom.product_label
+  if product_label == blank
+    assign product_label = product.metafields.custom['product-label']
+  endif
+
+  assign product_for_discount = product.selected_or_first_available_variant | default: product
+
+  comment
+    NORMAL DISCOUNT (compare_at_price)
+  endcomment
+  if product_for_discount.compare_at_price > product_for_discount.price
+
+    assign discount_raw = product_for_discount.compare_at_price | minus: product_for_discount.price | times: 100 | divided_by: product_for_discount.compare_at_price | round
+
+    assign discount_final = discount_raw
+
+    if discount_raw >= 18 and discount_raw <= 22
+      assign discount_final = 20
+    elsif discount_raw >= 28 and discount_raw <= 32
+      assign discount_final = 30
+    elsif discount_raw >= 38 and discount_raw <= 42
+      assign discount_final = 40
+    endif
+
+  endif
+
+  comment
+    🔥 FALLBACK FOR BUNDLES (NO COMPARE PRICE)
+  endcomment
+  if discount_final == ''
+
+    if product.tags contains 'bundle-20'
+      assign discount_final = 20
+    elsif product.tags contains 'bundle-30'
+      assign discount_final = 30
+    elsif product.tags contains 'bundle-40'
+      assign discount_final = 40
+    endif
+
+  endif
+
+  comment
+  OUTPUT BADGE
+endcomment
+if discount_final != ''
+  assign badges = 'SAVE ' | append: discount_final | append: '%'
+endif
+
+endif
+-%}
+
+{%- comment -%}
+  The "SAVE xx%" discount badge is no longer shown on product images.
+  The saving is shown in the price (SAVE £xx.xx) instead.
+{%- endcomment -%}
+
+{%- if product_label != blank -%}
+  <span class="product-card__badges product-card__badges--bottom-right">
+    <span class="product-card__badge product-card__badge--custom-label">
+      {{ product_label }}
+    </span>
+  </span>
+{%- endif -%}

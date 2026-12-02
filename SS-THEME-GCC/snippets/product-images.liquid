@@ -1,0 +1,286 @@
+{% comment %}
+  Parameters
+  context - used to determine whether on the featured product or main product template
+  sizes
+  sizeVariable
+  fallback
+  mobile_layout
+{% endcomment %}
+
+{%- liquid
+  assign featured_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+  assign first_3d_model = product.media | where: 'media_type', 'model' | first
+
+  # Product images and thumbnails on the main product template should load early
+  if context == 'main-product'
+    assign loading = 'eager'
+  endif
+-%}
+
+{%- unless product.empty? -%}
+  <div
+    data-product-images
+    data-zoom="{{ product_zoom_enable }}"
+    data-has-slideshow="{% if product.media.size > 1 %}true{% else %}false{% endif %}">
+    <div class="product__photos product__photos-{{ section_id }} product__photos--{{ thumbnail_position }}">
+
+      <div class="product__main-photos" data-aos data-product-single-media-group>
+        <div
+          data-product-photos
+          data-zoom="{{ product_zoom_enable }}"
+          class="product-slideshow"
+          id="ProductPhotos-{{ section_id }}"
+        >
+          {%- for media in product.media -%}
+            {%- render 'media',
+              section_id: section_id,
+              media: media,
+              featured_media: featured_media,
+              loopIndex0: forloop.index0,
+              loopIndex: forloop.index,
+              product_zoom_enable: product_zoom_enable,
+              product_zoom_size: product_zoom_size,
+              product_image_size: product_image_size,
+              isModal: isModal,
+              video_looping: video_looping,
+              video_style: video_style,
+              sizes: sizes,
+              sizeVariable: sizeVariable,
+              fallback: fallback,
+              loading: loading,
+              mobile_layout: mobile_layout
+            -%}
+          {%- endfor -%}
+        </div>
+
+        {%- assign ss_g_tag = product.metafields.custom.product_label.value | default: product.metafields.custom.product_label -%}
+        {%- if ss_g_tag != blank -%}<span class="ss-g-tag">{{ ss_g_tag }}</span>{%- endif -%}
+        {%- if product.media.size > 1 -%}
+          <span class="ss-g-count" data-ss-g-count aria-live="polite">1 / {{ product.media.size }}</span>
+          <button type="button" class="ss-g-arrow ss-g-arrow--prev" data-ss-g-prev aria-label="{%- render 'ss-t', key: 'ss.pdp.previous', fallback: 'Previous' -%}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M10 2 4 8l6 6"/></svg>
+          </button>
+          <button type="button" class="ss-g-arrow ss-g-arrow--next" data-ss-g-next aria-label="{%- render 'ss-t', key: 'ss.pdp.next', fallback: 'Next' -%}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="m6 2 6 6-6 6"/></svg>
+          </button>
+        {%- endif -%}
+
+        {%- if first_3d_model -%}
+          <button
+            aria-label="{{ 'products.product.view_in_space_label' | t }}"
+            class="product-single__view-in-space"
+            data-shopify-xr
+            data-shopify-model3d-id="{{ first_3d_model.id }}"
+            data-shopify-title="{{ product.title }}"
+            data-shopify-xr-hidden
+          >
+            <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-3d" viewBox="18.24 17.35 24.52 28.3"><path fill="#3A3A3A" d="m30.5 17.35-12.26 7.07v14.16l12.26 7.07 12.26-7.08V24.42L30.5 17.35zM20.24 37.42V25.58l10.26-5.93 10.13 5.85-10.13 5.88v12l-10.26-5.96z"/></svg>
+            <span class='product-single__view-in-space-text'>
+              {{ 'products.product.view_in_space' | t }}
+            </span>
+          </button>
+        {%- endif -%}
+      </div>
+
+      <div
+        data-product-thumbs
+        class="product__thumbs product__thumbs--{{ thumbnail_position }} product__thumbs-placement--{{ image_position }}{% if product.media.size == 1 %} medium-up--hide small--hide{% endif %}"
+        data-position="{{ thumbnail_position }}"
+        data-arrows="{{ thumbnail_arrows }}"
+        data-aos>
+        {%- if thumbnail_arrows -%}
+          <button type="button" class="product__thumb-arrow product__thumb-arrow--prev hide">
+            <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-chevron-left" viewBox="0 0 284.49 498.98"><path d="M249.49 0a35 35 0 0 1 24.75 59.75L84.49 249.49l189.75 189.74a35.002 35.002 0 1 1-49.5 49.5L10.25 274.24a35 35 0 0 1 0-49.5L224.74 10.25A34.89 34.89 0 0 1 249.49 0Z"/></svg>
+          </button>
+        {%- endif -%}
+
+        <div class="product__thumbs--scroller">
+          {%- if product.media.size > 1 -%}
+            {%- for media in product.media -%}
+              {%- liquid
+                assign image_set = false
+                assign image_set_group = ''
+                if media.alt contains '#'
+                  assign image_set_full = media.alt | split: '#' | last
+                  if image_set_full contains '_'
+                    assign image_set = true
+                    assign image_set_group = image_set_full | split: '_' | first
+                  endif
+                endif
+              -%}
+              <div class="product__thumb-item"
+                data-index="{{ forloop.index0 }}"
+                {% if image_set %}
+                  data-set-name="{{image_set_group}}"
+                  data-group="{{image_set_full}}"
+                {% endif %}>
+                <a
+                  href="{{ media.preview_image | img_url: product_zoom_size }}"
+                  data-product-thumb
+                  aria-label="{% render 'ss-t', key: 'ss.pdp.image', fallback: 'Image' %} {{ forloop.index }}: {{ product.title | escape }}"
+                  class="product__thumb"
+                  data-index="{{ forloop.index0 }}"
+                  data-id="{{ media.id }}">
+                  <div class="image-wrap image-wrap__thumbnail" style="height: 0; padding-bottom: {{ 100 | divided_by: media.preview_image.aspect_ratio }}%;">
+                    {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+                      <span class="product__thumb-icon">
+                        <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-play" viewBox="18.24 17.35 24.52 28.3"><path fill="#323232" d="M22.1 19.151v25.5l20.4-13.489-20.4-12.011z"/></svg>
+                      </span>
+                    {%- endif -%}
+                    {%- if media.media_type == 'model' -%}
+                      <span class="product__thumb-icon">
+                        <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-3d" viewBox="18.24 17.35 24.52 28.3"><path fill="#3A3A3A" d="m30.5 17.35-12.26 7.07v14.16l12.26 7.07 12.26-7.08V24.42L30.5 17.35zM20.24 37.42V25.58l10.26-5.93 10.13 5.85-10.13 5.88v12l-10.26-5.96z"/></svg>
+                      </span>
+                    {%- endif -%}
+
+                    {%- capture image_classes -%}
+                      appear-delay-{{ forloop.index | times: 3 }}
+                    {%- endcapture -%}
+                    {%- assign media_alt = media.alt | escape | split: '#' | first -%}
+
+                    {%- render 'image-element',
+                      img: media.preview_image,
+                      alt: media_alt,
+                      widths: '120, 360, 540, 720',
+                      sizeVariable: '80px',
+                      loading: loading,
+                    -%}
+                  </div>
+                </a>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        {%- if thumbnail_arrows -%}
+          <button type="button" class="product__thumb-arrow product__thumb-arrow--next">
+            <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-chevron-right" viewBox="0 0 284.49 498.98"><title>icon-chevron</title><path d="M35 498.98a35 35 0 0 1-24.75-59.75l189.74-189.74L10.25 59.75a35.002 35.002 0 0 1 49.5-49.5l214.49 214.49a35 35 0 0 1 0 49.5L59.75 488.73A34.89 34.89 0 0 1 35 498.98Z"/></svg>
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {% if thumbnail_height == 'fixed' %}
+    {% style %}
+      .product__photos-{{ section_id }} .product__thumbs:not(.product__thumbs--below) {
+        min-height: 400px;
+        max-height: 400px;
+      }
+
+      @media screen and (max-width: 798px) {
+        .product__photos-{{ section_id }} .product__thumbs:not(.product__thumbs--below) {
+          min-height: 300px;
+          max-height: 300px;
+        }
+      }
+    {% endstyle %}
+  {% endif %}
+
+  <script type="application/json" id="ModelJson-{{ section_id }}">
+    {{ product.media | where: 'media_type', 'model' | json }}
+  </script>
+{%- else -%}
+  <div class="product__photos product__photos-{{ section_id }}">
+    <div class="product__main-photos" style="width: 100%">
+      <div data-product-photos>
+        <div class="product-main-slide" data-index="{{ forloop.index0 }}">
+          <a href="#">
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endunless -%}
+
+{% stylesheet %}
+  /* SS gallery: vertical rail left (72px), 2:3 main image, overlays. Mobile: thumbnails in a row under the image. */
+  .product__photos { --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-driftwood: #C4BDB4; --ss-charcoal: #11110F; }
+  .product__photos .image-wrap { background: var(--ss-driftwood); }
+  .product-main-slide .image-wrap:not(.hide) { padding-bottom: 150% !important; height: 0; }
+  .product-main-slide .image-wrap:not(.hide) img,
+  .product__thumb .image-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+  .product__thumb .image-wrap { padding-bottom: 150% !important; }
+  .product__thumb-arrow { display: none !important; }
+
+  .product__thumb-item { border: 0; }
+  .product__thumb-item a.is-active:before, .product__thumb-item a:focus:before { box-shadow: inset 0 0 0 1px var(--ss-charcoal); }
+  .product__thumb:focus-visible { outline: 2px solid var(--ss-charcoal); outline-offset: 2px; }
+
+  .ss-g-tag, .ss-g-count {
+    position: absolute; z-index: 3; background: var(--ss-sand); color: var(--ss-granite);
+    font-size: 12px; line-height: 1; padding: 7px 9px; pointer-events: none;
+  }
+  .ss-g-tag { top: 12px; left: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ss-g-count { bottom: 12px; right: 12px; letter-spacing: 0.04em; }
+  .ss-g-arrow {
+    display: none; position: absolute; z-index: 3; top: 50%; width: 40px; height: 40px; margin-top: -20px; padding: 0;
+    align-items: center; justify-content: center; background: var(--ss-sand); color: var(--ss-charcoal); border: 0; border-radius: 0; cursor: pointer;
+  }
+  .ss-g-arrow--prev { left: 12px; }
+  .ss-g-arrow--next { right: 12px; }
+  .ss-g-arrow:focus-visible { outline: 2px solid var(--ss-charcoal); outline-offset: 2px; }
+
+  @media only screen and (min-width: 769px) {
+    .product__photos--beside { gap: 12px; }
+    .product__photos .product__thumbs--beside { flex: 0 0 72px; max-width: 72px; width: 72px; margin: 0; order: -1; min-height: 0 !important; max-height: none !important; }
+    .product__photos .product__thumbs--beside .product__thumb-item { margin-bottom: 8px; }
+    .product__photos .product__thumbs--beside .product__thumb-item:last-child { margin-bottom: 0; }
+    .product__photos .product__thumbs--beside .product__thumbs--scroller { overflow-y: auto; overflow-x: hidden; }
+    .product__main-photos { min-width: 0; }
+  }
+  @media only screen and (min-width: 769px) and (hover: hover) {
+    .ss-g-arrow { display: inline-flex; }
+  }
+
+  @media only screen and (max-width: 768px) {
+    .product__photos--beside { flex-direction: column; }
+    .product__main-photos { margin: 0 0 12px; }
+    .product__main-photos .flickity-page-dots { display: none; }
+    .grid--product-images--partial .flickity-slider .product-main-slide { width: 100%; margin-right: 0; }
+    .product__photos .product__thumbs--beside {
+      order: 2; flex: 0 0 auto; width: 100%; max-width: none; margin: 0; min-height: 0 !important; max-height: none !important;
+    }
+    .product__photos .product__thumbs--beside .product__thumbs--scroller {
+      position: static; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+    }
+    .product__photos .product__thumbs--beside .product__thumb-item { flex: 0 0 56px; width: 56px; margin: 0; }
+    /* keep the zoom button clear of the counter */
+    .product__main-photos .product__photo-zoom { bottom: auto; top: 0; margin: 10px 10px 0 0; }
+  }
+  html[dir="rtl"] .ss-g-tag, html[dir="rtl"] .ss-g-count { letter-spacing: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { .product__thumbs--scroller { scroll-behavior: auto; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function setup(root) {
+      if (root.__ssG) return;
+      root.__ssG = true;
+      var slider = root.querySelector('[data-product-photos]');
+      var counter = root.querySelector('[data-ss-g-count]');
+      if (!slider) return;
+      function fl() { return window.Flickity && Flickity.data ? Flickity.data(slider) : null; }
+      function sync() {
+        var f = fl();
+        if (counter && f && f.cells && f.cells.length) counter.textContent = (f.selectedIndex + 1) + ' / ' + f.cells.length;
+        [].forEach.call(root.querySelectorAll('[data-product-thumb]'), function (a) {
+          if (a.classList.contains('is-active')) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      }
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return; pending = true;
+        requestAnimationFrame(function () { pending = false; sync(); });
+      }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      var prev = root.querySelector('[data-ss-g-prev]'), next = root.querySelector('[data-ss-g-next]');
+      if (prev) prev.addEventListener('click', function () { var f = fl(); if (f) f.previous(); });
+      if (next) next.addEventListener('click', function () { var f = fl(); if (f) f.next(); });
+      sync(); setTimeout(sync, 600);
+    }
+    function boot() { [].forEach.call(document.querySelectorAll('[data-product-images]'), setup); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}

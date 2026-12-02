@@ -1,0 +1,73 @@
+{% doc %}
+  Product page type, matched to the cart drawer: Light 300 with tight tracking for the page title,
+  Regular 400 at 14px for items and labels, 13px for notes, -0.02em tracking throughout, no uppercase or bold.
+{% enddoc %}
+
+{% stylesheet %}
+  /* Colour rule, same as the cart drawer: all text Granite #2B2B2B; secondary text is Granite at 65-80% (never other greys). */
+  /* !important is needed: theme.css has its own product-page block (bold title and price, capitals) with !important */
+  .product-single__meta { font-family: var(--ss-font, 'Acumin Pro'), var(--typeBaseFallback, sans-serif); color: #2B2B2B; }
+
+  /* Title: same as "Your bag" (Light, tight) */
+  .product-single__meta .product-single__title {
+    font-size: clamp(24px, 2.2vw, 28px) !important; font-weight: 300 !important; line-height: 1.15 !important;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em) !important; text-transform: none !important; color: #2B2B2B !important;
+  }
+  .product-single__meta .product-label-badge { font-size: 12px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; text-transform: none !important; color: #2B2B2B !important; border-color: #C4BDB4 !important; }
+
+  /* Rating line */
+  .product-single__meta .ss-rating__score,
+  .product-single__meta .ss-rating__count { font-size: 13px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; color: #2B2B2B !important; }
+
+  /* Price: like the drawer total, Regular */
+  .product-single__meta .product__price { font-size: 18px !important; font-weight: 400 !important; line-height: 1.3 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; color: #2B2B2B !important; }
+  .product-single__meta .product__price--compare { font-size: 14px !important; font-weight: 400 !important; opacity: 0.6; }
+  .product-single__meta .product__price-savings { font-size: 13px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; }
+
+  /* Option labels read "Color: Charcoal" and "Size: S": Regular, no capitals, selected value in the same weight.
+     The theme sets the size label to 600 and hides the colour label text, so these need the higher selector. */
+  .product-single__meta .variant-wrapper .variant__label,
+  .product-single__meta .variant-wrapper:last-child .variant__label,
+  .product-single__meta .variant-wrapper[data-type="button"]:has([data-handle="color"]) .variant__label {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    font-size: 14px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+    text-transform: none !important; color: #2B2B2B !important;
+  }
+  .product-single__meta .variant__label-text,
+  .product-single__meta .variant__label-text [data-variant-selected],
+  .product-single__meta .variant-wrapper[data-type="button"]:has([data-handle="color"]) [data-variant-color-label] {
+    font-size: 14px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important;
+    text-transform: none !important; color: #2B2B2B !important;
+  }
+  .product-single__meta .variant__label-sep { margin-inline-end: 4px; }
+  .product-single__meta .variant-wrapper .variant__label-info { color: #2B2B2B !important; width: auto !important; margin-left: 0 !important; margin-right: 0 !important; margin-inline-start: auto !important; }
+  html[dir="rtl"] .product-single__meta .variant-wrapper .variant__label-info { margin-right: 0 !important; margin-left: 0 !important; margin-inline-start: auto !important; }
+  /* Size buttons: Regular, the selected one too */
+  .product-single__meta .variant-input-wrap .variant__button-label,
+  .product-single__meta .variant-input-wrap[data-handle="size"] .variant__button-label,
+  .product-single__meta .variant-input-wrap[data-handle="size"] input:checked + .variant__button-label { font-weight: 400 !important; }
+
+  /* Options */
+  .product-single__meta .variant__label { font-size: 14px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; text-transform: none !important; color: #2B2B2B !important; }
+  .product-single__meta .variant__button-label { font-size: 14px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; text-transform: none !important; }
+
+  /* Copy: 14px body, the same size the accordion answers use below */
+  .product-single__meta .rte, .product-single__meta .rte p, .product-single__meta .rte li,
+  .product-single__meta .ss-acc-desc, .product-single__meta .ss-acc-desc p {
+    font-size: 14px !important; font-weight: 400 !important; line-height: 1.6 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; color: #2B2B2B !important;
+  }
+
+  /* Small notes */
+  .product-single__meta .ss-urgency__text { font-size: 13px !important; font-weight: 400 !important; letter-spacing: var(--letter-spacing-xs, -0.02em) !important; color: #2B2B2B !important; }
+  .product-single__meta .product__policies, .product-single__meta .shopify-payment-terms { font-size: 12px; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+
+  /* No divider lines between the blocks. The theme draws a light line under the price, under the options and under
+     each tab; the spacing that line used to share is kept so the blocks still breathe. */
+  .product-single__meta .product-block--price { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 18px !important; }
+  .product-single__meta .product-block[data-dynamic-variants-enabled] { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 20px !important; }
+  .product-single__meta .product-block--tab .collapsibles-wrapper--border-bottom,
+  .product-single__meta .product-block--tab { border-top: 0 !important; border-bottom: 0 !important; }
+
+  /* Arabic: no tracking */
+  html[dir="rtl"] .product-single__meta * { letter-spacing: 0 !important; }
+{% endstylesheet %}

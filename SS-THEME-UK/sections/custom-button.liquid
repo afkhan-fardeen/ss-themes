@@ -1,0 +1,239 @@
+{% comment %}
+  Section: Custom Button
+  - Renders a single, centered button using the 'button' snippet.
+  - Allows customization of button text, link, and section styling.
+  - Allows customization of button colors and padding.
+{% endcomment %}
+
+{%- liquid
+  assign bg_color = section.settings.background_color
+  assign pt_desktop = section.settings.padding_top_desktop
+  assign pb_desktop = section.settings.padding_bottom_desktop
+  assign pt_mobile = section.settings.padding_top_mobile
+  assign pb_mobile = section.settings.padding_bottom_mobile
+
+  assign button_label = section.settings.button_label
+  assign button_link = section.settings.button_link
+   assign button_label_2 = section.settings.button_label_2
+  assign button_link_2 = section.settings.button_link_2
+
+  assign btn_bg_color = section.settings.button_bg_color
+  assign btn_text_color = section.settings.button_text_color
+
+  assign btn_pv_desktop = section.settings.padding_vertical_desktop
+  assign btn_ph_desktop = section.settings.padding_horizontal_desktop
+  assign btn_pv_mobile = section.settings.padding_vertical_mobile
+  assign btn_ph_mobile = section.settings.padding_horizontal_mobile
+-%}
+
+{%- if button_label != blank and button_link != blank -%}
+  <div class="custom-button-wrapper-{{ section.id }}">
+    <div class="page-width custom-button__container">
+      {%- render 'button',
+        type: 'link',
+        href: button_link,
+        value: button_label,
+        class: 'custom-button__btn'
+      -%}
+      {%- if button_label_2 != blank and button_link_2 != blank -%}
+      {%- render 'button',
+        type: 'link',
+        href: button_link_2,
+        value: button_label_2,
+        class: 'custom-button__btn'
+      -%}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+<style>
+  .custom-button-wrapper-{{ section.id }} {
+    background-color: {{ bg_color }};
+    /* Mobile Section Padding */
+    padding-top: {{ pt_mobile }}px;
+    padding-bottom: {{ pb_mobile }}px;
+  }
+
+  .custom-button__container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* --- Button Styles --- */
+  .custom-button-wrapper-{{ section.id }} .custom-button__btn {
+    background-color: {{ btn_bg_color }};
+    color: {{ btn_text_color }};
+    border: none; /* Override default theme border if any */
+    
+    /* Mobile Button Padding */
+    padding-top: {{ btn_pv_mobile }}px;
+    padding-bottom: {{ btn_pv_mobile }}px;
+    padding-left: {{ btn_ph_mobile }}px;
+    padding-right: {{ btn_ph_mobile }}px;
+  }
+  
+  /* Remove hover effects from theme if they conflict */
+  .custom-button-wrapper-{{ section.id }} .custom-button__btn:hover {
+    background-color: {{ btn_bg_color }};
+    color: {{ btn_text_color }};
+    filter: brightness(0.9); /* Add a subtle hover effect */
+  }
+
+
+  /* --- Desktop Overrides --- */
+  @media screen and (min-width: 750px) {
+    .custom-button-wrapper-{{ section.id }} {
+      /* Desktop Section Padding */
+      padding-top: {{ pt_desktop }}px;
+      padding-bottom: {{ pb_desktop }}px;
+    }
+    
+    .custom-button-wrapper-{{ section.id }} .custom-button__btn {
+      /* Desktop Button Padding */
+      padding-top: {{ btn_pv_desktop }}px;
+      padding-bottom: {{ btn_pv_desktop }}px;
+      padding-left: {{ btn_ph_desktop }}px;
+      padding-right: {{ btn_ph_desktop }}px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Button",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Button Styling"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Button Padding (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical_desktop",
+      "min": 0, "max": 50, "step": 1, "unit": "px",
+      "label": "Vertical padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_desktop",
+      "min": 0, "max": 100, "step": 1, "unit": "px",
+      "label": "Horizontal padding",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Button Padding (Mobile)"
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical_mobile",
+      "min": 0, "max": 50, "step": 1, "unit": "px",
+      "label": "Vertical padding",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_mobile",
+      "min": 0, "max": 100, "step": 1, "unit": "px",
+      "label": "Horizontal padding",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Section Styling"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Top padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Bottom padding",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing (Mobile)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Top padding",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Bottom padding",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Button"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "spotlight": {
+      "type": "ss-collection-spotlight",
+      "settings": {}
+    },
+    "faq": {
+      "type": "ss-collection-faq",
+      "settings": {}
+    }
+  },
+  "order": [
+    "spotlight",
+    "faq"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "sections": {
+    "stores": {
+      "type": "ss-store-list",
+      "blocks": {
+        "store_1": {
+          "type": "store",
+          "settings": {
+            "country": "UAE",
+            "name": "Mall of the Emirates",
+            "address": "Dubai, UAE"
+          }
+        },
+        "store_2": {
+          "type": "store",
+          "settings": {
+            "country": "UAE",
+            "name": "Galleria Mall",
+            "address": "Jumeirah 1, Dubai, UAE"
+          }
+        },
+        "store_3": {
+          "type": "store",
+          "settings": {
+            "country": "Qatar",
+            "name": "Doha Festival City",
+            "address": "Umm Salal, Doha, Qatar"
+          }
+        },
+        "store_4": {
+          "type": "store",
+          "settings": {
+            "country": "Qatar",
+            "name": "Villaggio Mall",
+            "address": "Al Waab, Doha, Qatar"
+          }
+        },
+        "store_5": {
+          "type": "store",
+          "settings": {
+            "country": "UAE",
+            "name": "Dubai Mall",
+            "address": "Downtown Dubai, UAE"
+          }
+        }
+      },
+      "block_order": [
+        "store_1",
+        "store_2",
+        "store_3",
+        "store_4",
+        "store_5"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "stores"
+  ]
+}

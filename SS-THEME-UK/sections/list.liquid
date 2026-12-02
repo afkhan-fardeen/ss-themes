@@ -1,0 +1,191 @@
+{% style %}
+.impact-section {
+  background: {{ section.settings.bg_color }};
+  padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+}
+
+.impact-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 100px;
+}
+
+.impact-column h2 {
+  color: {{ section.settings.heading_color }};
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.impact-column ul {
+  margin: 0;
+  padding-left: 22px; /* 🔥 THIS matches your image */
+}
+
+.impact-column li {
+  color: {{ section.settings.text_color }};
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+.impact-column ul {
+    margin: 0;
+    padding-left: 22px;
+}
+.impact-column li::marker { 
+  color: {{ section.settings.text_color }};
+  font-size: 12px; 
+}
+.impact-column li {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+}
+.impact-column {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.impact-column li {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    font-family: var(--thin-font);
+    margin-bottom: 6px;
+}
+@media (max-width: 768px) {
+  .impact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+{% endstyle %}
+
+<section class="impact-section">
+  <div class="impact-wrapper">
+    <div class="impact-grid">
+
+      <!-- Left Column -->
+      <div class="impact-column">
+        <h2>{{ section.settings.left_heading }}</h2>
+        <ul>
+          {% for block in section.blocks %}
+            {% if block.type == 'left_item' %}
+              <li {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Right Column -->
+      <div class="impact-column">
+        <h2>{{ section.settings.right_heading }}</h2>
+        <ul>
+          {% for block in section.blocks %}
+            {% if block.type == 'right_item' %}
+              <li {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Impact Two Column",
+  "settings": [
+    {
+      "type": "text",
+      "id": "left_heading",
+      "label": "Left Heading",
+      "default": "The impact on your health"
+    },
+    {
+      "type": "text",
+      "id": "right_heading",
+      "label": "Right Heading",
+      "default": "The impact on our planet"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#8b8770"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "left_item",
+      "name": "Left Bullet",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Add bullet point here"
+        }
+      ]
+    },
+    {
+      "type": "right_item",
+      "name": "Right Bullet",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Add bullet point here"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Impact – Two Columns"
+    }
+  ]
+}
+{% endschema %}

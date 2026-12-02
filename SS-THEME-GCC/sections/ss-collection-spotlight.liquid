@@ -1,0 +1,287 @@
+{%- liquid
+  assign max_items = section.settings.limit
+  assign shown_count = 0
+  for p in collection.products limit: max_items
+    assign shown_count = shown_count | plus: 1
+  endfor
+-%}
+
+<section id="ssx-{{ section.id }}" class="ssx ssx--{{ section.settings.background }}" data-ssx>
+
+  <header class="ssx__intro">
+    <div class="ssx__intro-text">
+      <span class="ssx__label">
+        {%- if section.settings.label != blank -%}{{ section.settings.label }}{%- else -%}{{ shown_count }} {% render 'ss-t', key: 'ss.spotlight.pieces', fallback: 'pieces' %}{%- endif -%}
+      </span>
+      <h1 class="ssx__title">{{ collection.title }}</h1>
+    </div>
+    {%- if collection.description != blank -%}
+      <div class="ssx__desc">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  <div class="ssx__list">
+    {%- for product in collection.products limit: max_items -%}
+      {%- liquid
+        assign colour_index = nil
+        for option in product.options_with_values
+          assign oname = option.name | downcase
+          if oname contains 'colo' or option.name == 'اللون'
+            assign colour_index = forloop.index0
+          endif
+        endfor
+        assign colour_total = 0
+        if colour_index != nil
+          assign colour_total = product.options_with_values[colour_index].values.size
+        endif
+
+        assign first_variant = product.selected_or_first_available_variant
+        assign img_a = product.featured_image
+        assign img_b = nil
+        for im in product.images
+          if im.id != img_a.id and img_b == nil
+            assign img_b = im
+          endif
+        endfor
+        assign flip = false
+        if section.settings.alternate and forloop.index0 > 0
+          assign mod_two = forloop.index0 | modulo: 2
+          if mod_two == 1
+            assign flip = true
+          endif
+        endif
+        assign badge = ''
+        if product.compare_at_price > product.price
+          assign badge = 'sale'
+        endif
+        assign img_loading = 'lazy'
+        if forloop.index0 < 2
+          assign img_loading = 'eager'
+        endif
+      -%}
+      <article class="ssx__item{% if flip %} is-flip{% endif %}" data-ssx-item>
+        <div class="ssx__media">
+          {%- if img_a != blank -%}
+            <a class="ssx__img ssx__img--main" style="aspect-ratio: {{ img_a.aspect_ratio }};" href="{{ product.url | within: collection }}" data-ssx-link tabindex="-1" aria-hidden="true">
+              {{ img_a | image_url: width: 1000 | image_tag: widths: '500, 700, 1000', sizes: '(min-width: 990px) 34vw, 86vw', loading: img_loading, alt: img_a.alt | default: product.title }}
+            </a>
+          {%- endif -%}
+          {%- if img_b != blank -%}
+            <a class="ssx__img ssx__img--alt" style="aspect-ratio: {{ img_b.aspect_ratio }};" href="{{ product.url | within: collection }}" data-ssx-link tabindex="-1" aria-hidden="true">
+              {{ img_b | image_url: width: 700 | image_tag: widths: '350, 500, 700', sizes: '(min-width: 990px) 22vw, 60vw', loading: 'lazy', alt: img_b.alt | default: product.title }}
+            </a>
+          {%- endif -%}
+          {%- if badge == 'sale' -%}<span class="ssx__badge">{% render 'ss-t', key: 'ss.spotlight.sale', fallback: 'Sale' %}</span>{%- endif -%}
+        </div>
+
+        <div class="ssx__info">
+          <span class="ssx__num" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          <h2 class="ssx__name"><a href="{{ product.url | within: collection }}" data-ssx-link>{{ product.title }}</a></h2>
+
+          <div class="ssx__price">
+            {%- if product.price_varies -%}<span class="ssx__from">{% render 'ss-t', key: 'ss.spotlight.from', fallback: 'From' %}</span>{%- endif -%}
+            <span class="ssx__now">{{ product.price | money }}</span>
+            {%- if product.compare_at_price > product.price -%}<s class="ssx__was">{{ product.compare_at_price | money }}</s>{%- endif -%}
+          </div>
+
+          {%- assign blurb = product.metafields.custom.short_description | metafield_text | strip_html | strip -%}
+          {%- if blurb == blank -%}{%- assign blurb = product.description | strip_html | strip -%}{%- endif -%}
+          {%- assign blurb = blurb | truncate: 150 -%}
+          {%- if section.settings.show_blurb and blurb != blank -%}
+            <p class="ssx__blurb">{{ blurb }}</p>
+          {%- endif -%}
+
+          {%- if colour_index != nil and colour_total > 1 -%}
+            {%- assign sw_option = product.options_with_values[colour_index] -%}
+            <div class="ssx__swatches" role="group" aria-label="{{ sw_option.name | escape }}">
+              {%- for sw_value in sw_option.values -%}
+                {%- assign sw_variant = nil -%}
+                {%- for variant in product.variants -%}
+                  {%- if variant.options[colour_index] == sw_value and sw_variant == nil -%}
+                    {%- assign sw_variant = variant -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- assign sw_file = sw_value | handle | append: '.png' -%}
+                {%- if images[sw_file] != blank -%}
+                  {%- capture sw_style -%}background-image: url({{ images[sw_file] | img_url: '60x60' }});{%- endcapture -%}
+                {%- elsif sw_value.swatch.image != blank -%}
+                  {%- capture sw_style -%}background-image: url({{ sw_value.swatch.image | image_url: width: 120 }});{%- endcapture -%}
+                {%- elsif sw_value.swatch.color != blank -%}
+                  {%- capture sw_style -%}background-color: {{ sw_value.swatch.color }};{%- endcapture -%}
+                {%- else -%}
+                  {%- assign sw_fallback = sw_value | split: ' ' | last | handle -%}
+                  {%- capture sw_style -%}background-color: {{ sw_fallback }};{%- endcapture -%}
+                {%- endif -%}
+                <button type="button" class="ssx__sw{% if sw_variant.id == first_variant.id %} is-on{% endif %}"
+                  data-colour="{{ sw_value | escape }}"
+                  data-url="{{ sw_variant.url }}"
+                  {% if sw_variant.featured_image != blank %}data-image="{{ sw_variant.featured_image | image_url: width: 1000 }}"{% endif %}
+                  aria-pressed="{% if sw_variant.id == first_variant.id %}true{% else %}false{% endif %}"
+                  aria-label="{{ sw_value | escape }}" title="{{ sw_value | escape }}"
+                  style="{{ sw_style }}"></button>
+              {%- endfor -%}
+              <span class="ssx__sw-name" data-ssx-colour-name>{{ first_variant.options[colour_index] }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="ssx__actions">
+            {%- if product.available -%}
+              <button type="button" class="ssx__add" data-quick-add="{{ product.handle }}"{% if colour_index != nil %} data-colour="{{ first_variant.options[colour_index] | escape }}"{% endif %}>
+                {% render 'ss-t', key: 'ss.cart.add_to_bag', fallback: 'Add to bag' %}
+              </button>
+            {%- else -%}
+              <span class="ssx__add ssx__add--off">{% render 'ss-t', key: 'ss.cart.sold_out', fallback: 'Sold out' %}</span>
+            {%- endif -%}
+            <a class="ssx__more" href="{{ product.url | within: collection }}" data-ssx-link>{% render 'ss-t', key: 'ss.spotlight.view_details', fallback: 'View details' %}</a>
+          </div>
+        </div>
+      </article>
+    {%- endfor -%}
+  </div>
+
+  {%- if section.settings.footer_text != blank or section.settings.footer_link != blank -%}
+    <footer class="ssx__foot">
+      {%- if section.settings.footer_text != blank -%}<p>{{ section.settings.footer_text }}</p>{%- endif -%}
+      {%- if section.settings.footer_link != blank and section.settings.footer_label != blank -%}
+        <a class="ssx__foot-link" href="{{ section.settings.footer_link }}">{{ section.settings.footer_label }}</a>
+      {%- endif -%}
+    </footer>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  /* A short edit (4 to 6 pieces) shown as a story: big photo, the details beside it, add to bag right there */
+  .ssx {
+    --ss-sand: #F2F0EB; --ss-granite: #2B2B2B; --ss-driftwood: #C4BDB4; --ss-charcoal: #11110F;
+    --ssx-pad: clamp(24px, 5vw, 60px);
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', Helvetica, Arial, sans-serif; color: var(--ss-granite);
+    width: 100vw; max-width: 100vw; margin: 0; margin-inline-start: calc(-50vw + 50%);
+    background: var(--ss-sand); padding: 0 0 clamp(32px, 5vw, 72px);
+  }
+  .ssx--white { background: #fff; }
+  .shopify-section:has(.ssx) { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .ssx *, .ssx *::before, .ssx *::after { box-sizing: border-box; }
+
+  .ssx__intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 60px; align-items: end; padding: clamp(32px, 5vw, 72px) var(--ssx-pad) clamp(28px, 4vw, 56px); }
+  .ssx__label { display: block; font-size: 10px; letter-spacing: 0; text-transform: uppercase; line-height: 1; margin-bottom: 14px; }
+  .ssx__title { margin: 0; font-size: clamp(34px, 5vw, 72px); font-weight: 300; line-height: 1.02; letter-spacing: var(--letter-spacing-xxs, -0.04em); color: var(--ss-granite); text-transform: none; }
+  .ssx__desc { max-width: 460px; font-size: 14px; line-height: 1.6; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssx__desc p { margin: 0 0 8px; }
+
+  .ssx__list { display: flex; flex-direction: column; }
+  .ssx__item { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; border-top: 1px solid rgba(196, 189, 180, 0.6); }
+  .ssx__item.is-flip .ssx__media { order: 2; }
+  .ssx__media { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 0; min-width: 0; }
+  .ssx__img { display: block; position: relative; overflow: hidden; background: var(--ss-driftwood); }
+  .ssx__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; transition: opacity .25s ease; }
+  .ssx__img--main:only-child { grid-column: 1 / -1; }
+  .ssx__img--alt { align-self: end; }
+  .ssx__badge { position: absolute; top: 14px; inset-inline-start: 14px; z-index: 2; padding: 5px 8px; font-size: 10px; text-transform: uppercase; background: var(--ss-charcoal); color: var(--ss-sand); }
+
+  .ssx__info { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(28px, 5vw, 80px) var(--ssx-pad); gap: 14px; }
+  .ssx__num { font-size: 12px; letter-spacing: 0; opacity: .5; line-height: 1; }
+  .ssx__name { margin: 0; font-size: clamp(24px, 2.6vw, 38px); font-weight: 300; line-height: 1.1; letter-spacing: var(--letter-spacing-xxs, -0.04em); text-transform: none; }
+  .ssx__name a { color: inherit; text-decoration: none; }
+  .ssx__price { display: flex; align-items: baseline; gap: 8px; font-size: 16px; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssx__from { font-size: 12px; opacity: .7; }
+  .ssx__was { opacity: .55; font-size: 14px; }
+  .ssx__blurb { margin: 0; max-width: 420px; font-size: 14px; line-height: 1.6; letter-spacing: var(--letter-spacing-xs, -0.02em); color: rgba(43, 43, 43, 0.8); }
+
+  .ssx__swatches { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .ssx__sw { position: relative; width: 24px; height: 24px; padding: 0; margin: 0; border: 1px solid rgba(17, 17, 15, 0.15); border-radius: 50%; background-size: cover; background-position: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ssx__sw::before { content: ''; position: absolute; inset: -5px; }
+  .ssx__sw.is-on { box-shadow: 0 0 0 2px var(--ss-sand), 0 0 0 3px var(--ss-charcoal); }
+  .ssx--white .ssx__sw.is-on { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--ss-charcoal); }
+  .ssx__sw-name { margin-inline-start: 4px; font-size: 13px; letter-spacing: var(--letter-spacing-xs, -0.02em); opacity: .75; }
+
+  .ssx__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 10px; width: 100%; max-width: 420px; }
+  .ssx__add { flex: 1 1 200px; height: 52px; padding: 0 24px; border: 0; border-radius: 0; cursor: pointer; background: var(--ss-charcoal); color: var(--ss-sand); font: inherit; font-size: 14px; letter-spacing: var(--letter-spacing-xs, -0.02em); text-transform: none; display: inline-flex; align-items: center; justify-content: center; transition: background .2s ease; }
+  .ssx__add:hover { background: #2B2B2B; }
+  .ssx__add--off { background: transparent; color: rgba(43, 43, 43, 0.6); border: 1px solid var(--ss-driftwood); cursor: default; }
+  .ssx__more { font-size: 10px; text-transform: uppercase; letter-spacing: 0; color: var(--ss-granite); text-decoration: none; border-bottom: 0.5px solid var(--ss-charcoal); padding-bottom: 2px; white-space: nowrap; }
+  .ssx__more:hover { opacity: .6; }
+  .ssx a:focus-visible, .ssx button:focus-visible { outline: 1px solid var(--ss-charcoal); outline-offset: 3px; }
+
+  .ssx__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(28px, 4vw, 56px) var(--ssx-pad) 0; border-top: 1px solid rgba(196, 189, 180, 0.6); }
+  .ssx__foot p { margin: 0; max-width: 520px; font-size: 14px; line-height: 1.6; letter-spacing: var(--letter-spacing-xs, -0.02em); }
+  .ssx__foot-link { font-size: 10px; text-transform: uppercase; color: var(--ss-granite); text-decoration: none; border-bottom: 0.5px solid var(--ss-charcoal); padding-bottom: 2px; }
+
+  html[dir="rtl"] .ssx * { letter-spacing: 0 !important; }
+
+  @media (max-width: 989px) {
+    .ssx__intro { grid-template-columns: 1fr; }
+    .ssx__item { grid-template-columns: 1fr; }
+    .ssx__item.is-flip .ssx__media { order: 0; }
+    .ssx__info { padding: 24px var(--ssx-pad) 36px; }
+  }
+  @media (max-width: 749px) {
+    /* The two photos slide sideways, one big photo showing with the next peeking in */
+    .ssx__media { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .ssx__media::-webkit-scrollbar { display: none; }
+    .ssx__img { flex: 0 0 86%; scroll-snap-align: start; }
+    .ssx__media { align-items: flex-start; }
+    .ssx__img--main:only-child { flex-basis: 100%; }
+    .ssx__img--alt { align-self: auto; }
+    .ssx__actions { max-width: none; }
+    .ssx__add { flex-basis: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ssx__img img { transition: none; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (root.__ssxInit) return;
+      root.__ssxInit = true;
+      root.addEventListener('click', function (e) {
+        var sw = e.target.closest && e.target.closest('.ssx__sw');
+        if (!sw) return;
+        var item = sw.closest('[data-ssx-item]');
+        if (!item) return;
+        item.querySelectorAll('.ssx__sw').forEach(function (b) { b.classList.toggle('is-on', b === sw); b.setAttribute('aria-pressed', b === sw ? 'true' : 'false'); });
+        var colour = sw.getAttribute('data-colour') || '';
+        var img = item.querySelector('.ssx__img--main img');
+        var src = sw.getAttribute('data-image');
+        if (img && src) {
+          var next = new Image();
+          next.onload = function () { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = src; if (next.naturalWidth && img.parentElement) img.parentElement.style.aspectRatio = next.naturalWidth + ' / ' + next.naturalHeight; };
+          next.src = src;
+        }
+        var url = sw.getAttribute('data-url');
+        if (url) item.querySelectorAll('[data-ssx-link]').forEach(function (a) { a.setAttribute('href', url); });
+        var add = item.querySelector('[data-quick-add]');
+        if (add) add.setAttribute('data-colour', colour);
+        var label = item.querySelector('[data-ssx-colour-name]');
+        if (label) label.textContent = colour;
+      });
+    }
+    function boot() { document.querySelectorAll('[data-ssx]').forEach(init); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Collection edit",
+  "tag": "div",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "paragraph", "content": "For short collections (4 to 6 pieces). Each product gets a large feature row with colours and Add to bag." },
+    { "type": "header", "content": "Top" },
+    { "type": "text", "id": "label", "label": "Small label", "info": "Leave empty to show the number of pieces, like \"5 pieces\"." },
+    { "type": "header", "content": "Products" },
+    { "type": "range", "id": "limit", "min": 2, "max": 8, "step": 1, "label": "Products to show", "default": 6 },
+    { "type": "checkbox", "id": "alternate", "label": "Alternate the photo side on desktop", "default": true },
+    { "type": "checkbox", "id": "show_blurb", "label": "Show a short description", "default": true, "info": "Uses the product's short description (custom.short_description) if you have one, otherwise the start of its description." },
+    { "type": "select", "id": "background", "label": "Background", "options": [ { "value": "sand", "label": "Sand" }, { "value": "white", "label": "White" } ], "default": "sand" },
+    { "type": "header", "content": "Bottom" },
+    { "type": "textarea", "id": "footer_text", "label": "Closing text" },
+    { "type": "text", "id": "footer_label", "label": "Link text" },
+    { "type": "url", "id": "footer_link", "label": "Link" }
+  ],
+  "presets": [
+    { "name": "SS Collection edit" }
+  ]
+}
+{% endschema %}

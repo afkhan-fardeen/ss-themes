@@ -1,0 +1,133 @@
+{%- assign faqs = collection.metafields.custom.collection_faqs.value -%}
+
+{%- if faqs != blank -%}
+  <div class="ssce-faq">
+    <div class="ssce-faq__inner">
+      <h2 class="ssce-faq__title">{{ section.settings.heading }}</h2>
+
+      <div class="ssce-faq__list">
+        {%- for faq in faqs -%}
+          {%- assign question = faq.question.value -%}
+          {%- if question != blank -%}
+            <div class="ssce-faq__item">
+              <button
+                type="button"
+                class="ssce-faq__q"
+                aria-expanded="false"
+                aria-controls="ssce-faq-{{ section.id }}-{{ forloop.index }}"
+              >
+                <span>{{ question }}</span>
+                <svg class="ssce-faq__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M1 7h12" stroke="currentColor" stroke-width="1"/>
+                  <path class="ssce-faq__v" d="M7 1v12" stroke="currentColor" stroke-width="1"/>
+                </svg>
+              </button>
+              <div class="ssce-faq__a" id="ssce-faq-{{ section.id }}-{{ forloop.index }}">
+                <div class="ssce-faq__a-inner">{{ faq.answer | metafield_tag }}</div>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .ssce-faq {
+    background: var(--ssce-faq-bg, #f2f0eb);
+    color: #2b2b2b;
+    font-family: var(--ss-font, 'Acumin Pro'), 'Acumin-RPro', 'Helvetica Neue', Arial, sans-serif;
+    border-top: 1px solid rgba(196, 189, 180, 0.6);
+  }
+
+  .ssce-faq__inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 88px) clamp(24px, 5vw, 60px);
+  }
+
+  .ssce-faq__title {
+    margin: 0 0 clamp(24px, 3vw, 40px);
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-xxs, -0.04em);
+    text-transform: none;
+  }
+
+  .ssce-faq__list { border-top: 1px solid rgba(196, 189, 180, 0.6); }
+
+  .ssce-faq__item { border-bottom: 1px solid rgba(196, 189, 180, 0.6); }
+
+  .ssce-faq__q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    min-height: 56px;
+    padding: 16px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ssce-faq__q:focus-visible {
+    outline: 1px solid #11110f;
+    outline-offset: 3px;
+  }
+
+  .ssce-faq__icon { flex: 0 0 auto; }
+
+  .ssce-faq__v { transition: opacity 0.3s ease; transform-origin: center; }
+
+  .ssce-faq__q[aria-expanded='true'] .ssce-faq__v { opacity: 0; }
+
+  .ssce-faq__a {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s ease;
+  }
+
+  .ssce-faq__q[aria-expanded='true'] + .ssce-faq__a { grid-template-rows: 1fr; }
+
+  .ssce-faq__a-inner {
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: var(--letter-spacing-xs, -0.02em);
+  }
+
+  .ssce-faq__a-inner p { margin: 0 0 1em; }
+  .ssce-faq__q[aria-expanded='true'] + .ssce-faq__a .ssce-faq__a-inner { padding-bottom: 20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ssce-faq__a, .ssce-faq__v { transition: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.ssce-faq__q');
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', btn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "SS Collection FAQ",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Questions" }
+  ],
+  "presets": [{ "name": "SS Collection FAQ" }]
+}
+{% endschema %}

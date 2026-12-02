@@ -1,0 +1,8 @@
+{% doc %}
+  Translation with a plain fallback, so a locale file that has not been pushed yet
+  never shows "Translation missing".
+  @param {string} key - translation key
+  @param {string} fallback - text to show when the key is missing
+{% enddoc %}
+{%- assign ss_t_value = key | t -%}
+{%- if ss_t_value contains 'ranslation missing' -%}{{ fallback }}{%- else -%}{{ ss_t_value }}{%- endif -%}

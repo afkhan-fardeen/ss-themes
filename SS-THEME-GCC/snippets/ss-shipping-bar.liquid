@@ -1,0 +1,101 @@
+{% doc %}
+  Free shipping progress. Shows how far the bag is from the free shipping amount for the shopper's market,
+  as one line of text and a thin progress line. Used in the cart drawer and on the product page.
+  The amount for each country is set at the top of snippets/ss-shipping-threshold.liquid. A country with no amount shows nothing.
+  Amounts are in that market's own currency. The bag total is compared in the shopper's currency.
+  @param {string} [place] - 'cart' (drawer, hidden while the bag is empty) or 'pdp'
+{% enddoc %}
+{%- capture ssb_raw -%}{%- render 'ss-shipping-threshold' -%}{%- endcapture -%}
+{%- assign ssb_amount = ssb_raw | strip | plus: 0 -%}
+{%- if ssb_amount > 0 -%}
+  {%- assign ssb_cents = ssb_amount | times: 100 -%}
+  {%- assign ssb_total = cart.total_price -%}
+  {%- capture ssb_t_over -%}{%- render 'ss-t', key: 'ss.shipping.over', fallback: 'Free shipping on orders over [amount]' -%}{%- endcapture -%}
+  {%- capture ssb_t_away -%}{%- render 'ss-t', key: 'ss.shipping.away', fallback: 'Add [amount] more for free shipping' -%}{%- endcapture -%}
+  {%- capture ssb_t_done -%}{%- render 'ss-t', key: 'ss.shipping.unlocked', fallback: 'You have unlocked free shipping' -%}{%- endcapture -%}
+  {%- assign ssb_state = 'over' -%}
+  {%- assign ssb_text = ssb_t_over | replace: '[amount]', ssb_cents -%}
+  {%- if ssb_total >= ssb_cents -%}
+    {%- assign ssb_state = 'done' -%}
+    {%- assign ssb_text = ssb_t_done -%}
+  {%- elsif ssb_total > 0 -%}
+    {%- assign ssb_state = 'away' -%}
+    {%- assign ssb_left = ssb_cents | minus: ssb_total -%}
+    {%- assign ssb_text = ssb_t_away | replace: '[amount]', ssb_left -%}
+  {%- endif -%}
+  {%- assign ssb_pct = ssb_total | times: 100 | divided_by: ssb_cents | at_most: 100 -%}
+  {%- comment -%} The amounts above are still raw cents: swap them for formatted money {%- endcomment -%}
+  {%- assign ssb_money_target = ssb_cents | money -%}
+  {%- assign ssb_money_left = ssb_left | default: 0 | money -%}
+  {%- if ssb_state == 'over' -%}{%- assign ssb_text = ssb_t_over | replace: '[amount]', ssb_money_target -%}{%- endif -%}
+  {%- if ssb_state == 'away' -%}{%- assign ssb_text = ssb_t_away | replace: '[amount]', ssb_money_left -%}{%- endif -%}
+
+  <div class="ssb ssb--{{ place | default: 'pdp' }} is-{{ ssb_state }}" data-ssb data-threshold="{{ ssb_cents }}"
+    data-t-over="{{ ssb_t_over | escape }}" data-t-away="{{ ssb_t_away | escape }}" data-t-done="{{ ssb_t_done | escape }}"
+    {% if place == 'cart' and ssb_total == 0 %}hidden{% endif %}>
+    <p class="ssb__text" data-ssb-text role="status" aria-live="polite">
+      <svg class="ssb__tick" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+      <span data-ssb-msg>{{ ssb_text }}</span>
+    </p>
+    <div class="ssb__track" aria-hidden="true"><span class="ssb__fill" data-ssb-fill style="width: {{ ssb_pct }}%"></span></div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .ssb { font-family: var(--typeBasePrimary), 'Acumin Pro', Helvetica, Arial, sans-serif; color: #2B2B2B; }
+  .ssb[hidden] { display: none; }
+  .ssb--cart { flex: 0 0 auto; padding: 14px var(--drawer-gutter, 20px) 14px; border-bottom: 1px solid rgba(196, 189, 180, 0.6); }
+  .ssb--pdp { margin: 18px 0; }
+  .ssb__text { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13px; line-height: 1.3; letter-spacing: var(--letter-spacing-xs, -0.02em); color: #2B2B2B; }
+  .ssb__tick { display: none; flex: 0 0 auto; }
+  .ssb.is-done .ssb__tick { display: block; }
+  .ssb__track { height: 2px; background: rgba(196, 189, 180, 0.6); overflow: hidden; }
+  .ssb__fill { display: block; height: 100%; width: 0; background: #11110F; transition: width .45s ease; }
+  html[dir="rtl"] .ssb * { letter-spacing: 0 !important; }
+  #CartDrawer.is-empty .ssb--cart { display: none; }
+  @media (prefers-reduced-motion: reduce) { .ssb__fill { transition: none; } }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__ssShipBar) return;
+    window.__ssShipBar = true;
+    function money(c) {
+      try { return theme.Currency.formatMoney(c, theme.settings.moneyFormat); } catch (e) { return (c / 100).toFixed(2); }
+    }
+    function paint(total) {
+      document.querySelectorAll('[data-ssb]').forEach(function (el) {
+        var cents = parseInt(el.getAttribute('data-threshold'), 10);
+        if (!cents) return;
+        var state = 'over', msg;
+        if (total >= cents) { state = 'done'; msg = el.getAttribute('data-t-done'); }
+        else if (total > 0) { state = 'away'; msg = el.getAttribute('data-t-away').replace('[amount]', money(cents - total)); }
+        else { msg = el.getAttribute('data-t-over').replace('[amount]', money(cents)); }
+        el.classList.remove('is-over', 'is-away', 'is-done');
+        el.classList.add('is-' + state);
+        var m = el.querySelector('[data-ssb-msg]'); if (m) m.textContent = msg;
+        var f = el.querySelector('[data-ssb-fill]'); if (f) f.style.width = Math.min(100, Math.round(total * 100 / cents)) + '%';
+        if (el.classList.contains('ssb--cart')) el.hidden = total <= 0;
+      });
+    }
+    function refresh() {
+      fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart.js')
+        .then(function (r) { return r.json(); })
+        .then(function (c) { paint(c.total_price); })
+        .catch(function () {});
+    }
+    document.addEventListener('cart:updated', function (e) {
+      var c = e.detail && e.detail.cart;
+      if (c && typeof c.total_price === 'number') paint(c.total_price); else refresh();
+    });
+    // Safety net: the drawer total changes whenever the bag changes (add, remove, quantity)
+    var timer;
+    function watch() {
+      var sub = document.querySelector('#CartDrawer [data-subtotal]');
+      if (!sub || sub.__ssb) return;
+      sub.__ssb = true;
+      new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(refresh, 250); }).observe(sub, { childList: true, characterData: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  })();
+{% endjavascript %}

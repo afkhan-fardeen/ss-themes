@@ -1,0 +1,556 @@
+{%- comment -%} Countdown Hero Section — Seissense {%- endcomment -%}
+
+{%- assign bg_image = section.settings.background_image -%}
+{%- assign overlay_opacity = section.settings.overlay_opacity | divided_by: 100.0 -%}
+{%- assign target_date = section.settings.launch_date -%}
+{%- assign section_id = 'countdown-hero-' | append: section.id -%}
+
+<section
+  id="{{ section_id }}"
+  class="countdown-hero"
+  style="
+    min-height: {{ section.settings.section_height }}px;
+    {% if bg_image != blank %}
+      background-image: url('{{ bg_image | image_url: width: 2000 }}');
+    {% else %}
+      background-color: {{ section.settings.fallback_bg_color }};
+    {% endif %}
+  "
+  aria-label="{{ section.settings.badge_text | escape }}"
+>
+
+  <div class="countdown-hero__overlay" style="background-color: rgba(0,0,0,{{ overlay_opacity }});"></div>
+
+  <div class="countdown-hero__inner countdown-hero__inner--{{ section.settings.text_alignment }} countdown-hero__inner--timer-{{ section.settings.timer_position }}">
+
+    {%- comment -%} Text block {%- endcomment -%}
+    <div class="countdown-hero__text">
+      {%- if section.settings.badge_text != blank -%}
+        <span class="countdown-hero__badge">{{ section.settings.badge_text }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.headline != blank -%}
+        <h2 class="countdown-hero__headline">{{ section.settings.headline }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.subtext != blank -%}
+        <p class="countdown-hero__subtext">{{ section.settings.subtext }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Bottom row: timer + CTA {%- endcomment -%}
+    <div class="countdown-hero__bottom">
+
+      {%- if target_date != blank -%}
+        <div class="countdown-hero__timer" data-target="{{ target_date }}" aria-live="polite" aria-label="Countdown timer">
+          <div class="countdown-hero__unit">
+            <span class="countdown-hero__num" data-unit="days">00</span>
+            <span class="countdown-hero__label">{{ 'general.countdown.days' | t | default: 'Days' }}</span>
+          </div>
+          <div class="countdown-hero__unit">
+            <span class="countdown-hero__num" data-unit="hours">00</span>
+            <span class="countdown-hero__label">{{ 'general.countdown.hours' | t | default: 'Hours' }}</span>
+          </div>
+          <div class="countdown-hero__unit">
+            <span class="countdown-hero__num" data-unit="mins">00</span>
+            <span class="countdown-hero__label">{{ 'general.countdown.mins' | t | default: 'Mins' }}</span>
+          </div>
+          <div class="countdown-hero__unit">
+            <span class="countdown-hero__num" data-unit="secs">00</span>
+            <span class="countdown-hero__label">{{ 'general.countdown.secs' | t | default: 'Secs' }}</span>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} CTA: Klaviyo form trigger or plain link {%- endcomment -%}
+      {%- if section.settings.cta_text != blank -%}
+        {%- if section.settings.klaviyo_form_id != blank -%}
+          <button
+            class="countdown-hero__cta"
+            data-klaviyo-form-trigger="{{ section.settings.klaviyo_form_id }}"
+            aria-haspopup="dialog"
+            style="background-color: {{ section.settings.cta_bg_color }}; color: {{ section.settings.cta_text_color }};"
+          >
+            {{ section.settings.cta_text }}
+          </button>
+        {%- elsif section.settings.cta_link != blank -%}
+          <a
+            class="countdown-hero__cta"
+            href="{{ section.settings.cta_link }}"
+            style="background-color: {{ section.settings.cta_bg_color }}; color: {{ section.settings.cta_text_color }};"
+          >
+            {{ section.settings.cta_text }}
+          </a>
+        {%- else -%}
+          <button
+            class="countdown-hero__cta"
+            disabled
+            style="background-color: {{ section.settings.cta_bg_color }}; color: {{ section.settings.cta_text_color }};"
+          >
+            {{ section.settings.cta_text }}
+          </button>
+        {%- endif -%}
+      {%- endif -%}
+
+    </div>{%- comment -%} /.countdown-hero__bottom {%- endcomment -%}
+
+  </div>{%- comment -%} /.countdown-hero__inner {%- endcomment -%}
+
+</section>
+
+
+{%- comment -%} ===================== STYLES ===================== {%- endcomment -%}
+<style>
+  #{{ section_id }} {
+    --ch-text-color: {{ section.settings.text_color }};
+    --ch-accent: {{ section.settings.cta_bg_color }};
+    --ch-timer-bg: {{ section.settings.timer_bg_color }};
+    --ch-timer-border: {{ section.settings.timer_border_color }};
+  }
+
+  .countdown-hero {
+    position: relative;
+    width: 100%;
+    background-size: cover;
+    background-position: {{ section.settings.bg_position }};
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 60px 40px;
+    overflow: hidden;
+    font-family: 'acumin-pro', 'Acumin Pro', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .countdown-hero__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .countdown-hero__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Text alignment variants */
+  .countdown-hero__inner--left  { align-items: flex-start; text-align: left; }
+  .countdown-hero__inner--center { align-items: center; text-align: center; }
+  .countdown-hero__inner--right { align-items: flex-end; text-align: right; }
+
+  .countdown-hero__badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.45);
+    padding: 4px 12px;
+    color: var(--ch-text-color);
+    margin-bottom: 10px;
+  }
+
+  .countdown-hero__headline {
+    font-size: clamp(26px, 5vw, 48px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--ch-text-color);
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .countdown-hero__subtext {
+    font-size: clamp(13px, 2vw, 15px);
+    color: var(--ch-text-color);
+    opacity: 0.72;
+    margin: 0;
+    line-height: 1.65;
+    max-width: 520px;
+  }
+
+  .countdown-hero__inner--center .countdown-hero__subtext { margin: 0 auto; }
+
+  /* Bottom row layout variants */
+  .countdown-hero__bottom {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .countdown-hero__inner--center .countdown-hero__bottom { justify-content: center; }
+  .countdown-hero__inner--right  .countdown-hero__bottom { justify-content: flex-end; }
+
+  /* Timer position: split — timer left, CTA right */
+  .countdown-hero__inner--timer-split .countdown-hero__bottom {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* Timer position: stacked — timer above CTA */
+  .countdown-hero__inner--timer-stacked .countdown-hero__bottom {
+    flex-direction: column;
+    align-items: inherit;
+  }
+
+  /* Timer */
+  .countdown-hero__timer {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .countdown-hero__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--ch-timer-bg);
+    border: 1px solid var(--ch-timer-border);
+    border-right: none;
+    padding: 10px 20px;
+    min-width: 64px;
+  }
+
+  .countdown-hero__unit:last-child { border-right: 1px solid var(--ch-timer-border); }
+
+  .countdown-hero__num {
+    display: block;
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: 400;
+    color: var(--ch-text-color);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .countdown-hero__label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ch-text-color);
+    opacity: 0.55;
+    margin-top: 5px;
+  }
+
+  /* CTA */
+  .countdown-hero__cta {
+    display: inline-block;
+    padding: 12px 32px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .countdown-hero__cta:hover { opacity: 0.82; }
+  .countdown-hero__cta[disabled] { opacity: 0.5; cursor: default; }
+
+  /* ---- MOBILE ---- */
+  @media (max-width: 749px) {
+    .countdown-hero {
+      padding: 48px 20px;
+      min-height: 480px !important;
+      align-items: flex-end;
+    }
+
+    .countdown-hero__inner--timer-split .countdown-hero__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .countdown-hero__inner--center.countdown-hero__inner--timer-split .countdown-hero__bottom {
+      align-items: center;
+    }
+
+    .countdown-hero__inner--right.countdown-hero__inner--timer-split .countdown-hero__bottom {
+      align-items: flex-end;
+    }
+
+    .countdown-hero__unit {
+      padding: 8px 14px;
+      min-width: 54px;
+    }
+
+    .countdown-hero__cta {
+      width: 100%;
+      text-align: center;
+      padding: 14px 24px;
+    }
+
+    .countdown-hero__inner--timer-stacked .countdown-hero__cta,
+    .countdown-hero__inner--timer-split  .countdown-hero__cta {
+      width: auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .countdown-hero__unit { padding: 8px 10px; min-width: 46px; }
+    .countdown-hero__num  { font-size: 20px; }
+  }
+</style>
+
+
+{%- comment -%} ===================== JAVASCRIPT ===================== {%- endcomment -%}
+<script>
+(function() {
+  var section = document.getElementById('{{ section_id }}');
+  if (!section) return;
+
+  /* ---------- Countdown ---------- */
+  var timer = section.querySelector('.countdown-hero__timer');
+  if (timer) {
+    var targetISO = timer.getAttribute('data-target');
+    var targetTime = targetISO ? new Date(targetISO).getTime() : null;
+
+    function pad(n) { return String(Math.max(0, n)).padStart(2, '0'); }
+
+    function tick() {
+      if (!targetTime) return;
+      var diff = targetTime - Date.now();
+
+      if (diff <= 0) {
+        ['days','hours','mins','secs'].forEach(function(u) {
+          var el = timer.querySelector('[data-unit="' + u + '"]');
+          if (el) el.textContent = '00';
+        });
+        clearInterval(interval);
+        return;
+      }
+
+      var days  = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins  = Math.floor((diff % 3600000)  / 60000);
+      var secs  = Math.floor((diff % 60000)    / 1000);
+
+      var vals = { days: days, hours: hours, mins: mins, secs: secs };
+      Object.keys(vals).forEach(function(u) {
+        var el = timer.querySelector('[data-unit="' + u + '"]');
+        if (el) el.textContent = pad(vals[u]);
+      });
+    }
+
+    tick();
+    var interval = setInterval(tick, 1000);
+  }
+
+  /* ---------- Klaviyo form trigger ---------- */
+  var ctaBtn = section.querySelector('[data-klaviyo-form-trigger]');
+  if (ctaBtn) {
+    var formId = ctaBtn.getAttribute('data-klaviyo-form-trigger');
+
+    ctaBtn.addEventListener('click', function() {
+      /* Klaviyo embedded form: open via global _klOnsite API */
+      if (window._klOnsite && typeof window._klOnsite.openForm === 'function') {
+        window._klOnsite.openForm(formId);
+      } else {
+        /* Fallback: wait for Klaviyo to load then open */
+        var attempts = 0;
+        var wait = setInterval(function() {
+          attempts++;
+          if (window._klOnsite && typeof window._klOnsite.openForm === 'function') {
+            clearInterval(wait);
+            window._klOnsite.openForm(formId);
+          }
+          if (attempts > 20) clearInterval(wait);
+        }, 300);
+      }
+    });
+  }
+
+})();
+</script>
+
+
+{%- comment -%} ===================== SCHEMA ===================== {%- endcomment -%}
+{% schema %}
+{
+  "name": "Countdown Hero",
+  "tag": "div",
+  "class": "countdown-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "Coming soon",
+      "info": "Small label above the headline. Leave blank to hide."
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Something new is arriving"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "We're putting the finishing touches on something special. Stay tuned."
+    },
+    {
+      "type": "header",
+      "content": "Countdown timer"
+    },
+    {
+      "type": "text",
+      "id": "launch_date",
+      "label": "Launch date & time",
+      "info": "Format: YYYY-MM-DDTHH:MM:SS e.g. 2025-09-01T10:00:00. Leave blank to hide the timer.",
+      "placeholder": "2025-09-01T10:00:00"
+    },
+    {
+      "type": "header",
+      "content": "CTA button"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Notify me"
+    },
+    {
+      "type": "text",
+      "id": "klaviyo_form_id",
+      "label": "Klaviyo form ID",
+      "info": "Paste your Klaviyo popup/flyout form ID here. The button will open the form on click. Leave blank to use the link below instead."
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Fallback link",
+      "info": "Used only if no Klaviyo form ID is set above."
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "info": "Recommended: at least 2000px wide. Use a high-contrast image or increase overlay opacity."
+    },
+    {
+      "type": "select",
+      "id": "bg_position",
+      "label": "Image position",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "top center",    "label": "Top" },
+        { "value": "bottom center", "label": "Bottom" },
+        { "value": "center left",   "label": "Left" },
+        { "value": "center right",  "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "color",
+      "id": "fallback_bg_color",
+      "label": "Fallback background color",
+      "default": "#1a1a1a",
+      "info": "Shown when no image is selected."
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 85,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay darkness",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "label": "Section height",
+      "default": 560
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right",  "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "timer_position",
+      "label": "Timer position",
+      "options": [
+        { "value": "inline",  "label": "Inline with button" },
+        { "value": "stacked", "label": "Stacked above button" },
+        { "value": "split",   "label": "Split (timer left, button right)" }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "timer_bg_color",
+      "label": "Timer background",
+      "default": "#1a1a1a",
+      "info": "Set opacity via the timer border below. Use a dark or brand color."
+    },
+    {
+      "type": "color",
+      "id": "timer_border_color",
+      "label": "Timer border color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button background",
+      "default": "#928B64"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button text color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown Hero",
+      "category": "Hero"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,291 @@
+<div id="ss-activity-{{ section.id }}" class="ss-activity">
+  <div class="ss-activity__header">
+    <h2>{{ section.settings.heading }}</h2>
+
+    <div class="ss-activity__tabs">
+      <button class="ss-tab active" data-tab="women">Women</button>
+      <button class="ss-tab" data-tab="men">Men</button>
+    </div>
+  </div>
+
+  <div class="ss-activity__grid active" data-grid="women">
+    {% for block in section.blocks %}
+      {% if block.settings.gender == 'women' %}
+        <a href="{{ block.settings.link }}" class="ss-activity__card">
+          {% if block.settings.image %}
+            {{
+              block.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                class: 'ss-activity__image'
+            }}
+          {% endif %}
+          <div class="ss-activity__title">{{ block.settings.title }}</div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="ss-activity__grid" data-grid="men">
+    {% for block in section.blocks %}
+      {% if block.settings.gender == 'men' %}
+        <a href="{{ block.settings.link }}" class="ss-activity__card">
+          {% if block.settings.image %}
+            {{
+              block.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                class: 'ss-activity__image'
+            }}
+          {% endif %}
+          <div class="ss-activity__title">{{ block.settings.title }}</div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  #ss-activity-{{ section.id }} {
+    width: 100%;
+    background: #fff;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  #ss-activity-{{ section.id }} * {
+    box-sizing: border-box;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__header {
+    display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 48px;
+  padding: 48px 20px 0;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__header h2 {
+    margin: 0;
+    font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1.2;
+    color: #111;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__tabs {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  #ss-activity-{{ section.id }} .ss-tab {
+    background: none;
+    border: 0;
+    padding: 0 0 6px;
+    cursor: pointer;
+    font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: capitalize;
+    opacity: 0.4;
+    border-bottom: 1px solid transparent;
+    transition: opacity 0.2s ease;
+  }
+
+  #ss-activity-{{ section.id }} .ss-tab.active {
+    opacity: 1;
+    border-bottom: 1px solid #111;
+  }
+
+  /* ── Desktop: 5-column grid ── */
+  #ss-activity-{{ section.id }} .ss-activity__grid {
+    display: none;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__grid.active {
+    display: grid;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  }
+
+  #ss-activity-{{ section.id }} .ss-activity__title {
+    text-align: center;
+    margin-top: 14px;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: #111;
+  }
+
+  @media screen and (hover: hover) {
+    #ss-activity-{{ section.id }} .ss-activity__image {
+      transition: transform 0.4s ease;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__card:hover .ss-activity__image {
+      transform: scale(1.03);
+    }
+  }
+
+  /* ── Mobile: horizontal swipe carousel ── */
+  @media screen and (max-width: 768px) {
+    #ss-activity-{{ section.id }} {
+    padding: 0;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__header {
+     flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 18px;
+    margin-bottom: 32px;
+    padding: 40px 16px 0;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__header h2 {
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__tabs {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 20px;
+    }
+
+    #ss-activity-{{ section.id }} .ss-tab {
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Switch grid to flex carousel */
+    #ss-activity-{{ section.id }} .ss-activity__grid.active {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      gap: 0px;
+      padding: 0 16px;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__grid.active::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 1.5 cards visible — peek of next card signals swipeability */
+    #ss-activity-{{ section.id }} .ss-activity__card {
+      flex: 0 0 66%;
+      scroll-snap-align: start;
+    }
+
+    #ss-activity-{{ section.id }} .ss-activity__title {
+      font-size: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      padding: 0 8px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var section = document.getElementById('ss-activity-{{ section.id }}');
+    if (!section) return;
+
+    var tabs  = section.querySelectorAll('.ss-tab');
+    var grids = section.querySelectorAll('.ss-activity__grid');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = this.dataset.tab;
+
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        this.classList.add('active');
+
+        grids.forEach(function (grid) {
+          grid.classList.toggle('active', grid.dataset.grid === target);
+          /* Reset scroll position when switching tabs */
+          if (grid.dataset.grid === target) grid.scrollLeft = 0;
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "SS Shop By Activity",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Activity"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "activity",
+      "name": "Activity",
+      "settings": [
+        {
+          "type": "select",
+          "id": "gender",
+          "label": "Gender",
+          "options": [
+            { "value": "women", "label": "Women" },
+            { "value": "men",   "label": "Men"   }
+          ],
+          "default": "women"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS Shop By Activity"
+    }
+  ]
+}
+{% endschema %}

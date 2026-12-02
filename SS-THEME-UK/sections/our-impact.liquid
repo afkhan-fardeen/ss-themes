@@ -1,0 +1,286 @@
+
+
+{%- style -%}
+.section-{{ section.id }}-padding {
+  padding-top: calc({{ section.settings.padding_top }}px * 0.75);
+  padding-bottom: calc({{ section.settings.padding_bottom }}px * 0.75);
+}
+@media screen and (min-width: 750px) {
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+}
+.impact-section {
+
+}
+
+.impact-container {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+.impact-image {
+    width: 60%;
+}
+.impact-image img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.impact-content {
+ width:35%;
+}
+
+.impact-content h3 {
+  font-size: 24px;
+  margin-bottom: 25px;
+  color: #333;
+}
+
+.impact-stats {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 25px;
+}
+
+.stat {
+    width: 132px;
+    height: 132px;
+  border-radius: 50%;
+  text-align: center;
+}
+
+.stat h2 {
+    font-size: 38px;
+    margin-bottom: 10px;
+    color: #fff !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-weight:600;
+        letter-spacing: 0.5px;
+}
+
+.stat p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.stat.dark {
+  background: #2b2b2b;
+  color: #fff;
+}
+
+.stat.light {
+  background: #cfcfcf;
+  color: #000;
+}
+
+.stat.blue {
+  background: #b7c4c8;
+  color: #000;
+}
+
+.impact-text {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+  max-width: 500px;
+}
+.cta_inner_task {
+    margin-top: 12px;
+}
+.cta_inner_task p {
+    text-align: center;
+    margin: 0;
+    color: #49494C;
+    font-size: 14px;
+}
+.impact-text {
+    font-size: 16px;
+    color: #8C8C8C;
+    line-height: 28px;
+    font-family: var(--thin-font);
+    margin-top: 40px;
+}
+.impact-stats .cta-set-inner:last-child h2 {
+    color: #000 !important;
+}
+@media screen and (max-width:750px){
+    .impact-container {
+    flex-direction: column;
+    gap: 10px;
+}
+.impact-image {
+    width: 100%;
+}
+.impact-content {
+    width: 100%;
+}
+.stat {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    text-align: center;
+}
+.stat h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: #fff !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.impact-container{
+    padding: 0 15px;
+}
+.impact-content h3 {
+    font-size: 20px;
+}
+.cta-set-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.impact-stats {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 25px;
+    align-items: center;
+    justify-content: space-between;
+}
+.cta_inner_task p {
+    font-size: 12px;
+}
+}
+{%- endstyle -%}
+
+<section class="impact-section section-{{ section.id }}-padding page-width">
+  <div class="impact-container">
+    <div class="impact-image">
+      {% if section.settings.main_image != blank %}
+        <img  loading="lazy"  src="{{ section.settings.main_image | img_url: 'master' }}" alt="">
+      {% endif %}
+    </div>
+    <div class="impact-content">
+      <h3 class="section__heading h6">{{ section.settings.heading }}</h3>
+      <div class="impact-stats">
+        {% for block in section.blocks %}
+        <div class="cta-set-inner">
+          <div class="stat" style="background: {{ block.settings.bg_color }}; color: {{ block.settings.text_color }};">
+            <h2>{{ block.settings.number }}</h2>
+            
+          </div>
+          <div class="cta_inner_task">{{ block.settings.description }}</div>
+            </div>
+        {% endfor %}
+      </div>
+      <p class="impact-text">
+        {{ section.settings.description }}
+      </p>
+    </div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Impact Section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Left Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our impact so far - real change in numbers"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Bottom Text",
+      "default": "Ripple Africa is a UK registered charity working across rural Malawi lake community to strengthen education, healthcare, and environmental sustainability."
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Impact Stat",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Number",
+          "default": "12"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background Color",
+          "default": "#2b2b2b"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#ffffff"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Impact Section",
+      "blocks": [
+        { "type": "stat" },
+        { "type": "stat" },
+        { "type": "stat" }
+      ]
+    }
+  ]
+}
+{% endschema %}

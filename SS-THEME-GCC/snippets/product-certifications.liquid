@@ -1,0 +1,173 @@
+<div class="product-benefits-row">
+
+  <!-- Shipping: free over the market's amount -->
+  {%- capture ship_line -%}{%- render 'ss-shipping-line' -%}{%- endcapture -%}
+  <div class="product-benefit-item">
+    <img 
+      src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/delivery-truck.png?v=1779874974"
+      alt="Shipping"
+      loading="lazy"
+      class="product-benefit-icon"
+    >
+    <div class="product-benefit-content">
+      <span class="product-benefit-title">{%- if ship_line != blank -%}{{ ship_line | strip }}{%- else -%}Delivery across the GCC{%- endif -%}</span>
+      <span class="product-benefit-subtitle">4–6 days to your door</span>
+    </div>
+  </div>
+
+  <!-- 14-Day Returns -->
+  <div class="product-benefit-item">
+    <img 
+      src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/delivery-box.png?v=1781339782"
+      alt="14-Day Returns"
+      loading="lazy"
+      class="product-benefit-icon"
+    >
+    <div class="product-benefit-content">
+      <span class="product-benefit-title">14-Day Returns</span>
+      <span class="product-benefit-subtitle">Easy, no questions asked</span>
+    </div>
+  </div>
+
+  <!-- Secure Checkout -->
+  <div class="product-benefit-item">
+    <img 
+      src="https://cdn.shopify.com/s/files/1/0788/4469/0661/files/card.png?v=1781339782"
+      alt="Secure Checkout"
+      loading="lazy"
+      class="product-benefit-icon"
+    >
+    <div class="product-benefit-content">
+      <span class="product-benefit-title">Secure Checkout</span>
+      <span class="product-benefit-subtitle">Encrypted & protected</span>
+    </div>
+  </div>
+
+</div>
+
+<style>
+
+.product-benefits-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-top: 1px solid #F3ECE3;
+  border-bottom: 1px solid #F3ECE3;
+}
+
+.product-benefit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.product-benefit-icon {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.product-benefit-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.product-benefit-title {
+  font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+  color: #2E3133;
+  white-space: nowrap;
+}
+
+/* Hide subtitle on mobile */
+.product-benefit-subtitle {
+  display: none;
+}
+
+/* ── Desktop ── */
+
+@media only screen and (min-width: 769px) {
+
+  .product-benefits-row {
+    gap: 12px;
+    padding: 18px 0;
+    margin-top: 18px;
+  }
+
+  .product-benefit-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .product-benefit-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .product-benefit-content {
+    align-items: flex-start;
+  }
+
+  .product-benefit-title {
+    font-size: 13px;
+    letter-spacing: -0.15px;
+  }
+
+  /* Show subtitle on desktop */
+  .product-benefit-subtitle {
+    display: block;
+    font-family: var(--ss-font, 'Acumin Pro'), sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.05px;
+    color: #7A7A7A;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+
+}
+
+/* ── Small mobile ── */
+
+@media only screen and (max-width: 390px) {
+
+  .product-benefit-icon {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+  }
+
+  .product-benefit-title {
+    font-size: 9px;
+  }
+
+}
+
+</style>

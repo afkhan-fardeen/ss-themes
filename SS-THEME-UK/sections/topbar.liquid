@@ -1,0 +1,369 @@
+{% comment %}
+  ─── SEISSENSE TOP BAR ────────────────────────────────────────────────────────
+{% endcomment %}
+
+{%- assign bar_bg        = section.settings.bar_bg_color -%}
+{%- assign bar_text      = section.settings.bar_text_color -%}
+{%- assign ticker_speed  = section.settings.ticker_speed -%}
+{%- assign ticker_align  = section.settings.ticker_alignment -%}
+{%- assign font_size     = section.settings.font_size -%}
+{%- assign font_size_mob = section.settings.font_size_mobile -%}
+{%- assign bar_height    = section.settings.bar_height -%}
+{%- assign mob_height    = section.settings.bar_height_mobile -%}
+{%- assign show_close    = section.settings.show_close_button -%}
+
+<style>
+  #sei-topbar {
+    width: 100%;
+    background: {{ bar_bg }};
+    height: {{ bar_height }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 40px;
+    position: relative;
+    z-index: 5000;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  #sei-topbar.sei-closed {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    #sei-topbar {
+      height: {{ mob_height }}px;
+      padding: 0 36px;
+    }
+  }
+
+  /* ── TICKER ── */
+  .sei-tb-ticker {
+    position: relative;
+    height: {{ font_size | plus: 6 }}px;
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: {{ ticker_align }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .sei-tb-ticker {
+      height: {{ font_size_mob | plus: 6 }}px;
+    }
+  }
+
+  .sei-tb-item {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(calc(-50% + 100%));
+    font-size: {{ font_size }}px;
+    font-weight: 400;
+    letter-spacing: .06em;
+    color: {{ bar_text }};
+    white-space: nowrap;
+    opacity: 0;
+    transition: none;
+    font-family: var(--font-body-family, sans-serif);
+    text-align: {{ ticker_align | replace: 'flex-start', 'left' | replace: 'flex-end', 'right' | replace: 'center', 'center' }};
+    line-height: 1;
+  }
+
+  @media screen and (max-width: 749px) {
+    .sei-tb-item {
+      font-size: {{ font_size_mob }}px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .sei-tb-item.sei-active {
+    opacity: 1;
+    transform: translateY(-50%);
+    transition: transform .45s cubic-bezier(.22,.61,.36,1), opacity .35s ease;
+  }
+
+  .sei-tb-item.sei-exit {
+    opacity: 0;
+    transform: translateY(calc(-50% - 100%));
+    transition: transform .4s cubic-bezier(.55,0,.1,1), opacity .3s ease;
+  }
+
+  .sei-tb-item a {
+    color: {{ bar_text }};
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: rgba(255,255,255,0.3);
+    transition: text-decoration-color .15s;
+  }
+
+  .sei-tb-item a:hover {
+    text-decoration-color: {{ bar_text }};
+  }
+
+  /* ── CLOSE BUTTON — absolutely positioned so it never affects text centering ── */
+  .sei-tb-close {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    opacity: .5;
+    transition: opacity .15s;
+    z-index: 1;
+  }
+
+  .sei-tb-close:hover {
+    opacity: 1;
+  }
+
+  .sei-tb-close svg {
+    width: 11px;
+    height: 11px;
+    display: block;
+  }
+
+  .sei-tb-close svg path {
+    stroke: {{ bar_text }};
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  @media screen and (max-width: 749px) {
+    .sei-tb-close {
+      right: 10px;
+    }
+  }
+
+  {%- unless show_close -%}
+  .sei-tb-close { display: none !important; }
+  {%- endunless -%}
+</style>
+
+<div id="sei-topbar" role="banner" aria-label="Store announcements" aria-live="polite" aria-atomic="true">
+
+  <div class="sei-tb-ticker" id="seiTicker">
+
+    <div class="sei-tb-item sei-active">
+      {%- if section.settings.message_1_link != blank -%}
+        <a href="{{ section.settings.message_1_link }}">{{ section.settings.message_1 }}</a>
+      {%- else -%}
+        {{ section.settings.message_1 }}
+      {%- endif -%}
+    </div>
+
+    <div class="sei-tb-item">
+      {%- if section.settings.message_2_link != blank -%}
+        <a href="{{ section.settings.message_2_link }}">{{ section.settings.message_2 }}</a>
+      {%- else -%}
+        {{ section.settings.message_2 }}
+      {%- endif -%}
+    </div>
+
+  </div>
+
+  <button
+    class="sei-tb-close"
+    onclick="seiCloseBar()"
+    aria-label="Close announcement bar">
+    <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M1 1l12 12M13 1L1 13"/>
+    </svg>
+  </button>
+
+</div>
+
+<script>
+(function () {
+
+  /* ── restore closed state ── */
+  if (sessionStorage.getItem('sei_topbar_closed') === '1') {
+    var bar = document.getElementById('sei-topbar');
+    if (bar) bar.classList.add('sei-closed');
+  }
+
+  /* ── ticker ── */
+  var items   = document.querySelectorAll('#seiTicker .sei-tb-item');
+  var current = 0;
+  var speed   = {{ ticker_speed | times: 1000 }};
+
+  setInterval(function () {
+    var cur  = items[current];
+    var next = (current + 1) % 2;
+
+    cur.classList.add('sei-exit');
+    cur.classList.remove('sei-active');
+
+    setTimeout(function () {
+      cur.classList.remove('sei-exit');
+      items[next].classList.add('sei-active');
+      current = next;
+    }, 450);
+
+  }, speed);
+
+  /* ── close ── */
+  window.seiCloseBar = function () {
+    var bar = document.getElementById('sei-topbar');
+    if (bar) {
+      bar.style.transition = 'opacity .22s ease';
+      bar.style.opacity = '0';
+      setTimeout(function () {
+        bar.classList.add('sei-closed');
+        bar.style.transition = '';
+        bar.style.opacity = '';
+      }, 230);
+    }
+    sessionStorage.setItem('sei_topbar_closed', '1');
+  };
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Top Bar",
+  "tag": "div",
+  "class": "sei-topbar-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "bar_bg_color",
+      "label": "Background colour",
+      "default": "#1a1814"
+    },
+    {
+      "type": "color",
+      "id": "bar_text_color",
+      "label": "Text colour",
+      "default": "#d4cfc5"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "label": "Bar height — desktop (px)",
+      "min": 30,
+      "max": 56,
+      "step": 2,
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "bar_height_mobile",
+      "label": "Bar height — mobile (px)",
+      "min": 30,
+      "max": 56,
+      "step": 2,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size — desktop (px)",
+      "min": 9,
+      "max": 14,
+      "step": 1,
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size — mobile (px)",
+      "min": 9,
+      "max": 14,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Ticker"
+    },
+    {
+      "type": "select",
+      "id": "ticker_alignment",
+      "label": "Message alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left"   },
+        { "value": "center",     "label": "Center" },
+        { "value": "flex-end",   "label": "Right"  }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "ticker_speed",
+      "label": "Seconds per message",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Close button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close_button",
+      "label": "Show close button",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Message 1"
+    },
+    {
+      "type": "text",
+      "id": "message_1",
+      "label": "Text",
+      "default": "Free Shipping On Orders Over £50"
+    },
+    {
+      "type": "url",
+      "id": "message_1_link",
+      "label": "Link (optional)"
+    },
+    {
+      "type": "header",
+      "content": "Message 2"
+    },
+    {
+      "type": "text",
+      "id": "message_2",
+      "label": "Text",
+      "default": "BUY 1, GET 30% Off the Second Item"
+    },
+    {
+      "type": "url",
+      "id": "message_2_link",
+      "label": "Link (optional)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Top Bar"
+    }
+  ]
+}
+{% endschema %}

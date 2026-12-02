@@ -1,0 +1,175 @@
+{%- liquid
+  assign row_of = section.settings.recent_count
+
+  capture gridView
+    render 'products_per_row', products_per_row: row_of, style: 'fractions'
+  endcapture
+
+  # On smaller screen sizes, 39vw is used for grid items in the CSS
+  capture sizes
+    render 'sizes-explicit', sizeVariable: gridView, fallback: '39vw'
+  endcapture
+-%}
+
+<div
+  data-subsection
+  data-section-id="{{ section.id }}"
+  data-section-type="recently-viewed"
+  data-product-handle="{{ product.handle }}"
+  data-recent-count="{{ section.settings.recent_count }}"
+  data-grid-item-class="{{ gridView }}"
+  data-row-of="{{ row_of }}"
+  data-image-sizes="{{ sizes }}"
+>
+
+  <hr class="hr--large">
+
+  <div class="index-section index-section--small">
+
+    <div class="page-width">
+
+      <header class="section-header">
+
+        <h3 class="section-header__title">
+          {{ 'products.general.recent_products' | t }}
+        </h3>
+
+      </header>
+
+    </div>
+
+    <div class="page-width page-width--flush-small">
+
+      <div class="grid-overflow-wrapper">
+
+        <div
+          id="RecentlyViewed-{{ section.id }}"
+          class="grid grid--uniform"
+          data-aos="overflow__animation">
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<style>
+
+/* =========================================================
+   RECENTLY VIEWED — FULL WIDTH NO GAPS
+========================================================= */
+
+/* FULL WIDTH */
+
+#RecentlyViewed-{{ section.id }} {
+  width: 100vw !important;
+
+  max-width: 100vw !important;
+
+  margin-left: calc(-50vw + 50%) !important;
+}
+
+/* REMOVE WRAPPER SPACING */
+
+[data-section-type="recently-viewed"] .page-width--flush-small,
+[data-section-type="recently-viewed"] .grid-overflow-wrapper {
+  padding-left: 0 !important;
+
+  padding-right: 0 !important;
+
+  margin: 0 !important;
+
+  max-width: 100% !important;
+}
+
+/* KEEP TITLE PADDING */
+
+[data-section-type="recently-viewed"] .section-header {
+  padding-left: 20px !important;
+
+  padding-right: 20px !important;
+
+  margin-bottom: 18px !important;
+}
+
+/* PRODUCT ROW */
+
+#RecentlyViewed-{{ section.id }}.grid,
+#RecentlyViewed-{{ section.id }}.grid--uniform {
+  display: flex !important;
+
+  flex-wrap: nowrap !important;
+
+  gap: 0px !important;
+
+  overflow-x: auto !important;
+
+  overflow-y: hidden !important;
+
+  margin: 0 !important;
+
+  padding: 0 !important;
+
+  scrollbar-width: none;
+
+  -ms-overflow-style: none;
+}
+
+#RecentlyViewed-{{ section.id }}::-webkit-scrollbar {
+  display: none;
+}
+
+/* REMOVE GUTTERS */
+
+#RecentlyViewed-{{ section.id }} .grid__item,
+#RecentlyViewed-{{ section.id }} .grid-product,
+#RecentlyViewed-{{ section.id }} [class*="one-"] {
+  padding-left: 0 !important;
+
+  padding-right: 0 !important;
+
+  margin: 0 !important;
+
+  float: none !important;
+}
+
+/* REMOVE IMAGE SPACING */
+
+#RecentlyViewed-{{ section.id }} .grid-product__content,
+#RecentlyViewed-{{ section.id }} .grid__item-image-wrapper,
+#RecentlyViewed-{{ section.id }} .grid-product__image-mask {
+  margin: 0 !important;
+
+  padding: 0 !important;
+
+  overflow: hidden;
+}
+
+</style>
+
+{% schema %}
+{
+  "name": "t:sections.recently-viewed.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.recently-viewed.settings.content"
+    },
+    {
+      "type": "range",
+      "id": "recent_count",
+      "label": "t:sections.recently-viewed.settings.recent_count.label",
+      "default": 5,
+      "min": 2,
+      "max": 10,
+      "step": 1
+    }
+  ],
+  "disabled_on": {
+    "groups": ["footer", "header", "custom.popups"]
+  }
+}
+{% endschema %}

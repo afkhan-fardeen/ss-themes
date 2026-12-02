@@ -1,0 +1,365 @@
+{{- 'component-card-product.aio.min.css' | asset_url | stylesheet_tag -}}
+<script src="{{- 'ZW-product-card-swipe.js' | asset_url -}}" defer></script>
+
+{%- style -%}
+  #shopify-section-{{ section.id }} > div {
+    padding-block-start: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_top }});
+    padding-block-end: calc(var(--section-spacing-unit-size) * {{ section.settings.spacing_bottom }});
+  }
+  
+  #shopify-section-{{ section.id }} .section__head {
+    text-align: {{ section.settings.heading_alignment }};
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+  }
+  
+  #shopify-section-{{ section.id }} .section__heading {
+    color: {{ section.settings.heading_color }};
+  }
+  
+  #shopify-section-{{ section.id }} .zw-products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: {{ section.settings.grid_gap_mobile }}px;
+  }
+  
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .zw-products-grid {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+      gap: {{ section.settings.grid_gap_desktop }}px;
+    }
+  }
+  
+  #shopify-section-{{ section.id }} .zw-view-all {
+    text-align: {{ section.settings.button_alignment }};
+    margin-top: {{ section.settings.button_spacing }}px;
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="section container {{ section.settings.section_width }}">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section__head">
+        {%- if section.settings.subheading != blank -%}
+          <span class="text--label rte" style="color: {{ section.settings.subheading_color }}">{{ section.settings.subheading }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section__heading {{ section.settings.heading_size }}">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    
+    <div class="zw-products-grid">
+      {%- liquid
+        assign collection = section.settings.collection
+        assign product_limit = section.settings.product_count
+      -%}
+      
+      {%- if collection != blank -%}
+        {%- for product in collection.products limit: product_limit -%}
+          {%- render 'card-product',
+            product_ref: product,
+            section_id: section.id
+          -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for product in collections.all.products limit: product_limit -%}
+          {%- render 'card-product',
+            product_ref: product,
+            section_id: section.id
+          -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+    
+    {%- if section.settings.show_view_all and collection != blank -%}
+      <div class="zw-view-all">
+        <a href="{{ collection.url }}" class="button button--{{ section.settings.button_style }}">
+          {{ section.settings.button_label | default: 'View All' }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "ZW - Best Sellers Grid",
+  "tag": "section",
+  "class": "section-zw-best-sellers",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Grid layout for best sellers. No horizontal scrolling - easier overview and navigation on mobile. Page 11 UX fix."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        {"value": "h3", "label": "Small"},
+        {"value": "h2", "label": "Medium"},
+        {"value": "h1", "label": "Large"}
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#666666"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Heading Bottom Spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave empty to show from all products"
+    },
+    {
+      "type": "range",
+      "id": "product_count",
+      "min": 4,
+      "max": 12,
+      "step": 2,
+      "label": "Products to Show",
+      "default": 8,
+      "info": "Recommended: 4-8 for best grid display"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Grid Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (Desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_desktop",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap (Mobile)",
+      "default": 15,
+      "info": "Mobile always shows 2 columns"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Product Card Options"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image Ratio",
+      "options": [
+        {"value": "adapt", "label": "Adapt to image"},
+        {"value": "square", "label": "Square (1:1)"},
+        {"value": "portrait", "label": "Portrait (2:3)"},
+        {"value": "landscape", "label": "Landscape (3:2)"}
+      ],
+      "default": "square"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Show secondary image on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show product rating",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_buy",
+      "label": "Show quick add button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_view",
+      "label": "Show quick view",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare",
+      "label": "Show compare",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "badge_position",
+      "label": "Badge Position",
+      "options": [
+        {"value": "top-left", "label": "Top Left"},
+        {"value": "top-right", "label": "Top Right"}
+      ],
+      "default": "top-left"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] View All Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show View All Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "View All"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button Style",
+      "options": [
+        {"value": "primary", "label": "Primary"},
+        {"value": "secondary", "label": "Secondary"},
+        {"value": "outlined", "label": "Outlined"}
+      ],
+      "default": "outlined"
+    },
+    {
+      "type": "select",
+      "id": "button_alignment",
+      "label": "Button Alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "button_spacing",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Button Top Spacing",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Section Settings"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        {"value": "max-w-page", "label": "Page Width"},
+        {"value": "max-w-fluid", "label": "Fluid Width"},
+        {"value": "max-w-full", "label": "Full Width"}
+      ],
+      "default": "max-w-page"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Top",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Spacing Bottom",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "ZW - Best Sellers Grid"
+    }
+  ]
+}
+{% endschema %}

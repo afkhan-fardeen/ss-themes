@@ -1,0 +1,248 @@
+{% if section.settings.collection != blank %}
+
+{{ 'component-card-product.aio.min.css' | asset_url | stylesheet_tag }}
+
+<div class="cs-section"
+     style="
+       background-color: {{ section.settings.bg_color }};
+       padding-top: {{ section.settings.pt_desktop }}px;
+       padding-bottom: {{ section.settings.pb_desktop }}px;
+       padding-left: {{ section.settings.pl_desktop }}px;
+       padding-right: {{ section.settings.pr_desktop }}px;
+     ">
+
+  <div class="cs-container {{ section.settings.container_width }}"
+       {% if section.settings.container_width == 'custom' %}
+       style="max-width: {{ section.settings.custom_width }}px;"
+       {% endif %}>
+
+    {% if section.settings.heading != blank %}
+      <h2 class="cs-title">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    <div class="cs-slider-wrap">
+
+      <button class="cs-arrow cs-prev" aria-label="Previous">
+        <svg viewBox="0 0 24 24" width="20">
+          <path d="M15 18l-6-6 6-6" stroke="black" stroke-width="2" fill="none"/>
+        </svg>
+      </button>
+
+      <div class="cs-track" id="cs-track-{{ section.id }}">
+        {% for product in collections[section.settings.collection].products limit: section.settings.limit %}
+          <div class="cs-item">
+            {% render 'card-product',
+              product_ref: product,
+              section_id: section.id,
+              collection: collections[section.settings.collection]
+            %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <button class="cs-arrow cs-next" aria-label="Next">
+        <svg viewBox="0 0 24 24" width="20">
+          <path d="M9 6l6 6-6 6" stroke="black" stroke-width="2" fill="none"/>
+        </svg>
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<style>
+.cs-container.max { max-width: 1200px; margin: auto; }
+.cs-container.full { max-width: 100%; }
+
+/* TITLE */
+.cs-title {
+  text-align: center;
+  margin-bottom: 20px;
+  text-transform:uppercase;
+  letter-spacing:-0.5px;
+  font-size: {{ section.settings.title_desktop }}px;
+}
+
+/* MOBILE */
+@media (max-width: 749px) {
+  .cs-section {
+    padding-top: {{ section.settings.pt_mobile }}px !important;
+    padding-bottom: {{ section.settings.pb_mobile }}px !important;
+    padding-left: {{ section.settings.pl_mobile }}px !important;
+    padding-right: {{ section.settings.pr_mobile }}px !important;
+  }
+
+  .cs-title {
+    font-size: {{ section.settings.title_mobile }}px;
+  }
+}
+
+/* ===== SLIDER FIX ===== */
+.cs-slider-wrap { position: relative; }
+
+.cs-track {
+  display: flex;
+  flex-wrap: nowrap;                 /* 🔥 prevents vertical jump */
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 16px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;     /* 🔥 snap */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cs-track::-webkit-scrollbar { display: none; }
+
+/* ITEMS */
+.cs-item {
+  flex: 0 0 25%;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1024px) {
+  .cs-item { flex: 0 0 33.33%; }
+}
+
+@media (max-width: 749px) {
+  .cs-item { flex: 0 0 50%; }   /* 🔥 2 cards mobile */
+}
+
+/* arrows */
+.cs-arrow {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.cs-prev { left: -10px; }
+.cs-next { right: -10px; }
+
+/* OPTIONAL: stabilize card height */
+.cs-item .card__media {
+  aspect-ratio: 3 / 4;
+}
+</style>
+
+<script>
+(function(){
+  const track = document.getElementById('cs-track-{{ section.id }}');
+  if (!track) return;
+
+  const nextBtn = track.parentElement.querySelector('.cs-next');
+  const prevBtn = track.parentElement.querySelector('.cs-prev');
+
+  function getItems() {
+    return Array.from(track.querySelectorAll('.cs-item'));
+  }
+
+  function getClosestIndex() {
+    const items = getItems();
+    const trackLeft = track.scrollLeft;
+
+    let closestIndex = 0;
+    let minDiff = Infinity;
+
+    items.forEach((item, index) => {
+      const diff = Math.abs(item.offsetLeft - trackLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  }
+
+  function scrollToIndex(index) {
+    const items = getItems();
+    if (!items[index]) return;
+
+    track.scrollTo({
+      left: items[index].offsetLeft,
+      behavior: 'smooth'
+    });
+  }
+
+  nextBtn.onclick = () => {
+    const current = getClosestIndex();
+    scrollToIndex(current + 2); // 🔥 move 2 cards
+  };
+
+  prevBtn.onclick = () => {
+    const current = getClosestIndex();
+    scrollToIndex(current - 2);
+  };
+})();
+</script>
+
+{% endif %}
+
+{% schema %}
+{
+  "name": "Collection Slider",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Featured" },
+
+    { "type": "range", "id": "title_desktop", "min": 16, "max": 60, "step": 2, "default": 28, "label": "Title size (desktop)" },
+    { "type": "range", "id": "title_mobile", "min": 14, "max": 40, "step": 2, "default": 20, "label": "Title size (mobile)" },
+
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#ffffff" },
+
+    { "type": "header", "content": "Padding Desktop" },
+    { "type": "range", "id": "pt_desktop", "min": 0, "max": 120, "step": 5, "default": 40, "label": "Top" },
+    { "type": "range", "id": "pb_desktop", "min": 0, "max": 120, "step": 5, "default": 40, "label": "Bottom" },
+    { "type": "range", "id": "pl_desktop", "min": 0, "max": 80, "step": 5, "default": 10, "label": "Left" },
+    { "type": "range", "id": "pr_desktop", "min": 0, "max": 80, "step": 5, "default": 10, "label": "Right" },
+
+    { "type": "header", "content": "Padding Mobile" },
+    { "type": "range", "id": "pt_mobile", "min": 0, "max": 120, "step": 5, "default": 20, "label": "Top" },
+    { "type": "range", "id": "pb_mobile", "min": 0, "max": 120, "step": 5, "default": 20, "label": "Bottom" },
+    { "type": "range", "id": "pl_mobile", "min": 0, "max": 40, "step": 5, "default": 10, "label": "Left" },
+    { "type": "range", "id": "pr_mobile", "min": 0, "max": 40, "step": 5, "default": 10, "label": "Right" },
+
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Container width",
+      "default": "max",
+      "options": [
+        { "value": "max", "label": "Page width" },
+        { "value": "full", "label": "Full width" },
+        { "value": "custom", "label": "Custom width" }
+      ]
+    },
+
+    {
+      "type": "range",
+      "id": "custom_width",
+      "min": 800,
+      "max": 1800,
+      "step": 50,
+      "default": 1200,
+      "label": "Custom width (px)"
+    },
+
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 8,
+      "label": "Products"
+    }
+  ],
+  "presets": [
+    { "name": "Collection Slider" }
+  ]
+}
+{% endschema %}

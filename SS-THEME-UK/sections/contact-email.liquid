@@ -1,0 +1,172 @@
+{% comment %}
+Order Status Checker Section
+{% endcomment %}
+
+
+
+<div class="t-{{section.id}}-order-status-section">
+  <div class="t-{{section.id}}-container">
+
+    <div class="order-status-heading">
+
+        <h2 class="t-{{section.id}}-order-status-title">{{ section.settings.title | default: 'Email us' }}</h2>
+      
+      {% if section.settings.description != blank %}
+        <p class="t-{{section.id}}-order-status-description">{{ section.settings.description }}</p>
+      {% endif %}
+    </div>
+
+
+
+    <div class="t-{{section.id}}-order-status-wrapper">
+      
+
+      <span>wecare@seissense.com</span>
+
+      
+    </div>
+    <div></div>
+  </div>
+</div>
+
+
+
+<style>
+.t-{{section.id}}-order-status-section {
+  padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  background-color: {{ section.settings.background_color }};
+}
+
+@media screen and (min-width: 700px){
+.t-{{section.id}}-container {
+          display: grid;
+        grid-template-columns: 280px 1fr 280px;
+        gap: 3rem;
+        align-items: start;
+}
+.t-{{section.id}}-order-status-title {
+padding: 1.5rem;
+}
+}
+
+.t-{{section.id}}-container {
+        margin: 0 auto;
+        padding: 0 var(--page-gutter);
+max-width: var(--page-width);
+}
+
+.t-{{section.id}}-order-status-wrapper {
+  width: 100%;
+  margin: 0 auto;
+padding-top: 1.5rem;
+}
+
+.t-{{section.id}}-order-status-title {
+  font-size: 3.1rem !important;
+
+}
+
+.t-{{section.id}}-order-status-description {
+  color: {{ section.settings.text_color }};
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.t-{{section.id}}-order-status-form {
+  text-align: left;
+}
+
+.t-{{section.id}}-form-group {
+  margin-bottom: 20px;
+}
+
+.t-{{section.id}}-form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: {{ section.settings.label_color }};
+}
+
+.t-{{section.id}}-form-input {
+  width: 100%;
+    background-color: #d9d9d9;
+}
+
+
+.t-{{section.id}}-form-input::placeholder {
+  color: {{ section.settings.placeholder_color }};
+}
+
+.field__label {
+    width: 100%;
+    font-size: 1.6rem;
+    letter-spacing: 0;
+    text-transform: capitalize;
+}
+
+.t-{{section.id}}-submit-button {
+  width: 100%;
+  padding: 12px 24px;
+  background-color: {{ section.settings.button_bg_color }};
+  color: {{ section.settings.button_text_color }};
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.t-{{section.id}}-submit-button:hover {
+  background-color: {{ section.settings.button_hover_color }};
+}
+
+.t-{{section.id}}-account-link {
+  margin-top: 20px;
+  color: #11110f;
+ 
+}
+
+.t-{{section.id}}-account-link a {
+  color: #11110f;
+  text-decoration: underline;
+}
+
+.t-{{section.id}}-account-link a:hover {
+  color: {{ section.settings.link_hover_color }};
+}
+
+@media screen and (max-width: 768px) {
+  .t-{{section.id}}-container {
+    padding: 0 15px;
+  }
+  
+  .t-{{section.id}}-order-status-wrapper {
+    max-width: 100%;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Order Status Checker",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Check Order Status"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Email"
+    }
+  ]
+}
+{% endschema %}

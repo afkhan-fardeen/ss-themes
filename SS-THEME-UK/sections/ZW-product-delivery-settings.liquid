@@ -1,0 +1,195 @@
+{%- comment -%}
+  [ZW] Product Delivery Info Settings
+  Pages 52-53 - Customizable from Theme Editor
+  
+  Add this section to your theme editor, customize settings,
+  then it will automatically show on all product pages
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "[ZW] Delivery Info",
+  "tag": "section",
+  "class": "zw-delivery-settings",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "[ZW] Configure delivery and returns information shown on product pages. Pages 52-53 UX fix."
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Free Shipping"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping",
+      "label": "Show Shipping Info",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "shipping_title",
+      "label": "Shipping Title",
+      "default": "Free Shipping"
+    },
+    {
+      "type": "textarea",
+      "id": "shipping_text",
+      "label": "Shipping Description",
+      "default": "On orders over $50. Standard delivery in 3-5 business days."
+    },
+    {
+      "type": "text",
+      "id": "shipping_icon",
+      "label": "Shipping Icon (emoji)",
+      "default": "🚚"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Returns Policy"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_returns",
+      "label": "Show Returns Info",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "returns_title",
+      "label": "Returns Title",
+      "default": "Easy Returns"
+    },
+    {
+      "type": "textarea",
+      "id": "returns_text",
+      "label": "Returns Description",
+      "default": "30-day return policy."
+    },
+    {
+      "type": "text",
+      "id": "returns_icon",
+      "label": "Returns Icon (emoji)",
+      "default": "↩️"
+    },
+    {
+      "type": "url",
+      "id": "returns_link",
+      "label": "Returns Policy Link (optional)"
+    },
+    {
+      "type": "text",
+      "id": "returns_link_text",
+      "label": "Returns Link Text",
+      "default": "View return policy"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Order Tracking"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tracking",
+      "label": "Show Tracking Info",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "tracking_title",
+      "label": "Tracking Title",
+      "default": "Order Tracking"
+    },
+    {
+      "type": "textarea",
+      "id": "tracking_text",
+      "label": "Tracking Description",
+      "default": "Track your order from warehouse to your door."
+    },
+    {
+      "type": "text",
+      "id": "tracking_icon",
+      "label": "Tracking Icon (emoji)",
+      "default": "📦"
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Estimated Delivery"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_estimated",
+      "label": "Show Estimated Delivery Date",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "estimated_title",
+      "label": "Estimated Delivery Title",
+      "default": "Estimated Delivery:"
+    },
+    {
+      "type": "text",
+      "id": "estimated_icon",
+      "label": "Estimated Icon (emoji)",
+      "default": "📅"
+    },
+    {
+      "type": "range",
+      "id": "delivery_days_min",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "label": "Minimum Delivery Days",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "delivery_days_max",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "label": "Maximum Delivery Days",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "[ZW] Styling"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "estimated_bg",
+      "label": "Estimated Delivery Background",
+      "default": "#e8f5e9"
+    },
+    {
+      "type": "color",
+      "id": "estimated_border",
+      "label": "Estimated Delivery Border",
+      "default": "#28a745"
+    },
+    {
+      "type": "color",
+      "id": "estimated_date_color",
+      "label": "Estimated Date Color",
+      "default": "#28a745"
+    }
+  ],
+  "presets": [
+    {
+      "name": "[ZW] Delivery Info"
+    }
+  ]
+}
+{% endschema %}
